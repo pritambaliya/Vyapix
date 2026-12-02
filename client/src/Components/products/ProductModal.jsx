@@ -9,6 +9,7 @@ import { Package, X, Loader2 } from 'lucide-react';
 
 import Modal from '../common/Modal';
 import Button from '../common/Button';
+import ConfirmModal from '../common/ConfirmModal';
 import BarcodeScanner from './BarcodeScanner';
 import ProductModalSteps, { WizardProgress } from './ProductModalSteps';
 import ProductModalFields from './ProductModalFields';
@@ -321,6 +322,7 @@ export const ProductModal = ({
 
   const [showScanner, setShowScanner] = useState(false);
   const [scannerTarget, setScannerTarget] = useState(null);
+  const [pendingBarcodeOverwrite, setPendingBarcodeOverwrite] = useState(null);
 
   // --------------------------------------------------
   // CATALOGUE STATE
@@ -1724,36 +1726,130 @@ export const ProductModal = ({
     setShowScanner(true);
   };
 
+  const applyScannedBarcode = useCallback(
+    async (target, scannedCode) => {
+      const normalized = String(scannedCode || '').trim();
+      if (!target || !normalized) return;
+
+      // Apply to the targeted field
+      if (target.type === 'loose') {
+        setFormData((prev) => ({ ...prev, barcode: normalized }));
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.barcode;
+          return next;
+        });
+      } else if (target.type === 'variant') {
+        setFormData((prev) => {
+          const variants = [...prev.variants];
+          if (!variants[target.index]) return prev;
+          variants[target.index] = {
+            ...variants[target.index],
+            barcode: normalized,
+          };
+          return { ...prev, variants };
+        });
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next[`variant_${target.index}_barcode`];
+          return next;
+        });
+      }
+
+      // 1. Check duplicate within current product's variants
+      if (target.type === 'variant') {
+        const dupLocal = formData.variants.some(
+          (v, idx) =>
+            idx !== target.index &&
+            String(v.barcode || '').trim() === normalized
+        );
+        if (dupLocal) {
+          const msg = `Barcode "${normalized}" is already used by another variant in this product.`;
+          setErrors((prev) => ({
+            ...prev,
+            [`variant_${target.index}_barcode`]: msg,
+          }));
+          toastError(msg);
+          return;
+        }
+      }
+
+      // 2. Check duplicate across existing products in the shop
+      try {
+        const res = await productService.getOwnerProducts({ search: normalized });
+        const matches = getList(res, ['products']);
+        const currentProductId = getId(activeProduct);
+
+        const conflict = matches.find((prod) => {
+          const prodId = getId(prod);
+          if (prod.sellingType === 'LOOSE') {
+            if (String(prod.barcode || '').trim() !== normalized) return false;
+            if (isEdit && currentProductId && prodId === currentProductId) {
+              return false;
+            }
+            return true;
+          }
+          return (prod.variants || []).some((v) => {
+            if (String(v.barcode || '').trim() !== normalized) return false;
+            if (
+              isEdit &&
+              currentProductId &&
+              prodId === currentProductId &&
+              target.type === 'variant'
+            ) {
+              const targetVariantId = formData.variants[target.index]?._id;
+              if (targetVariantId && String(v._id) === String(targetVariantId)) {
+                return false;
+              }
+            }
+            return true;
+          });
+        });
+
+        if (conflict) {
+          const msg = `Barcode "${normalized}" already belongs to another product or variant.`;
+          if (target.type === 'loose') {
+            setErrors((prev) => ({ ...prev, barcode: msg }));
+          } else {
+            setErrors((prev) => ({
+              ...prev,
+              [`variant_${target.index}_barcode`]: msg,
+            }));
+          }
+          toastError(msg);
+        }
+      } catch {
+        // Backend create/update validation remains authoritative on save
+      }
+    },
+    [activeProduct, formData.variants, isEdit]
+  );
+
   const handleBarcodeScan = useCallback(
     (barcode) => {
       if (!scannerTarget) return;
+      const normalized = String(barcode || '').trim();
+      if (!normalized) return;
 
-      if (scannerTarget.type === 'loose') {
-        setFormData((prev) => ({
-          ...prev,
-          barcode,
-        }));
-      }
+      const existingBarcode =
+        scannerTarget.type === 'loose'
+          ? String(formData.barcode || '').trim()
+          : String(formData.variants[scannerTarget.index]?.barcode || '').trim();
 
-      if (scannerTarget.type === 'variant') {
-        setFormData((prev) => {
-          const variants = [...prev.variants];
-          variants[scannerTarget.index] = {
-            ...variants[scannerTarget.index],
-            barcode,
-          };
-
-          return {
-            ...prev,
-            variants,
-          };
+      if (existingBarcode && existingBarcode !== normalized) {
+        setPendingBarcodeOverwrite({
+          target: scannerTarget,
+          existingBarcode,
+          newBarcode: normalized,
         });
+      } else {
+        applyScannedBarcode(scannerTarget, normalized);
       }
 
       setShowScanner(false);
       setScannerTarget(null);
     },
-    [scannerTarget]
+    [scannerTarget, formData.barcode, formData.variants, applyScannedBarcode]
   );
 
   const closeScanner = useCallback(() => {
@@ -2235,6 +2331,26 @@ export const ProductModal = ({
           onScan={handleBarcodeScan}
         />
       )}
+
+      {/* BARCODE OVERWRITE CONFIRMATION */}
+      <ConfirmModal
+        isOpen={Boolean(pendingBarcodeOverwrite)}
+        onClose={() => setPendingBarcodeOverwrite(null)}
+        onConfirm={() => {
+          if (pendingBarcodeOverwrite) {
+            applyScannedBarcode(
+              pendingBarcodeOverwrite.target,
+              pendingBarcodeOverwrite.newBarcode
+            );
+          }
+          setPendingBarcodeOverwrite(null);
+        }}
+        title="Replace existing barcode?"
+        message={`This field already has barcode "${pendingBarcodeOverwrite?.existingBarcode}". Replace it with scanned barcode "${pendingBarcodeOverwrite?.newBarcode}"?`}
+        confirmText="Replace Barcode"
+        variant="warning"
+        zIndexClass="z-[200]"
+      />
     </>
   );
 };

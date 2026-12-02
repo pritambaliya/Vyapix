@@ -11,12 +11,14 @@ import {
   X,
   Check,
   Monitor,
+  Keyboard,
 } from 'lucide-react';
 
 import ProductSelector from '../../Components/billing/ProductSelector';
 import CartItem from '../../Components/billing/CartItem';
 import CheckoutModal from '../../Components/billing/CheckoutModal';
 import InvoiceReceiptModal from '../../Components/billing/InvoiceReceiptModal';
+import KeyboardShortcutsModal from '../../Components/billing/KeyboardShortcutsModal';
 import Button from '../../Components/common/Button';
 import ConfirmModal from '../../Components/common/ConfirmModal';
 
@@ -94,8 +96,12 @@ export const PosBillingPage = () => {
   const [createdBill, setCreatedBill] = useState(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
-  // Clear Cart Modal
+  // Clear Cart Modal & Keyboard Navigation State
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [activeZone, setActiveZone] = useState('products'); // 'products' | 'cart'
+  const [selectedCartIndex, setSelectedCartIndex] = useState(0);
+  const cartSectionRef = useRef(null);
 
   // Owner counter selection (empty string = Owner Desk)
   const [counters, setCounters] = useState([]);
@@ -356,23 +362,61 @@ export const PosBillingPage = () => {
     [cart]
   );
 
+  // Clamp selectedCartIndex when cart changes
+  useEffect(() => {
+    if (cart.length === 0) {
+      setSelectedCartIndex(0);
+      if (activeZone === 'cart') {
+        setActiveZone('products');
+      }
+    } else {
+      setSelectedCartIndex((prev) =>
+        Math.min(Math.max(0, prev), cart.length - 1)
+      );
+    }
+  }, [cart.length, activeZone]);
+
+  const isAnyModalOpen =
+    isCheckoutOpen || isReceiptOpen || clearConfirmOpen || isShortcutsOpen;
+
   // Keyboard Shortcuts
-  const openCheckout = () => {
+  const openCheckout = useCallback(() => {
     if (
       cart.length > 0 &&
       !hasUnavailableItems &&
       !isCheckoutOpen &&
-      !isReceiptOpen
+      !isReceiptOpen &&
+      !clearConfirmOpen &&
+      !isShortcutsOpen
     ) {
       setIsCheckoutOpen(true);
     }
-  };
+  }, [
+    cart.length,
+    hasUnavailableItems,
+    isCheckoutOpen,
+    isReceiptOpen,
+    clearConfirmOpen,
+    isShortcutsOpen,
+  ]);
 
-  useKeyboardShortcut('F4', openCheckout);
+  const focusCartZone = useCallback(() => {
+    if (isAnyModalOpen) return;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    setActiveZone('cart');
+    setSelectedCartIndex(0);
+    cartSectionRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [isAnyModalOpen]);
+
+  useKeyboardShortcut('F4', focusCartZone);
   useKeyboardShortcut('F8', openCheckout);
 
   useKeyboardShortcut('Escape', () => {
-    if (isCheckoutOpen) {
+    if (isShortcutsOpen) {
+      setIsShortcutsOpen(false);
+    } else if (isCheckoutOpen) {
       setIsCheckoutOpen(false);
     } else if (isReceiptOpen) {
       setIsReceiptOpen(false);
@@ -382,6 +426,77 @@ export const PosBillingPage = () => {
       setMobileCartOpen(false);
     }
   });
+
+  // Cart keyboard navigation & quantity shortcuts when Cart zone is active
+  useEffect(() => {
+    const handleCartKeyDown = (event) => {
+      if (activeZone !== 'cart' || isAnyModalOpen || cart.length === 0) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        activeEl?.isContentEditable
+      ) {
+        return;
+      }
+
+      const currentItem = cart[selectedCartIndex];
+      if (!currentItem) return;
+      const itemKey = getCartKey(currentItem);
+      const maxStock =
+        currentItem.stock != null ? Number(currentItem.stock) : null;
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setSelectedCartIndex((prev) => Math.min(cart.length - 1, prev + 1));
+        return;
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setSelectedCartIndex((prev) => Math.max(0, prev - 1));
+        return;
+      }
+
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        if (currentItem.unavailable || (maxStock !== null && maxStock <= 0)) {
+          return;
+        }
+        if (maxStock !== null && currentItem.quantity >= maxStock) {
+          warning(
+            `Cannot exceed available stock (${maxStock} ${currentItem.unit || 'pcs'})`
+          );
+          return;
+        }
+        handleUpdateQuantity(itemKey, currentItem.quantity + 1);
+        return;
+      }
+
+      if (event.key === '-' || event.key === '_' || event.key === 'Backspace') {
+        event.preventDefault();
+        if (currentItem.quantity > 1) {
+          handleUpdateQuantity(itemKey, currentItem.quantity - 1);
+        } else {
+          handleRemoveFromCart(itemKey);
+        }
+        return;
+      }
+
+      if (event.key === 'Delete') {
+        event.preventDefault();
+        handleRemoveFromCart(itemKey);
+      }
+    };
+
+    window.addEventListener('keydown', handleCartKeyDown);
+    return () => window.removeEventListener('keydown', handleCartKeyDown);
+  }, [activeZone, isAnyModalOpen, cart, selectedCartIndex, warning]);
 
   // Add Product or Variant to Cart
   const handleAddToCart = (product) => {
@@ -584,10 +699,15 @@ export const PosBillingPage = () => {
             </p>
           </div>
         ) : (
-          cart.map((item) => (
+          cart.map((item, idx) => (
             <CartItem
               key={getCartKey(item)}
               item={item}
+              isSelected={activeZone === 'cart' && idx === selectedCartIndex}
+              onSelect={() => {
+                setActiveZone('cart');
+                setSelectedCartIndex(idx);
+              }}
               onUpdateQuantity={handleUpdateQuantity}
               onRemove={handleRemoveFromCart}
               onStockWarning={warning}
@@ -710,12 +830,22 @@ export const PosBillingPage = () => {
               <span className="font-semibold text-slate-800">
                 {user?.employeeName || user?.name || 'Cashier'}
               </span>
-              <span className="hidden sm:inline"> • F2 Search • F4 Payment</span>
+              <span className="hidden sm:inline"> • F2 Search • F4 Cart • F8 Pay</span>
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={() => setIsShortcutsOpen(true)}
+            icon={Keyboard}
+            className="shrink-0"
+          >
+            <span className="hidden sm:inline">Shortcuts</span>
+          </Button>
+
           {isOwner && (
             <label className="flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50/60 px-2.5 py-1 text-xs">
               <Monitor className="h-3.5 w-3.5 shrink-0 text-orange-600" />
@@ -763,11 +893,22 @@ export const PosBillingPage = () => {
             cartItems={cart}
             isOwner={isOwner}
             refreshTrigger={refreshTrigger}
+            activeZone={activeZone}
+            onActivateZone={setActiveZone}
+            isAnyModalOpen={isAnyModalOpen}
           />
         </section>
 
         {/* Right: Fixed Billing Cart (Desktop) */}
-        <section className="hidden min-h-0 flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm lg:flex">
+        <section
+          ref={cartSectionRef}
+          onClick={() => setActiveZone('cart')}
+          className={`hidden min-h-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition lg:flex ${
+            activeZone === 'cart'
+              ? 'border-orange-400 ring-1 ring-orange-300'
+              : 'border-orange-100'
+          }`}
+        >
           {cartPanelContent}
         </section>
       </div>
@@ -841,6 +982,12 @@ export const PosBillingPage = () => {
         message="Are you sure you want to remove all items from the active sale?"
         confirmText="Clear Cart"
         variant="warning"
+      />
+
+      {/* Keyboard Shortcuts Reference Modal */}
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
       />
     </div>
   );

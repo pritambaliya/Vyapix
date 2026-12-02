@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Search,
   Package,
@@ -26,14 +26,40 @@ import {
   getMainProductName,
 } from '../../utils/productHelpers';
 
+const ProductCardImage = ({ imageUrl, productName, totalInCart }) => (
+  <div className="relative mb-2 flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-orange-100/80 bg-[#F7F4EE] dark:border-[#363636] dark:bg-[#262626] sm:h-32">
+    {imageUrl ? (
+      <img
+        src={imageUrl}
+        alt={productName}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-contain object-center"
+      />
+    ) : (
+      <Package className="h-9 w-9 text-orange-300 dark:text-orange-400/50" />
+    )}
+
+    {totalInCart > 0 && (
+      <span className="absolute right-1.5 top-1.5 inline-flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white shadow-xs">
+        <Check className="h-3 w-3" />
+        {totalInCart}
+      </span>
+    )}
+  </div>
+);
+
 export const ProductSelector = ({
   onAddToCart,
   onProductsLoaded,
   cartItems = [],
   isOwner = false,
   refreshTrigger = 0,
+  activeZone = 'products',
+  onActivateZone,
+  isAnyModalOpen = false,
 }) => {
-  const { warning } = useToast();
+  const { success, warning } = useToast();
 
   const [search, setSearch] = useState('');
   const [quickFilter, setQuickFilter] = useState('all'); // 'all' | 'frequent' | 'recent'
@@ -45,12 +71,26 @@ export const ProductSelector = ({
   const [loading, setLoading] = useState(false);
 
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [selectedProductIndex, setSelectedProductIndex] = useState(0);
 
   const searchInputRef = useRef(null);
+  const gridRef = useRef(null);
+  const cardRefs = useRef({});
+  const selectedProductIdRef = useRef(null);
+  const variantKeyTimerRef = useRef(null);
+  const hidBufferRef = useRef({ value: '', lastKeyTime: 0 });
+  const lastScanRef = useRef({ code: '', time: 0 });
+  const inFlightScanRef = useRef(null);
   const debouncedSearch = useDebounce(search, 250);
 
-  // F2 focuses product search
+  // Keep search/barcode input ready on POS mount
+  useEffect(() => {
+    searchInputRef.current?.focus();
+  }, []);
+
+  // F2 focuses product search and activates products zone
   useKeyboardShortcut('F2', () => {
+    onActivateZone?.('products');
     searchInputRef.current?.focus();
     searchInputRef.current?.select();
   });
@@ -192,85 +232,414 @@ export const ProductSelector = ({
     return list;
   }, [products, selectedCategoryId, selectedMainProductId, quickFilter, frequentIds]);
 
-  // Barcode lookup (used both by Enter key and Camera Scanner modal)
-  const handleBarcodeLookup = async (rawCode) => {
-    const barcodeVal = String(rawCode || '').trim();
-    if (!barcodeVal) return;
+  // Barcode lookup (used by USB/Bluetooth HID Enter, global HID listener, and Webcam Scanner)
+  const handleBarcodeLookup = useCallback(
+    async (rawCode) => {
+      const barcodeVal = String(rawCode || '').trim();
+      if (!barcodeVal) return;
 
-    try {
-      const res = await productService.getProductByBarcode(barcodeVal);
+      const now = Date.now();
+      // Prevent accidental duplicate scans of the same physical scan event
+      if (
+        inFlightScanRef.current === barcodeVal ||
+        (lastScanRef.current.code === barcodeVal &&
+          now - lastScanRef.current.time < 450)
+      ) {
+        return;
+      }
 
-      if (res.success && (res.product || res.data?.product)) {
-        const prod = res.product || res.data.product;
-        const matchedVariant = res.matchedVariant || res.data?.matchedVariant;
+      inFlightScanRef.current = barcodeVal;
+      lastScanRef.current = { code: barcodeVal, time: now };
 
-        if (matchedVariant && prod.sellingType === 'VARIANT') {
-          if (matchedVariant.isActive === false) {
-            warning(`Variant "${matchedVariant.variantName}" is inactive.`);
+      try {
+        const res = await productService.getProductByBarcode(barcodeVal);
+
+        if (res.success && (res.product || res.data?.product)) {
+          const prod = res.product || res.data.product;
+          const matchedVariant = res.matchedVariant || res.data?.matchedVariant;
+
+          if (prod.isActive === false) {
+            warning(`Product "${getProductName(prod)}" is inactive.`);
             return;
           }
-          const productName = `${getProductName(prod)} – ${matchedVariant.variantName}`;
-          onAddToCart({
-            ...matchedVariant,
-            _id: prod._id,
-            productId: prod._id,
-            variantId: matchedVariant._id,
-            variantName: matchedVariant.variantName,
-            name: productName,
-            category: getCategoryName(prod),
-            unit: matchedVariant.unit || 'pcs',
-            sellingPrice: Number(matchedVariant.sellingPrice),
-            gstRate: Number(matchedVariant.gstRate ?? prod.gstRate ?? 0),
-            stock: Number(matchedVariant.stock ?? 0),
-          });
+
+          if (matchedVariant && prod.sellingType === 'VARIANT') {
+            if (matchedVariant.isActive === false) {
+              warning(`Variant "${matchedVariant.variantName}" is inactive.`);
+              return;
+            }
+            const vStock = Number(matchedVariant.stock ?? 0);
+            if (vStock <= 0) {
+              warning(
+                `${getProductName(prod)} – ${matchedVariant.variantName} is out of stock.`
+              );
+              return;
+            }
+            const productName = `${getProductName(prod)} – ${matchedVariant.variantName}`;
+            onAddToCart({
+              ...matchedVariant,
+              _id: prod._id,
+              productId: prod._id,
+              variantId: matchedVariant._id,
+              variantName: matchedVariant.variantName,
+              name: productName,
+              category: getCategoryName(prod),
+              unit: matchedVariant.unit || 'pcs',
+              sellingPrice: Number(matchedVariant.sellingPrice),
+              gstRate: Number(matchedVariant.gstRate ?? prod.gstRate ?? 0),
+              stock: vStock,
+            });
+            success(`Added ${productName}`);
+          } else {
+            const pStock = Number(prod.stock ?? 0);
+            if (pStock <= 0) {
+              warning(`${getProductName(prod)} is out of stock.`);
+              return;
+            }
+            const productName = getProductName(prod);
+            onAddToCart({
+              ...prod,
+              productId: prod._id,
+              name: productName,
+              category: getCategoryName(prod),
+            });
+            success(`Added ${productName}`);
+          }
+
+          setSearch('');
         } else {
-          onAddToCart({
-            ...prod,
-            productId: prod._id,
-            name: getProductName(prod),
-            category: getCategoryName(prod),
-          });
+          warning(`No product found for barcode: ${barcodeVal}`);
         }
-        setSearch('');
-      } else {
+      } catch {
         warning(`No product found for barcode: ${barcodeVal}`);
+      } finally {
+        if (inFlightScanRef.current === barcodeVal) {
+          inFlightScanRef.current = null;
+        }
+      }
+    },
+    [onAddToCart, success, warning]
+  );
+
+  const handleAddVariantDirect = useCallback(
+    (prod, variant) => {
+      const vStock = Number(variant.stock) || 0;
+      if (variant.isActive === false) {
+        warning(`Variant "${variant.variantName}" is inactive.`);
+        return;
+      }
+      if (vStock <= 0) {
+        warning(
+          `${getProductName(prod)} – ${variant.variantName} is out of stock.`
+        );
+        return;
+      }
+
+      const prodId = prod._id || prod.id;
+      const baseName = getProductName(prod);
+
+      onAddToCart({
+        ...variant,
+        _id: prodId,
+        productId: prodId,
+        variantId: variant._id,
+        variantName: variant.variantName,
+        name: `${baseName} – ${variant.variantName}`,
+        category: getCategoryName(prod),
+        unit: variant.unit || 'pcs',
+        sellingPrice: Number(variant.sellingPrice),
+        gstRate: Number(variant.gstRate ?? prod.gstRate ?? 0),
+        stock: vStock,
+      });
+    },
+    [onAddToCart, warning]
+  );
+
+  const handleAddProductOrPrompt = useCallback(
+    (prod) => {
+      if (!prod) return;
+      const activeVars = (prod.variants || []).filter(
+        (v) => v.isActive !== false
+      );
+      if (prod.sellingType === 'VARIANT' && activeVars.length > 0) {
+        if (activeVars.length === 1) {
+          handleAddVariantDirect(prod, activeVars[0]);
+        } else {
+          warning('Press 1–9 to select a variant for this product.');
+        }
+        return;
+      }
+
+      const prodId = prod._id || prod.id;
+      const stock = Number(prod.stock) || 0;
+      if (stock <= 0) {
+        warning(`${getProductName(prod)} is currently out of stock.`);
+        return;
+      }
+
+      onAddToCart({
+        ...prod,
+        productId: prodId,
+        name: getProductName(prod),
+        category: getCategoryName(prod),
+      });
+    },
+    [handleAddVariantDirect, onAddToCart, warning]
+  );
+
+  // Maintain selected product index when filtered list updates
+  useEffect(() => {
+    if (displayedProducts.length === 0) {
+      setSelectedProductIndex(0);
+      selectedProductIdRef.current = null;
+      return;
+    }
+
+    const prevId = selectedProductIdRef.current;
+    if (prevId) {
+      const idx = displayedProducts.findIndex(
+        (p) => String(p._id || p.id) === String(prevId)
+      );
+      if (idx !== -1) {
+        setSelectedProductIndex(idx);
+        return;
+      }
+    }
+
+    setSelectedProductIndex((prev) =>
+      Math.min(Math.max(0, prev), displayedProducts.length - 1)
+    );
+  }, [displayedProducts]);
+
+  // Keep selectedProductIdRef synced
+  useEffect(() => {
+    const current = displayedProducts[selectedProductIndex];
+    selectedProductIdRef.current = current
+      ? String(current._id || current.id)
+      : null;
+  }, [displayedProducts, selectedProductIndex]);
+
+  // Scroll selected product card into view when navigating with keyboard
+  const scrollSelectedIntoView = useCallback((idx) => {
+    const prod = displayedProducts[idx];
+    if (!prod) return;
+    const id = String(prod._id || prod.id);
+    cardRefs.current[id]?.scrollIntoView({
+      block: 'nearest',
+      behavior: 'smooth',
+    });
+  }, [displayedProducts]);
+
+  // Compute responsive grid columns from CSS gridTemplateColumns
+  const getGridColumnCount = useCallback(() => {
+    if (!gridRef.current || typeof window === 'undefined') return 1;
+    const cols = window
+      .getComputedStyle(gridRef.current)
+      .gridTemplateColumns.split(' ')
+      .filter(Boolean).length;
+    return Math.max(1, cols || 1);
+  }, []);
+
+  // Product Grid Keyboard Navigation + 1-9 Variant Selection + Global HID Scanner
+  useEffect(() => {
+    const cancelPendingVariantKey = () => {
+      if (variantKeyTimerRef.current) {
+        clearTimeout(variantKeyTimerRef.current);
+        variantKeyTimerRef.current = null;
+      }
+    };
+
+    const handleGlobalKeyDown = (event) => {
+      if (scannerOpen || isAnyModalOpen) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName?.toLowerCase();
+      const isInputFocused =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        activeEl?.isContentEditable;
+
+      if (isInputFocused) {
+        return;
+      }
+
+      const now = Date.now();
+
+      // Detect rapid Hardware Barcode Scanner (Keyboard HID) stream
+      if (event.key === 'Enter' || event.key === 'Tab') {
+        const buffered = hidBufferRef.current.value.trim();
+        const age = now - hidBufferRef.current.lastKeyTime;
+        hidBufferRef.current = { value: '', lastKeyTime: 0 };
+
+        if (buffered.length >= 3 && age <= 150) {
+          cancelPendingVariantKey();
+          event.preventDefault();
+          handleBarcodeLookup(buffered);
+          return;
+        }
+      } else if (event.key && event.key.length === 1) {
+        const isRapid = now - hidBufferRef.current.lastKeyTime <= 80;
+        if (isRapid) {
+          cancelPendingVariantKey();
+          hidBufferRef.current = {
+            value: hidBufferRef.current.value + event.key,
+            lastKeyTime: now,
+          };
+          return;
+        }
+        hidBufferRef.current = { value: event.key, lastKeyTime: now };
+      }
+
+      // Product zone shortcuts only apply when products zone is active
+      if (activeZone !== 'products' || displayedProducts.length === 0) {
+        return;
+      }
+
+      const len = displayedProducts.length;
+      const cols = getGridColumnCount();
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setSelectedProductIndex((prev) => {
+          const next = Math.min(len - 1, prev + 1);
+          scrollSelectedIntoView(next);
+          return next;
+        });
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setSelectedProductIndex((prev) => {
+          const next = Math.max(0, prev - 1);
+          scrollSelectedIntoView(next);
+          return next;
+        });
+        return;
+      }
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setSelectedProductIndex((prev) => {
+          const next = Math.min(len - 1, prev + cols);
+          scrollSelectedIntoView(next);
+          return next;
+        });
+        return;
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setSelectedProductIndex((prev) => {
+          const next = Math.max(0, prev - cols);
+          scrollSelectedIntoView(next);
+          return next;
+        });
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        handleAddProductOrPrompt(displayedProducts[selectedProductIndex]);
+        return;
+      }
+
+      // 1-9 Variant Selection (delayed 90ms so rapid HID barcode digits cancel it)
+      if (/^[1-9]$/.test(event.key)) {
+        const selectedProd = displayedProducts[selectedProductIndex];
+        const activeVars = (selectedProd?.variants || []).filter(
+          (v) => v.isActive !== false
+        );
+        if (
+          selectedProd?.sellingType === 'VARIANT' &&
+          activeVars.length > 0
+        ) {
+          const digit = Number(event.key);
+          const targetVariant = activeVars[digit - 1];
+          if (targetVariant) {
+            event.preventDefault();
+            cancelPendingVariantKey();
+            variantKeyTimerRef.current = setTimeout(() => {
+              variantKeyTimerRef.current = null;
+              handleAddVariantDirect(selectedProd, targetVariant);
+            }, 90);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => {
+      cancelPendingVariantKey();
+      window.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [
+    scannerOpen,
+    isAnyModalOpen,
+    activeZone,
+    displayedProducts,
+    selectedProductIndex,
+    getGridColumnCount,
+    scrollSelectedIntoView,
+    handleBarcodeLookup,
+    handleAddProductOrPrompt,
+    handleAddVariantDirect,
+  ]);
+
+  const handleBarcodeSubmit = async (e) => {
+    e.preventDefault();
+    const query = search.trim();
+
+    if (!query) {
+      if (displayedProducts.length > 0) {
+        onActivateZone?.('products');
+        handleAddProductOrPrompt(displayedProducts[selectedProductIndex]);
+      }
+      return;
+    }
+
+    // Check if query matches a barcode in loaded products or looks like a barcode
+    const hasExactBarcodeMatch = products.some((p) => {
+      if (p.sellingType === 'LOOSE') {
+        return String(p.barcode || '').trim() === query;
+      }
+      return (p.variants || []).some(
+        (v) => v.isActive !== false && String(v.barcode || '').trim() === query
+      );
+    });
+
+    if (hasExactBarcodeMatch || /^\d{4,}$/.test(query)) {
+      await handleBarcodeLookup(query);
+      return;
+    }
+
+    // Otherwise, try barcode lookup silently; if not found and search results exist, add highlighted product
+    try {
+      const res = await productService.getProductByBarcode(query);
+      if (res.success && (res.product || res.data?.product)) {
+        await handleBarcodeLookup(query);
+        return;
       }
     } catch {
-      warning(`No product found for barcode: ${barcodeVal}`);
+      // Fall through to highlighted product selection
     }
-  };
 
-  const handleBarcodeSubmit = (e) => {
-    e.preventDefault();
-    handleBarcodeLookup(search);
+    if (displayedProducts.length > 0) {
+      onActivateZone?.('products');
+      handleAddProductOrPrompt(displayedProducts[selectedProductIndex]);
+      searchInputRef.current?.blur();
+    } else {
+      warning(`No product found for "${query}"`);
+    }
   };
 
   const handleSelectCategory = (catId) => {
     const next = catId === selectedCategoryId ? '' : catId;
     setSelectedCategoryId(next);
     setSelectedMainProductId('');
-  };
-
-  const handleAddVariantDirect = (prod, variant) => {
-    const vStock = Number(variant.stock) || 0;
-    if (variant.isActive === false || vStock <= 0) return;
-
-    const prodId = prod._id || prod.id;
-    const baseName = getProductName(prod);
-
-    onAddToCart({
-      ...variant,
-      _id: prodId,
-      productId: prodId,
-      variantId: variant._id,
-      variantName: variant.variantName,
-      name: `${baseName} – ${variant.variantName}`,
-      category: getCategoryName(prod),
-      unit: variant.unit || 'pcs',
-      sellingPrice: Number(variant.sellingPrice),
-      gstRate: Number(variant.gstRate ?? prod.gstRate ?? 0),
-      stock: vStock,
-    });
   };
 
   return (
@@ -289,8 +658,20 @@ export const ProductSelector = ({
             ref={searchInputRef}
             type="text"
             value={search}
+            onFocus={() => onActivateZone?.('products')}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by product, brand, SKU or scan barcode (F2)..."
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (search) {
+                  setSearch('');
+                } else {
+                  searchInputRef.current?.blur();
+                }
+              }
+            }}
+            placeholder="Search product, SKU, or scan barcode (USB / Bluetooth / F2)..."
             aria-label="Search products or scan barcode"
             className="h-11 w-full rounded-xl border border-orange-200 bg-white pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
           />
@@ -439,9 +820,13 @@ export const ProductSelector = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-            {displayedProducts.map((prod) => {
+          <div
+            ref={gridRef}
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {displayedProducts.map((prod, prodIdx) => {
               const productId = prod._id || prod.id;
+              const isKeyboardSelected = prodIdx === selectedProductIndex;
               const productName = getProductName(prod);
               const mainName = getMainProductName(prod);
               const imageUrl =
@@ -474,49 +859,41 @@ export const ProductSelector = ({
                 return (
                   <div
                     key={productId}
-                    className={`flex h-full flex-col justify-between rounded-xl border bg-white p-3 shadow-xs transition ${
-                      isOutOfStock
-                        ? 'border-slate-200 opacity-70'
-                        : totalInCart > 0
-                          ? 'border-orange-400 ring-1 ring-orange-300'
-                          : 'border-orange-100 hover:border-orange-300'
+                    ref={(el) => {
+                      cardRefs.current[String(productId)] = el;
+                    }}
+                    onClick={() => {
+                      onActivateZone?.('products');
+                      setSelectedProductIndex(prodIdx);
+                    }}
+                    className={`flex h-full flex-col justify-between rounded-xl border bg-white p-2.5 shadow-xs transition ${
+                      isKeyboardSelected && activeZone === 'products'
+                        ? 'border-orange-500 ring-2 ring-orange-400'
+                        : isOutOfStock
+                          ? 'border-slate-200 opacity-70'
+                          : totalInCart > 0
+                            ? 'border-orange-400 ring-1 ring-orange-300'
+                            : 'border-orange-100 hover:border-orange-300'
                     }`}
                   >
-                    {/* Parent Brand Product Header */}
-                    <div className="flex items-start gap-2.5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-orange-100 bg-orange-50/40">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={productName}
-                            className="h-full w-full object-contain p-1"
-                          />
-                        ) : (
-                          <Package className="h-5 w-5 text-orange-300" />
-                        )}
-                      </div>
+                    <div>
+                      <ProductCardImage
+                        imageUrl={imageUrl}
+                        productName={productName}
+                        totalInCart={totalInCart}
+                      />
 
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-1.5">
-                          <h4 className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-sm">
-                            {productName}
-                          </h4>
-                          {totalInCart > 0 && (
-                            <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-0.5 rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white">
-                              <Check className="h-3 w-3" />
-                              {totalInCart}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                          {mainName !== '—' ? mainName : getCategoryName(prod)}
-                        </p>
-                      </div>
+                      <h4 className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-sm">
+                        {productName}
+                      </h4>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                        {mainName !== '—' ? mainName : getCategoryName(prod)}
+                      </p>
                     </div>
 
                     {/* Inline Sub-Variants Directly Inside Parent Card */}
-                    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-orange-50 pt-2.5">
-                      {activeVariants.map((variant) => {
+                    <div className="mt-2 flex flex-wrap gap-1.5 border-t border-orange-50 pt-2">
+                      {activeVariants.map((variant, vIdx) => {
                         const vStock = Number(variant.stock) || 0;
                         const vOut = vStock <= 0;
                         const vInCart = cartItems.find(
@@ -531,7 +908,12 @@ export const ProductSelector = ({
                             key={variant._id}
                             type="button"
                             disabled={vOut}
-                            onClick={() => handleAddVariantDirect(prod, variant)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onActivateZone?.('products');
+                              setSelectedProductIndex(prodIdx);
+                              handleAddVariantDirect(prod, variant);
+                            }}
                             title={
                               vOut
                                 ? `${variant.variantName} — Out of stock`
@@ -545,6 +927,19 @@ export const ProductSelector = ({
                                   : 'border-orange-200 bg-orange-50/60 text-slate-800 hover:border-orange-400 hover:bg-orange-100'
                             }`}
                           >
+                            {vIdx < 9 && (
+                              <span
+                                className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-1 text-[10px] font-bold ${
+                                  vInCart
+                                    ? 'bg-orange-600 text-white'
+                                    : vOut
+                                      ? 'bg-slate-200 text-slate-400'
+                                      : 'bg-orange-200/80 text-orange-900'
+                                }`}
+                              >
+                                {vIdx + 1}
+                              </span>
+                            )}
                             <span className="font-semibold">
                               {variant.variantName}
                             </span>
@@ -597,7 +992,14 @@ export const ProductSelector = ({
               return (
                 <div
                   key={productId}
-                  onClick={handleLooseAdd}
+                  ref={(el) => {
+                    cardRefs.current[String(productId)] = el;
+                  }}
+                  onClick={() => {
+                    onActivateZone?.('products');
+                    setSelectedProductIndex(prodIdx);
+                    handleLooseAdd();
+                  }}
                   role="button"
                   tabIndex={isOutOfStock ? -1 : 0}
                   onKeyDown={(e) => {
@@ -606,46 +1008,32 @@ export const ProductSelector = ({
                       handleLooseAdd();
                     }
                   }}
-                  className={`flex h-full cursor-pointer flex-col justify-between rounded-xl border bg-white p-3 shadow-xs transition ${
-                    isOutOfStock
-                      ? 'cursor-not-allowed border-slate-200 opacity-60'
-                      : totalInCart > 0
-                        ? 'border-orange-400 ring-1 ring-orange-300'
-                        : 'border-orange-100 hover:border-orange-300 hover:shadow-sm'
+                  className={`flex h-full cursor-pointer flex-col justify-between rounded-xl border bg-white p-2.5 shadow-xs transition ${
+                    isKeyboardSelected && activeZone === 'products'
+                      ? 'border-orange-500 ring-2 ring-orange-400'
+                      : isOutOfStock
+                        ? 'cursor-not-allowed border-slate-200 opacity-60'
+                        : totalInCart > 0
+                          ? 'border-orange-400 ring-1 ring-orange-300'
+                          : 'border-orange-100 hover:border-orange-300 hover:shadow-sm'
                   }`}
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-orange-100 bg-orange-50/40">
-                      {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={productName}
-                          className="h-full w-full object-contain p-1"
-                        />
-                      ) : (
-                        <Package className="h-5 w-5 text-orange-300" />
-                      )}
-                    </div>
+                  <div>
+                    <ProductCardImage
+                      imageUrl={imageUrl}
+                      productName={productName}
+                      totalInCart={totalInCart}
+                    />
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <h4 className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-sm">
-                          {productName}
-                        </h4>
-                        {totalInCart > 0 && (
-                          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center gap-0.5 rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white">
-                            <Check className="h-3 w-3" />
-                            {totalInCart}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
-                        {mainName !== '—' ? mainName : getCategoryName(prod)}
-                      </p>
-                    </div>
+                    <h4 className="line-clamp-2 text-xs font-bold leading-snug text-slate-900 sm:text-sm">
+                      {productName}
+                    </h4>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {mainName !== '—' ? mainName : getCategoryName(prod)}
+                    </p>
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-orange-50 pt-2.5">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-orange-50 pt-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-slate-900">
                         {formatCurrency(prod.sellingPrice)}

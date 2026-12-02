@@ -15,10 +15,14 @@ export const authService = {
   },
 
   /**
-   * Log in as Store Owner with email and password
+   * Log in as Store Owner with email, password, and Turnstile CAPTCHA token
    */
-  async loginOwner(email, password) {
-    const response = await api.post('/auth/login', { email, password });
+  async loginOwner(email, password, turnstileToken) {
+    const response = await api.post('/auth/login', {
+      email,
+      password,
+      turnstileToken,
+    });
     return response.data;
   },
 
@@ -31,10 +35,14 @@ export const authService = {
   },
 
   /**
-   * Log in as Sub-Account / Billing Operator with billingCode and password
+   * Log in as Sub-Account / Billing Operator with billingCode, password, and Turnstile CAPTCHA token
    */
-  async loginBilling(billingCode, password) {
-    const response = await api.post('/billing-accounts/login', { billingCode, password });
+  async loginBilling(billingCode, password, turnstileToken) {
+    const response = await api.post('/billing-accounts/login', {
+      billingCode,
+      password,
+      turnstileToken,
+    });
     return response.data;
   },
 

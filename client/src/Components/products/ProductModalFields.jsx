@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Barcode,
+  ScanBarcode,
   Package,
   Tag,
   Percent,
@@ -166,31 +167,36 @@ const ProductModalFields = ({
             error={errors[`variant_${index}_sku`]}
           />
 
-          <Input
-            label="Barcode"
-            placeholder="Barcode"
-            value={variant.barcode}
-            onChange={(e) =>
-              handleVariantChange(index, 'barcode', e.target.value)
-            }
-            error={errors[`variant_${index}_barcode`]}
-          />
-        </div>
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                label="Barcode"
+                placeholder="Enter or scan barcode"
+                value={variant.barcode}
+                onChange={(e) =>
+                  handleVariantChange(index, 'barcode', e.target.value)
+                }
+                error={errors[`variant_${index}_barcode`]}
+              />
+            </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            openScanner({
-              type: 'variant',
-              index,
-            })
-          }
-        >
-          <Barcode className="mr-2 h-4 w-4" />
-          Scan Variant Barcode
-        </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-10 shrink-0"
+              onClick={() =>
+                openScanner({
+                  type: 'variant',
+                  index,
+                })
+              }
+            >
+              <ScanBarcode className="mr-1.5 h-4 w-4 text-orange-600" />
+              Scan Barcode
+            </Button>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
@@ -346,23 +352,29 @@ const ProductModalFields = ({
             onChange={handleChange}
           />
 
-          <Input
-            label="Barcode"
-            name="barcode"
-            placeholder="Enter or scan barcode"
-            value={formData.barcode}
-            onChange={handleChange}
-          />
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                label="Barcode"
+                name="barcode"
+                placeholder="Enter or scan barcode"
+                value={formData.barcode}
+                onChange={handleChange}
+                error={errors.barcode}
+              />
+            </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => openScanner({ type: 'loose' })}
-          >
-            <Barcode className="mr-2 h-4 w-4" />
-            Scan Barcode
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-10 shrink-0"
+              onClick={() => openScanner({ type: 'loose' })}
+            >
+              <ScanBarcode className="mr-1.5 h-4 w-4 text-orange-600" />
+              Scan Barcode
+            </Button>
+          </div>
         </div>
       </section>
     </>

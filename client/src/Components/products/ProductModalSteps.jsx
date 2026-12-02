@@ -20,11 +20,10 @@ export const WizardProgress = ({ wizardStep, isEdit = false }) => {
           <React.Fragment key={item.step}>
             <div className="flex min-w-0 items-center gap-2">
               <div
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
-                  wizardStep >= item.step
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${wizardStep >= item.step
                     ? 'bg-orange-500 text-white'
                     : 'bg-slate-200 text-slate-500'
-                }`}
+                  }`}
               >
                 {wizardStep > item.step ? (
                   <CheckCircle2 className="h-4 w-4" />
@@ -34,13 +33,12 @@ export const WizardProgress = ({ wizardStep, isEdit = false }) => {
               </div>
 
               <span
-                className={`hidden truncate text-xs font-medium sm:inline ${
-                  wizardStep === item.step
+                className={`hidden truncate text-xs font-medium sm:inline ${wizardStep === item.step
                     ? 'text-orange-600'
                     : wizardStep > item.step
                       ? 'text-slate-700'
                       : 'text-slate-400'
-                }`}
+                  }`}
               >
                 {item.label}
               </span>
@@ -48,15 +46,14 @@ export const WizardProgress = ({ wizardStep, isEdit = false }) => {
 
             {index !== steps.length - 1 && (
               <div
-                className={`h-px min-w-3 flex-1 ${
-                  wizardStep > item.step ? 'bg-orange-400' : 'bg-slate-200'
-                }`}
+                className={`h-px min-w-3 flex-1 ${wizardStep > item.step ? 'bg-orange-400' : 'bg-slate-200'
+                  }`}
               />
             )}
           </React.Fragment>
         ))}
       </div>
-    </div>
+    </div >
   );
 };
 
@@ -116,6 +113,7 @@ const ProductModalSteps = ({
           mainProducts={mainProducts}
           selectedMainProductId={formData.mainProductId}
           categoryId={formData.categoryId}
+          categoryName={catalogueDisplay?.category}
           loading={mainProductsLoading}
           onSelect={onMainProductSelect}
           onDoubleClick={onMainProductDoubleClick}
@@ -131,6 +129,8 @@ const ProductModalSteps = ({
           brandProducts={brandProducts}
           selectedBrandProductId={formData.brandProductId}
           mainProductId={formData.mainProductId}
+          categoryName={catalogueDisplay?.category}
+          mainProductName={catalogueDisplay?.mainProduct}
           loading={brandProductsLoading}
           onSelect={onBrandProductSelect}
           onDoubleClick={onBrandProductDoubleClick}
@@ -150,11 +150,10 @@ const ProductModalSteps = ({
                   Product Details
                 </h3>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    isEdit
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${isEdit
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-orange-100 text-orange-700'
-                  }`}
+                    }`}
                 >
                   {isEdit ? 'Existing Product' : 'Create New Product'}
                 </span>

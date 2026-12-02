@@ -1,21 +1,14 @@
 import React from 'react';
-import {
-  Calendar,
-  RefreshCw,
-  ShoppingCart,
-  Plus,
-  Store,
-} from 'lucide-react';
+import { Calendar, RefreshCw, ShoppingCart, Plus } from 'lucide-react';
 import Button from '../../../Components/common/Button';
 
 const DATE_RANGES = [
   { id: 'today', label: 'Today' },
   { id: 'yesterday', label: 'Yesterday' },
   { id: 'last7', label: 'Last 7 Days' },
-  { id: 'last30', label: 'Last 30 Days' },
   { id: 'thisMonth', label: 'This Month' },
   { id: 'lastMonth', label: 'Last Month' },
-  { id: 'custom', label: 'Custom Range' },
+  { id: 'custom', label: 'Custom' },
 ];
 
 const getGreeting = () => {
@@ -35,60 +28,52 @@ const DashboardHeader = ({
   onCustomStartChange,
   onCustomEndChange,
   onApplyCustomRange,
-  selectedRangeLabel,
   loading,
   onRefresh,
   onNewSale,
   onAddProduct,
 }) => {
   const todayLabel = new Date().toLocaleDateString('en-IN', {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   });
 
   return (
-    <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm sm:p-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left: Greeting & Store */}
+    <header className="rounded-2xl border border-orange-100 bg-white p-4 shadow-xs sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Welcome & Date */}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">
-              <Store className="h-3.5 w-3.5" />
-              {shopName || 'Your Store'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-              <Calendar className="h-3.5 w-3.5 text-slate-400" />
-              {todayLabel}
-            </span>
-            {selectedRangeLabel && (
-              <span className="inline-flex items-center rounded-full border border-orange-200 bg-white px-2.5 py-0.5 text-xs font-medium text-orange-600">
-                Showing: {selectedRangeLabel}
-              </span>
-            )}
-          </div>
-
-          <h1 className="mt-2.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {getGreeting()}
             {ownerName ? `, ${ownerName.split(' ')[0]}` : ''}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-            Monitor store revenue, counter performance, cashiers, and inventory health in real time.
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5 text-orange-500" />
+              {todayLabel}
+            </span>
+            {shopName && (
+              <>
+                <span className="text-slate-300">•</span>
+                <span className="font-medium text-slate-700">{shopName}</span>
+              </>
+            )}
           </p>
         </div>
 
-        {/* Right: Primary Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Quick Actions */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:opacity-50 sm:text-sm"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600 disabled:opacity-50"
             title="Refresh dashboard"
+            aria-label="Refresh dashboard"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-orange-500' : ''}`} />
-            Refresh
           </button>
 
           <Button
@@ -111,8 +96,8 @@ const DashboardHeader = ({
         </div>
       </div>
 
-      {/* Date Filter Bar */}
-      <div className="mt-4 flex flex-col gap-3 border-t border-orange-50 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      {/* Compact Date Filter */}
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-orange-50 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {DATE_RANGES.map((item) => {
             const active = range === item.id;
@@ -121,10 +106,10 @@ const DashboardHeader = ({
                 key={item.id}
                 type="button"
                 onClick={() => onRangeChange(item.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   active
-                    ? 'bg-orange-500 text-white shadow-sm'
-                    : 'bg-orange-50/60 text-slate-600 hover:bg-orange-100/70 hover:text-orange-800'
+                    ? 'bg-orange-500 text-white'
+                    : 'bg-orange-50/60 text-slate-600 hover:bg-orange-100/70 hover:text-orange-700'
                 }`}
               >
                 {item.label}
@@ -139,7 +124,7 @@ const DashboardHeader = ({
               type="date"
               value={customStart}
               onChange={(e) => onCustomStartChange(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-orange-500"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-orange-500"
               aria-label="Start date"
             />
             <span className="text-xs text-slate-400">to</span>
@@ -147,21 +132,16 @@ const DashboardHeader = ({
               type="date"
               value={customEnd}
               onChange={(e) => onCustomEndChange(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-orange-500"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-orange-500"
               aria-label="End date"
             />
-            <button
-              type="button"
-              onClick={onApplyCustomRange}
-              disabled={!customStart || !customEnd || loading}
-              className="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-600 disabled:opacity-50"
-            >
+            <Button variant="primary" size="xs" onClick={onApplyCustomRange}>
               Apply
-            </button>
+            </Button>
           </div>
         )}
       </div>
-    </div>
+    </header>
   );
 };
 

@@ -4,6 +4,7 @@ import { Minimize2 } from 'lucide-react';
 
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
+import VyapixAssistant from '../ai/VyapixAssistant';
 import { useFullscreen } from '../../context/FullscreenContext';
 
 export const AppLayout = () => {
@@ -20,7 +21,7 @@ export const AppLayout = () => {
 
   return (
     <div
-      className={`flex min-h-screen text-slate-900 ${
+      className={`flex min-h-screen text-slate-900 dark:bg-[#121212] dark:text-[#F5F5F5] ${
         isFullscreen ? 'bg-[#FFF7ED]' : 'bg-slate-50'
       }`}
     >
@@ -73,6 +74,9 @@ export const AppLayout = () => {
           <Outlet />
         </main>
       </div>
+
+      {/* Global Floating Vyapix AI Assistant */}
+      <VyapixAssistant />
     </div>
   );
 };

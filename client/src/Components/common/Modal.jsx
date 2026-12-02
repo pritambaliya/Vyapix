@@ -8,6 +8,7 @@ export const Modal = ({
   subtitle,
   children,
   maxWidth = 'max-w-md',
+  zIndexClass = 'z-50',
   footer,
 }) => {
   useEffect(() => {
@@ -33,7 +34,7 @@ export const Modal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-6 animate-fade-in">
+    <div className={`fixed inset-0 ${zIndexClass} flex items-center justify-center overflow-y-auto p-4 sm:p-6 animate-fade-in`}>
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"

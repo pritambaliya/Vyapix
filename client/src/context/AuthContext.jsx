@@ -64,8 +64,8 @@ export const AuthProvider = ({ children }) => {
   /**
    * Log in as Store Owner
    */
-  const loginOwner = async (email, password) => {
-    const res = await authService.loginOwner(email, password);
+  const loginOwner = async (email, password, turnstileToken) => {
+    const res = await authService.loginOwner(email, password, turnstileToken);
     if (res.success && res.data?.owner) {
       setUser(res.data.owner);
       setRole('owner');
@@ -77,8 +77,8 @@ export const AuthProvider = ({ children }) => {
   /**
    * Log in as Billing Operator / Cashier
    */
-  const loginBilling = async (billingCode, password) => {
-    const res = await authService.loginBilling(billingCode, password);
+  const loginBilling = async (billingCode, password, turnstileToken) => {
+    const res = await authService.loginBilling(billingCode, password, turnstileToken);
     if (res.success && res.data?.billingAccount) {
       setUser(res.data.billingAccount);
       setRole('cashier');

@@ -73,24 +73,25 @@ const CounterCashierSection = ({ counters, cashiers }) => {
                   data={items}
                   margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#FED7AA" strokeOpacity={0.5} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--vy-chart-grid)" strokeOpacity={0.5} />
                   <XAxis
                     dataKey="counterName"
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: 'var(--vy-chart-axis)' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: 'var(--vy-chart-axis)' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => `₹${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--vy-card-bg)',
+                      color: 'var(--vy-text)',
                       borderRadius: '10px',
-                      border: '1px solid #FED7AA',
+                      border: '1px solid var(--vy-border)',
                       fontSize: '12px',
                     }}
                     formatter={(val) => [formatCurrency(val), 'Sales']}

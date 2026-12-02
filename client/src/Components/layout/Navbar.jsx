@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Menu, ShoppingCart, Clock, Maximize2 } from 'lucide-react';
+import { Menu, ShoppingCart, Clock, Maximize2, Sun, Moon } from 'lucide-react';
 
 import Breadcrumbs from './Breadcrumbs';
 import Button from '../common/Button';
 import { useFullscreen } from '../../context/FullscreenContext';
+import { useTheme } from '../../context/ThemeContext';
 import { formatTime } from '../../utils/formatters';
 
 export const Navbar = ({ onOpenSidebar }) => {
   const { enterFullscreen } = useFullscreen();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -56,6 +58,42 @@ export const Navbar = ({ onOpenSidebar }) => {
             <span className="hidden sm:inline">POS Terminal</span>
             <span className="sm:hidden">POS</span>
           </Button>
+
+          {/* Theme Toggle (Light / Dark) */}
+          <div
+            role="group"
+            aria-label="Theme mode"
+            className="flex h-9 items-center gap-0.5 rounded-xl border border-orange-200 bg-orange-50/60 p-0.5 dark:border-[#383838] dark:bg-[#292929]"
+          >
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              title="Light Mode"
+              aria-label="Light Mode"
+              aria-pressed={theme === 'light'}
+              className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg transition-all ${
+                theme === 'light'
+                  ? 'bg-orange-500 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-[#B0B0B0] dark:hover:text-white'
+              }`}
+            >
+              <Sun className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              title="Dark Mode"
+              aria-label="Dark Mode"
+              aria-pressed={theme === 'dark'}
+              className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg transition-all ${
+                theme === 'dark'
+                  ? 'bg-orange-500 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-[#B0B0B0] dark:hover:text-white'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" />
+            </button>
+          </div>
 
           {/* Fullscreen Mode Toggle */}
           <button

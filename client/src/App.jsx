@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { FullscreenProvider } from './context/FullscreenContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 import AppRoutes from './routes/AppRoutes';
 
@@ -19,16 +20,18 @@ function App() {
     <HelmetProvider>
       <ToastProvider>
         <AuthProvider>
-          <FullscreenProvider>
-            <BrowserRouter>
-              <ScrollToTop />
-              <AppRoutes />
-              <CookieConsent />
-            </BrowserRouter>
-          </FullscreenProvider>
+          <BrowserRouter>
+            <ThemeProvider>
+              <FullscreenProvider>
+                <ScrollToTop />
+                <AppRoutes />
+                <CookieConsent />
+              </FullscreenProvider>
+              <ToastContainer />
+              <ConfirmDialog />
+            </ThemeProvider>
+          </BrowserRouter>
         </AuthProvider>
-        <ToastContainer />
-        <ConfirmDialog />
       </ToastProvider>
     </HelmetProvider>
   );

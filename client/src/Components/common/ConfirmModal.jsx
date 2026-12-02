@@ -13,6 +13,7 @@ export const ConfirmModal = ({
   cancelText = 'Cancel',
   variant = 'danger',
   loading = false,
+  zIndexClass = 'z-50',
 }) => {
   const icons = {
     danger: (
@@ -32,6 +33,7 @@ export const ConfirmModal = ({
       onClose={onClose}
       title={title}
       maxWidth="max-w-md"
+      zIndexClass={zIndexClass}
       footer={
         <>
           <Button

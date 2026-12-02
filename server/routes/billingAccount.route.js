@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 
 import {
     createBillingAccount,
@@ -14,10 +14,11 @@ import {
 import authMiddleware from "../middleware/auth.middleware.js";
 import billingAuthMiddleware from "../middleware/billingAuth.middleware.js";
 import authorize from "../middleware/authorize.middleware.js";
+import verifyTurnstileMiddleware from "../middleware/turnstile.middleware.js";
 
 const router = express.Router();
 
-router.post("/login", loginBillingAccount);
+router.post("/login", verifyTurnstileMiddleware, loginBillingAccount);
 
 router.get(
     "/me",

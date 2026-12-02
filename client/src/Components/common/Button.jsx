@@ -13,8 +13,10 @@ export const Button = ({
   onClick,
   ...props
 }) => {
+  const resolvedVariant = variant || 'primary';
+
   const baseStyles =
-    'inline-flex items-center justify-center font-medium transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/35 dark:focus-visible:ring-orange-500/45 disabled:opacity-50 disabled:cursor-not-allowed select-none';
 
   const variants = {
     primary:
@@ -30,10 +32,10 @@ export const Button = ({
       'bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 shadow-xs active:bg-rose-800',
 
     ghost:
-      'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+      'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/70',
 
     indigo:
-      'bg-slate-800 hover:bg-slate-900 text-white border border-transparent shadow-xs',
+      'bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white border border-transparent shadow-xs',
   };
 
   const sizes = {
@@ -46,9 +48,10 @@ export const Button = ({
   return (
     <button
       type={type}
+      data-vy-variant={resolvedVariant}
       disabled={disabled || loading}
       onClick={onClick}
-      className={`${baseStyles} ${variants[variant] || variants.primary} ${
+      className={`${baseStyles} ${variants[resolvedVariant] || variants.primary} ${
         sizes[size] || sizes.md
       } ${className}`}
       {...props}

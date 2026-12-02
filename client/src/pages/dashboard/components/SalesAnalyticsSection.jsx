@@ -97,7 +97,7 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                     <stop offset="95%" stopColor="#F97316" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#FED7AA" strokeOpacity={0.5} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--vy-chart-grid)" strokeOpacity={0.5} />
                 <XAxis
                   dataKey="date"
                   tick={{ fontSize: 11, fill: '#64748B' }}
@@ -112,9 +112,10 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--vy-card-bg)',
+                    color: 'var(--vy-text)',
                     borderRadius: '12px',
-                    border: '1px solid #FED7AA',
+                    border: '1px solid var(--vy-border)',
                     fontSize: '12px',
                   }}
                   formatter={(value, name) => [
@@ -190,9 +191,10 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                   <Tooltip
                     formatter={(val) => formatCurrency(val)}
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--vy-card-bg)',
+                      color: 'var(--vy-text)',
                       borderRadius: '10px',
-                      border: '1px solid #FED7AA',
+                      border: '1px solid var(--vy-border)',
                       fontSize: '12px',
                     }}
                   />

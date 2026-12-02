@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -13,6 +13,7 @@ import Input from '../../Components/common/Input';
 import Button from '../../Components/common/Button';
 import BrandLogo from '../../Components/common/BrandLogo';
 import SEO from '../../Components/common/SEO';
+import TurnstileWidget from '../../Components/auth/TurnstileWidget';
 
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -27,12 +28,32 @@ export const LoginPage = () => {
   const [billingCode, setBillingCode] = useState('');
   const [billingPassword, setBillingPassword] = useState('');
 
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [captchaStatus, setCaptchaStatus] = useState('loading');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
   const { loginOwner, loginBilling } = useAuth();
   const { success, error } = useToast();
   const navigate = useNavigate();
+
+  const handleCaptchaTokenChange = useCallback((token) => {
+    setTurnstileToken(token || '');
+    if (token) {
+      setErrors((prev) => ({
+        ...prev,
+        captcha: '',
+        form: '',
+      }));
+    }
+  }, []);
+
+  const resetCaptcha = useCallback(() => {
+    setTurnstileToken('');
+    setCaptchaResetKey((prev) => prev + 1);
+  }, []);
 
   // Handle input changes and clear the corresponding field error
   const handleChange = (field, value, setter) => {
@@ -45,10 +66,78 @@ export const LoginPage = () => {
     }));
   };
 
-  // Clear errors when switching between Owner and Cashier
+  // Clear errors and reset single-use CAPTCHA when switching between Owner and Cashier
   const changeTab = (tab) => {
     setActiveTab(tab);
     setErrors({});
+    resetCaptcha();
+  };
+
+  const getCaptchaValidationError = () => {
+    if (turnstileToken) return '';
+    if (captchaStatus === 'unconfigured') {
+      return 'Security verification is not configured. Contact the administrator.';
+    }
+    if (captchaStatus === 'loading') {
+      return 'Security verification is still loading. Please wait a moment.';
+    }
+    if (captchaStatus === 'expired') {
+      return 'Security verification expired. Please complete the check again.';
+    }
+    if (captchaStatus === 'error') {
+      return 'Security verification failed. Click Retry and complete the check.';
+    }
+    return 'Please complete the security verification before signing in.';
+  };
+
+  const submitLogin = async ({
+    requestFn,
+    successMessage,
+    fallbackErrorMessage,
+    redirectTo,
+  }) => {
+    setLoading(true);
+    setErrors({});
+
+    const startTime = Date.now();
+    let succeeded = false;
+
+    try {
+      const res = await requestFn();
+
+      if (res.success) {
+        succeeded = true;
+        success(successMessage);
+        navigate(redirectTo);
+      } else {
+        error(res.message || fallbackErrorMessage);
+      }
+    } catch (err) {
+      const message = err.message || fallbackErrorMessage;
+      error(message);
+
+      if (err?.data?.code?.startsWith('CAPTCHA_')) {
+        setErrors((prev) => ({
+          ...prev,
+          captcha: message,
+        }));
+      }
+    } finally {
+      const elapsedTime = Date.now() - startTime;
+      const minimumLoadingTime = 3000;
+
+      if (elapsedTime < minimumLoadingTime) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, minimumLoadingTime - elapsedTime)
+        );
+      }
+
+      if (!succeeded) {
+        resetCaptcha();
+      }
+
+      setLoading(false);
+    }
   };
 
   // Owner login
@@ -67,44 +156,23 @@ export const LoginPage = () => {
       errs.ownerPassword = "Password is required";
     }
 
+    const captchaErr = getCaptchaValidationError();
+    if (captchaErr) {
+      errs.captcha = captchaErr;
+    }
+
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
 
-    setLoading(true);
-    setErrors({});
-
-    const startTime = Date.now();
-
-    try {
-      const res = await loginOwner(
-        ownerEmail.trim(),
-        ownerPassword
-      );
-
-      if (res.success) {
-        success("Welcome back, Store Owner!");
-        navigate("/dashboard");
-      } else {
-        error(res.message || "Login failed. Please try again.");
-      }
-    } catch (err) {
-      error(
-        err.message || "Login failed. Please check your credentials."
-      );
-    } finally {
-      const elapsedTime = Date.now() - startTime;
-      const minimumLoadingTime = 3000;
-
-      if (elapsedTime < minimumLoadingTime) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, minimumLoadingTime - elapsedTime)
-        );
-      }
-
-      setLoading(false);
-    }
+    await submitLogin({
+      requestFn: () =>
+        loginOwner(ownerEmail.trim(), ownerPassword, turnstileToken),
+      successMessage: "Welcome back, Store Owner!",
+      fallbackErrorMessage: "Login failed. Please check your credentials.",
+      redirectTo: "/dashboard",
+    });
   };
 
   // Cashier login
@@ -123,45 +191,24 @@ export const LoginPage = () => {
       errs.billingPassword = "Password is required";
     }
 
+    const captchaErr = getCaptchaValidationError();
+    if (captchaErr) {
+      errs.captcha = captchaErr;
+    }
+
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
 
-    setLoading(true);
-    setErrors({});
-
-    const startTime = Date.now();
-
-    try {
-      const res = await loginBilling(
-        billingCode.trim(),
-        billingPassword
-      );
-
-      if (res.success) {
-        success("Billing session started successfully!");
-        navigate("/billing");
-      } else {
-        error(res.message || "Login failed. Please try again.");
-      }
-    } catch (err) {
-      error(
-        err.message ||
-        "Login failed. Please check your billing code and password."
-      );
-    } finally {
-      const elapsedTime = Date.now() - startTime;
-      const minimumLoadingTime = 3000;
-
-      if (elapsedTime < minimumLoadingTime) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, minimumLoadingTime - elapsedTime)
-        );
-      }
-
-      setLoading(false);
-    }
+    await submitLogin({
+      requestFn: () =>
+        loginBilling(billingCode.trim(), billingPassword, turnstileToken),
+      successMessage: "Billing session started successfully!",
+      fallbackErrorMessage:
+        "Login failed. Please check your billing code and password.",
+      redirectTo: "/billing",
+    });
   };
 
   return (
@@ -330,6 +377,15 @@ export const LoginPage = () => {
                       required
                     />
 
+                    <TurnstileWidget
+                      key="owner"
+                      resetKey={captchaResetKey}
+                      onTokenChange={handleCaptchaTokenChange}
+                      onStatusChange={setCaptchaStatus}
+                      error={errors.captcha}
+                      disabled={loading}
+                    />
+
                     <Button
                       type="submit"
                       variant="primary"
@@ -396,6 +452,15 @@ export const LoginPage = () => {
                       }
                       error={errors.billingPassword}
                       required
+                    />
+
+                    <TurnstileWidget
+                      key="billing"
+                      resetKey={captchaResetKey}
+                      onTokenChange={handleCaptchaTokenChange}
+                      onStatusChange={setCaptchaStatus}
+                      error={errors.captcha}
+                      disabled={loading}
                     />
 
                     <Button

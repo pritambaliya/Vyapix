@@ -135,6 +135,9 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
         {navItems.map((item) => {
           const Icon = item.icon;
+          const isProductSubRoute =
+            item.path === '/products' &&
+            location.pathname.startsWith('/product/');
 
           return (
             <NavLink
@@ -146,31 +149,41 @@ export const Sidebar = ({ isOpen, onClose }) => {
                   onClose?.();
                 }
               }}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
-                  isActive
-                    ? 'bg-emerald-50 font-semibold text-emerald-700'
+              className={({ isActive }) => {
+                const active = isActive || isProductSubRoute;
+                return `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${
+                  active
+                    ? 'bg-emerald-50 font-semibold text-emerald-700 dark:!bg-[#22C55E]/15 dark:!text-[#22C55E]'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`
-              }
+                }`;
+              }}
             >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                      isActive
-                        ? 'text-emerald-600'
-                        : 'text-slate-400 group-hover:text-slate-600'
-                    }`}
-                  />
+              {({ isActive }) => {
+                const active = isActive || isProductSubRoute;
+                return (
+                  <>
+                    <Icon
+                      className={`h-[18px] w-[18px] shrink-0 transition-colors ${
+                        active
+                          ? 'text-emerald-600 dark:!text-[#22C55E]'
+                          : 'text-slate-400 group-hover:text-slate-600'
+                      }`}
+                    />
 
-                  <span className="truncate">{item.name}</span>
+                    <span
+                      className={`truncate ${
+                        active ? 'dark:!text-[#22C55E]' : ''
+                      }`}
+                    >
+                      {item.name}
+                    </span>
 
-                  {isActive && (
-                    <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
-                  )}
-                </>
-              )}
+                    {active && (
+                      <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:!bg-[#22C55E]" />
+                    )}
+                  </>
+                );
+              }}
             </NavLink>
           );
         })}

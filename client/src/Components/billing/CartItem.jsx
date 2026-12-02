@@ -7,6 +7,8 @@ export const CartItem = ({
   onUpdateQuantity,
   onRemove,
   onStockWarning,
+  isSelected = false,
+  onSelect,
 }) => {
   const [draftQty, setDraftQty] = useState(String(item.quantity));
 
@@ -82,10 +84,15 @@ export const CartItem = ({
 
   return (
     <div
+      onClick={onSelect}
       className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 text-xs shadow-xs transition ${
         isUnavailable || isOutOfStock
-          ? 'border-rose-200 bg-rose-50/60'
-          : 'border-orange-100 bg-white hover:border-orange-200'
+          ? isSelected
+            ? 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-400'
+            : 'border-rose-200 bg-rose-50/60'
+          : isSelected
+            ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-400'
+            : 'border-orange-100 bg-white hover:border-orange-200'
       }`}
     >
       {/* Product Name & Price */}

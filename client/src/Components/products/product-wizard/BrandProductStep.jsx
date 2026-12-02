@@ -31,6 +31,8 @@ const BrandProductStep = ({
     brandProducts = [],
     selectedBrandProductId,
     mainProductId,
+    categoryName = "",
+    mainProductName = "",
     loading = false,
     onSelect,
     onDoubleClick,
@@ -466,6 +468,8 @@ const BrandProductStep = ({
                     setEditingBrandProduct(null);
                 }}
                 mainProductId={mainProductId}
+                categoryName={categoryName}
+                mainProductName={mainProductName}
                 brandProduct={editingBrandProduct}
                 onCreated={handleCreated}
                 onUpdated={handleBrandProductUpdated}

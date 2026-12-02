@@ -13,6 +13,7 @@ import mainProductRoutes from "./routes/ProductRoutes/mainProduct.routes.js";
 import brandProductRoutes from "./routes/ProductRoutes/brandProduct.routes.js";
 import archiveRoutes from "./routes/archive.routes.js";
 import dashboardRoutes from "./routes/dashboard.route.js";
+import aiRoutes from "./routes/ai.route.js";
 
 dotenv.config();
 const app = express();
@@ -50,6 +51,7 @@ app.use("/api/products", productRoutes);
 app.use("/api/bills", billRoutes);
 app.use("/api/archive", archiveRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/ai", aiRoutes);
 app.use((req, res) => {
     res.status(404).json({
         success: false,

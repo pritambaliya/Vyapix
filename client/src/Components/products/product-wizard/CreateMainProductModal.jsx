@@ -5,8 +5,10 @@ import {
     Plus,
     Pencil,
     Loader2,
+    Sparkles,
 } from "lucide-react";
 
+import PackagingGeneratorModal from "../PackagingGeneratorModal";
 import productService from "../../../services/productService";
 import { useToast } from "../../../context/ToastContext";
 
@@ -16,6 +18,7 @@ const CreateMainProductModal = ({
     isOpen,
     onClose,
     categoryId,
+    categoryName = "",
     mainProduct = null,
     onCreated,
     onUpdated,
@@ -29,6 +32,7 @@ const CreateMainProductModal = ({
 
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [aiModalOpen, setAiModalOpen] = useState(false);
 
     // -----------------------------------------
     // INITIALIZE FORM
@@ -324,9 +328,20 @@ const CreateMainProductModal = ({
 
                     <div>
 
-                        <label className="mb-2 block text-sm font-medium text-slate-700">
-                            Product Image
-                        </label>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                            <label className="block text-sm font-medium text-slate-700">
+                                Product Image
+                            </label>
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={() => setAiModalOpen(true)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 transition hover:border-orange-300 hover:bg-orange-100 disabled:opacity-50"
+                            >
+                                <Sparkles size={13} />
+                                Generate with AI
+                            </button>
+                        </div>
 
                         <label className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-5 transition ${
                             loading
@@ -443,6 +458,19 @@ const CreateMainProductModal = ({
                 </div>
 
             </div>
+
+            <PackagingGeneratorModal
+                isOpen={aiModalOpen}
+                onClose={() => setAiModalOpen(false)}
+                defaultProductName={name}
+                defaultCategoryName={categoryName}
+                hasExistingImage={Boolean(preview)}
+                onApplyImage={(generatedFile) => {
+                    setImage(generatedFile);
+                    setPreview(URL.createObjectURL(generatedFile));
+                    setError("");
+                }}
+            />
 
         </div>
     );
