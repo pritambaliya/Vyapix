@@ -54,7 +54,6 @@ const CategoryStep = ({
         );
     }, [categories, search]);
 
-    // Close context menu on outside click, Escape or scroll.
     useEffect(() => {
         if (!contextMenu) return;
 
@@ -171,7 +170,6 @@ const CategoryStep = ({
     return (
         <div className="space-y-5">
 
-            {/* HEADER */}
             <div>
                 <h3 className="text-lg font-semibold text-slate-800">
                     Select Category
@@ -182,7 +180,6 @@ const CategoryStep = ({
                 </p>
             </div>
 
-            {/* SEARCH AND CREATE */}
             <div className="flex flex-col gap-3 sm:flex-row">
 
                 <div className="relative flex-1">
@@ -211,7 +208,6 @@ const CategoryStep = ({
 
             </div>
 
-            {/* CATEGORY LIST */}
             {loading ? (
                 <div className="flex min-h-[200px] w-full items-center justify-center">
                     <div className="flex flex-col items-center justify-center gap-3">
@@ -291,7 +287,6 @@ const CategoryStep = ({
 
             )}
 
-            {/* RIGHT-CLICK MENU */}
             {contextMenu && (
                 <div
                     ref={menuRef}
@@ -330,14 +325,12 @@ const CategoryStep = ({
                 </div>
             )}
 
-            {/* CREATE CATEGORY */}
             <CreateCategoryModal
                 isOpen={showCreateModal}
                 onClose={() => setShowCreateModal(false)}
                 onCreated={handleCategoryCreated}
             />
 
-            {/* EDIT CATEGORY */}
             <CreateCategoryModal
                 isOpen={Boolean(editingCategory)}
                 onClose={() => setEditingCategory(null)}
@@ -345,7 +338,6 @@ const CategoryStep = ({
                 onUpdated={handleCategoryUpdated}
             />
 
-            {/* DELETE CONFIRMATION */}
             {deletingCategory && (
                 <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
 

@@ -14,11 +14,7 @@ const ProductCreatePage = () => {
   const [saving, setSaving] = useState(false);
   const submittingRef = useRef(false);
 
-  // --------------------------------------------------
-  // CREATE OR UPDATE PRODUCT
-  // --------------------------------------------------
-
-  const handleSaveProduct = useCallback(
+const handleSaveProduct = useCallback(
     async (payload, productId = null) => {
       if (submittingRef.current) return;
 
@@ -29,17 +25,14 @@ const ProductCreatePage = () => {
         let response;
 
         if (productId) {
-          // Update existing product's final details.
           response = await productService.updateProduct(
             productId,
             payload
           );
         } else {
-          // Create a new product.
           response = await productService.createProduct(payload);
         }
 
-        // Handle unsuccessful API responses.
         if (response?.success === false) {
           throw new Error(
             response.message ||
@@ -56,7 +49,6 @@ const ProductCreatePage = () => {
               : 'Product created successfully.')
         );
 
-        // Navigate back to the products page.
         navigate('/products', {
           replace: true,
           state: {
@@ -82,21 +74,13 @@ const ProductCreatePage = () => {
     [navigate, success, error]
   );
 
-  // --------------------------------------------------
-  // CANCEL
-  // --------------------------------------------------
-
-  const handleCancel = useCallback(() => {
+const handleCancel = useCallback(() => {
     if (saving || submittingRef.current) return;
 
     navigate('/products');
   }, [navigate, saving]);
 
-  // --------------------------------------------------
-  // RENDER
-  // --------------------------------------------------
-
-  return (
+return (
     <div className="min-h-full">
       <SEO
         title="Add Product | Vyapix"

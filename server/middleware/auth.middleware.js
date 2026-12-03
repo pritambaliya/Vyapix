@@ -24,6 +24,13 @@ const authMiddleware = async (req, res, next) => {
             });
         }
 
+        if ((decoded.tokenVersion ?? 0) !== (owner.tokenVersion ?? 0)) {
+            return res.status(401).json({
+                success: false,
+                message: "Session expired. Please sign in again.",
+            });
+        }
+
         const shop = await Shop.findOne({
             ownerId: owner._id
         });

@@ -16,11 +16,7 @@ export const ToastProvider = ({ children }) => {
   const timersRef = useRef({});
   const confirmationResolverRef = useRef(null);
 
-  // --------------------------------------------------
-  // REMOVE TOAST
-  // --------------------------------------------------
-
-  const removeToast = useCallback((id) => {
+const removeToast = useCallback((id) => {
     if (timersRef.current[id]) {
       clearTimeout(timersRef.current[id]);
       delete timersRef.current[id];
@@ -31,11 +27,7 @@ export const ToastProvider = ({ children }) => {
     );
   }, []);
 
-  // --------------------------------------------------
-  // ADD TOAST
-  // --------------------------------------------------
-
-  const addToast = useCallback(
+const addToast = useCallback(
     ({
       message,
       type = 'info',
@@ -87,11 +79,7 @@ export const ToastProvider = ({ children }) => {
     [removeToast]
   );
 
-  // --------------------------------------------------
-  // NOTIFICATION METHODS
-  // --------------------------------------------------
-
-  const success = useCallback(
+const success = useCallback(
     (message, title = 'Success') => {
       return addToast({
         message,
@@ -139,12 +127,7 @@ export const ToastProvider = ({ children }) => {
     [addToast]
   );
 
-  // --------------------------------------------------
-  // CONFIRMATION DIALOG
-  // --------------------------------------------------
-
-  const confirm = useCallback((options = {}) => {
-    // Resolve any previous pending confirmation as cancelled.
+const confirm = useCallback((options = {}) => {
     if (confirmationResolverRef.current) {
       confirmationResolverRef.current(false);
       confirmationResolverRef.current = null;
@@ -167,11 +150,7 @@ export const ToastProvider = ({ children }) => {
     });
   }, []);
 
-  // --------------------------------------------------
-  // CLOSE CONFIRMATION
-  // --------------------------------------------------
-
-  const closeConfirmation = useCallback((result) => {
+const closeConfirmation = useCallback((result) => {
     const resolver = confirmationResolverRef.current;
 
     confirmationResolverRef.current = null;
@@ -190,11 +169,7 @@ export const ToastProvider = ({ children }) => {
     closeConfirmation(false);
   }, [closeConfirmation]);
 
-  // --------------------------------------------------
-  // CLEANUP
-  // --------------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     return () => {
       Object.values(timersRef.current).forEach(clearTimeout);
 
@@ -207,11 +182,7 @@ export const ToastProvider = ({ children }) => {
     };
   }, []);
 
-  // --------------------------------------------------
-  // PROVIDER
-  // --------------------------------------------------
-
-  return (
+return (
     <ToastContext.Provider
       value={{
         toasts,
@@ -234,10 +205,6 @@ export const ToastProvider = ({ children }) => {
     </ToastContext.Provider>
   );
 };
-
-// --------------------------------------------------
-// CUSTOM HOOK
-// --------------------------------------------------
 
 export const useToast = () => {
   const context = useContext(ToastContext);

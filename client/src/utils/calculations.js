@@ -1,16 +1,3 @@
-/**
- * Calculate totals for cart items matching the Vyapix backend algorithm
- * 
- * Each product line item:
- * baseAmount = sellingPrice * quantity
- * gstAmount = baseAmount * (gstRate / 100)
- * total = baseAmount + gstAmount
- * 
- * Grand Total:
- * subtotal = sum(baseAmount)
- * gstTotal = sum(gstAmount)
- * grandTotal = subtotal + gstTotal - discount
- */
 export const calculateCartTotals = (items = [], discount = 0) => {
   let subtotal = 0;
   let gstTotal = 0;

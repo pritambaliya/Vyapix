@@ -33,10 +33,6 @@ import {
 
 import { formatCurrency } from "../../../utils/formatters";
 
-/* ----------------------------------
-   HELPERS
----------------------------------- */
-
 const getVariantId = (variant) => String(variant?._id || variant?.id || "");
 
 const getVariantName = (variant) => {
@@ -73,10 +69,6 @@ const getVariants = (product) =>
         product?.productVariants ||
         []
     ).filter((variant) => variant?.isActive !== false);
-
-/* ----------------------------------
-   VARIANT STOCK HELPERS
----------------------------------- */
 
 const getTotalVariantStock = (variants = []) => {
     return variants.reduce(
@@ -143,10 +135,6 @@ const getVariantStatus = (variant) => {
         variant: "success",
     };
 };
-
-/* ----------------------------------
-   COMPONENT
----------------------------------- */
 
 const ProductTable = ({
     products = [],
@@ -229,11 +217,7 @@ const ProductTable = ({
         });
     };
 
-    /* ----------------------------------
-         BUILD CATEGORY HIERARCHY
-      ---------------------------------- */
-
-    const categoryGroups = useMemo(() => {
+const categoryGroups = useMemo(() => {
         const categoryMap = new Map();
         products.forEach((product) => {
             const catId = String(getId(product?.categoryId) || "");
@@ -296,11 +280,7 @@ const ProductTable = ({
             });
     }, [products]);
 
-    /* ----------------------------------
-         DEFAULT SELECTION
-      ---------------------------------- */
-
-    useEffect(() => {
+useEffect(() => {
         if (!categoryGroups.length) {
             setSelectedMainProductKey(null);
             return;
@@ -330,11 +310,7 @@ const ProductTable = ({
         });
     }, [categoryGroups, selectedMainProductKey]);
 
-    /* ----------------------------------
-         SELECTED PRODUCTS
-      ---------------------------------- */
-
-    const selectedGroup = useMemo(() => {
+const selectedGroup = useMemo(() => {
         for (const category of categoryGroups) {
             const mainProduct = category.mainProducts.find(
                 (item) => item.key === selectedMainProductKey,
@@ -352,11 +328,7 @@ const ProductTable = ({
 
     const selectedProducts = selectedGroup.products;
 
-    /* ----------------------------------
-         HANDLERS
-      ---------------------------------- */
-
-    const toggleCategory = (categoryKey) => {
+const toggleCategory = (categoryKey) => {
         setExpandedCategories((previous) => ({
             ...previous,
             [categoryKey]: !previous[categoryKey],
@@ -370,11 +342,7 @@ const ProductTable = ({
         }));
     };
 
-    /* ----------------------------------
-         EMPTY STATE
-      ---------------------------------- */
-
-    if (!products.length) {
+if (!products.length) {
         return (
             <div className="px-4 py-12">
                 <EmptyState
@@ -392,18 +360,15 @@ const ProductTable = ({
 
     return (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-            {/* ==================================
-                LEFT: CATEGORY NAVIGATION
-            ================================== */}
 
-            <aside className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 bg-orange-50/70 px-4 py-3">
+            <aside className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
+                <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-[#303030] dark:bg-[#242424]">
                     <div className="flex items-center justify-between">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-[#d4d4d4]">
                             Categories
                         </h3>
 
-                        <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+                        <span className="rounded bg-orange-100 px-2 py-0.5 tabular-nums text-[11px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
                             {categoryGroups.length}
                         </span>
                     </div>
@@ -421,7 +386,6 @@ const ProductTable = ({
 
                         return (
                             <div key={category.key} className="mb-1">
-                                {/* CATEGORY */}
 
                                 <div
                                     className={`flex w-full items-center justify-between gap-1 rounded-lg px-2 py-2 transition ${categoryHasSelection
@@ -460,8 +424,7 @@ const ProductTable = ({
                                             {category.mainProductCount}
                                         </span>
 
-
-                                        <button
+<button
                                             type="button"
                                             onClick={() => toggleCategory(category.key)}
                                             aria-label="Toggle category"
@@ -476,9 +439,7 @@ const ProductTable = ({
                                     </div>
                                 </div>
 
-                                {/* MAIN PRODUCTS */}
-
-                                {isCategoryExpanded && (
+{isCategoryExpanded && (
                                     <div className="ml-4 mt-1 space-y-1 border-l-2 border-slate-100 pl-3">
                                         {category.mainProducts.map((mainProduct) => {
                                             const isSelected =
@@ -532,11 +493,7 @@ const ProductTable = ({
                 </div>
             </aside>
 
-            {/* ==================================
-                RIGHT: PRODUCT TABLE
-            ================================== */}
-
-            <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+<section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 bg-orange-50/50 px-4 py-3">
                     <div className="flex min-w-0 items-center gap-2">
                         <Package size={18} className="shrink-0 text-orange-500" />
@@ -559,9 +516,7 @@ const ProductTable = ({
                     )}
                 </div>
 
-                {/* EMPTY SELECTED MAIN PRODUCT */}
-
-                {!selectedProducts.length ? (
+{!selectedProducts.length ? (
                     <div className="px-4 py-12 text-center">
                         <Package size={30} className="mx-auto mb-2 text-slate-300" />
 
@@ -575,7 +530,6 @@ const ProductTable = ({
                     </div>
                 ) : (
                     <>
-                    {/* MOBILE CARD LIST */}
                     <div className="divide-y divide-slate-100 md:hidden">
                         {selectedProducts.map((product) => {
                             const productId = String(product._id || product.id);
@@ -733,7 +687,6 @@ const ProductTable = ({
                         })}
                     </div>
 
-                    {/* DESKTOP TABLE */}
                     <div className="hidden overflow-x-auto md:block">
                         <table className="w-full min-w-[850px] text-left text-sm">
                             <thead>
@@ -762,7 +715,6 @@ const ProductTable = ({
 
                                     const variants = isVariant ? getVariants(product) : [];
 
-                                    // Calculate combined stock for all variants.
                                     const totalVariantStock = isVariant
                                         ? getTotalVariantStock(variants)
                                         : 0;
@@ -787,10 +739,8 @@ const ProductTable = ({
 
                                     return (
                                         <React.Fragment key={productId}>
-                                            {/* PRODUCT ROW */}
 
                                             <tr className="transition hover:bg-orange-50/30">
-                                                {/* PRODUCT */}
 
                                                 <td className="px-4 py-3.5">
                                                     <div className="flex items-center gap-2.5">
@@ -836,9 +786,7 @@ const ProductTable = ({
                                                     </div>
                                                 </td>
 
-                                                {/* BRAND */}
-
-                                                <td className="px-4 py-3.5">
+<td className="px-4 py-3.5">
                                                     <span
                                                         className={`text-xs font-medium ${brandName === "Unbranded"
                                                             ? "text-slate-400 italic"
@@ -849,9 +797,7 @@ const ProductTable = ({
                                                     </span>
                                                 </td>
 
-                                                {/* TYPE */}
-
-                                                <td className="px-4 py-3.5">
+<td className="px-4 py-3.5">
                                                     <Badge
                                                         variant={isVariant ? "info" : "default"}
                                                         size="xs"
@@ -860,31 +806,23 @@ const ProductTable = ({
                                                     </Badge>
                                                 </td>
 
-                                                {/* COST */}
-
-                                                {isOwner && (
+{isOwner && (
                                                     <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-600">
                                                         {formatPriceRange(costPrice, formatCurrency)}
                                                     </td>
                                                 )}
 
-                                                {/* SELLING */}
-
-                                                <td className="whitespace-nowrap px-4 py-3.5 text-xs font-bold text-slate-800">
+<td className="whitespace-nowrap px-4 py-3.5 text-xs font-bold text-slate-800">
                                                     {formatPriceRange(price, formatCurrency)}
                                                 </td>
 
-                                                {/* GST */}
-
-                                                <td className="px-4 py-3.5">
+<td className="px-4 py-3.5">
                                                     <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
                                                         {product.gstRate ?? 0}%
                                                     </span>
                                                 </td>
 
-                                                {/* STOCK */}
-
-                                                <td className="px-4 py-3.5">
+<td className="px-4 py-3.5">
                                                     <div className="flex flex-col items-start gap-1">
                                                         <span className="text-xs font-bold text-slate-800">
                                                             {displayedStock} {product.unit || "pcs"}
@@ -913,9 +851,7 @@ const ProductTable = ({
                                                     </div>
                                                 </td>
 
-                                                {/* ACTIONS */}
-
-                                                <td className="px-4 py-3.5">
+<td className="px-4 py-3.5">
                                                     <div className="flex items-center justify-end gap-1">
                                                         {isOwner ? (
                                                             <>
@@ -967,11 +903,7 @@ const ProductTable = ({
                                                 </td>
                                             </tr>
 
-                                            {/* ==================================
-                                                VARIANT ROWS
-                                            ================================== */}
-
-                                            {isVariant && isExpanded && (
+{isVariant && isExpanded && (
                                                 <tr className="bg-slate-50/70">
                                                     <td colSpan={isOwner ? 8 : 7} className="px-4 py-3">
                                                         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -1068,9 +1000,7 @@ const ProductTable = ({
                                                                                     </Badge>
                                                                                 </td>
 
-                                                                                {/* VARIANT ACTION: STOCK ADJUSTMENT ONLY */}
-
-                                                                                {isOwner && (
+{isOwner && (
                                                                                     <td className="px-3 py-3">
                                                                                         <div className="flex justify-end gap-1">
                                                                                             <button
@@ -1110,9 +1040,7 @@ const ProductTable = ({
                                                                         );
                                                                     })}
 
-                                                                    {/* VARIANT TOTAL */}
-
-                                                                    <tr className="border-t-2 border-orange-100 bg-orange-50/50">
+<tr className="border-t-2 border-orange-100 bg-orange-50/50">
                                                                         <td
                                                                             colSpan={isOwner ? 5 : 4}
                                                                             className="px-3 py-3 text-right font-bold text-slate-700"
@@ -1146,7 +1074,6 @@ const ProductTable = ({
                 )}
             </section>
 
-            {/* RIGHT-CLICK CONTEXT MENU (CATEGORY & MAIN PRODUCT) */}
             {contextMenu && (
                 <div
                     ref={menuRef}

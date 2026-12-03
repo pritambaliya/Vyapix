@@ -1,6 +1,3 @@
-/**
- * Trigger browser download for a PDF blob with a given filename
- */
 export const downloadPdfBlob = (blobData, filename = 'invoice.pdf') => {
   const blob = new Blob([blobData], { type: 'application/pdf' });
   const url = window.URL.createObjectURL(blob);
@@ -13,9 +10,6 @@ export const downloadPdfBlob = (blobData, filename = 'invoice.pdf') => {
   window.URL.revokeObjectURL(url);
 };
 
-/**
- * Open a PDF blob in a new window/tab for viewing or direct printing
- */
 export const previewOrPrintPdfBlob = (blobData) => {
   const blob = new Blob([blobData], { type: 'application/pdf' });
   const url = window.URL.createObjectURL(blob);

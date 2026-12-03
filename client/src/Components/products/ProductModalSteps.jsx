@@ -146,13 +146,13 @@ const ProductModalSteps = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-semibold text-slate-800">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
                   Product Details
                 </h3>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${isEdit
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-orange-100 text-orange-700'
+                  className={`rounded px-2 py-0.5 text-xs font-medium ${isEdit
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-orange-50 text-orange-700 border border-orange-200'
                     }`}
                 >
                   {isEdit ? 'Existing Product' : 'Create New Product'}
@@ -167,7 +167,6 @@ const ProductModalSteps = ({
             </div>
           </div>
 
-          {/* SELECTED CATALOGUE (CREATE MODE ONLY; EDIT MODE RENDERS LOCKED CARD IN FIELDS) */}
           {!isEdit && (
             <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
               <h4 className="mb-3 text-sm font-semibold text-slate-800">

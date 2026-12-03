@@ -12,7 +12,7 @@ import { formatCurrency } from '../../../utils/formatters';
 const TrendBadge = ({ changePct }) => {
   if (changePct === null || changePct === undefined) {
     return (
-      <span className="text-[11px] font-medium text-slate-400">
+      <span className="text-[11px] font-medium text-slate-500 dark:text-[#9ca3af]">
         Current period
       </span>
     );
@@ -21,8 +21,8 @@ const TrendBadge = ({ changePct }) => {
   const isPositive = changePct >= 0;
   return (
     <span
-      className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${
-        isPositive ? 'text-emerald-600' : 'text-rose-600'
+      className={`inline-flex items-center gap-0.5 tabular-nums text-[11px] font-semibold ${
+        isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
       }`}
     >
       {isPositive ? (
@@ -100,21 +100,21 @@ const KpiCards = ({ kpis }) => {
         return (
           <div
             key={card.title}
-            className="flex flex-col justify-between rounded-2xl border border-orange-100 bg-white p-4 shadow-xs transition hover:border-orange-200 dark:hover:shadow-[0_0_24px_rgba(255,140,0,0.08)] sm:p-5"
+            className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300 sm:p-5 dark:border-[#303030] dark:bg-[#1e1e1e] dark:hover:border-[#404040]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">
                 {card.title}
               </span>
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${card.iconBg}`}
               >
                 <Icon className="h-4 w-4" />
               </div>
             </div>
 
             <div className="mt-3">
-              <p className="truncate text-2xl font-bold tracking-tight text-slate-900">
+              <p className="truncate tabular-nums text-2xl font-bold tracking-tight text-slate-900 dark:text-[#f5f5f5]">
                 {card.value}
               </p>
               <div className="mt-1.5">{card.sub}</div>

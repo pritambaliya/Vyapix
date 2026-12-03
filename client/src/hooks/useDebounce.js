@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react';
 
-/**
- * Custom hook to debounce a fast-changing value
- */
 export function useDebounce(value, delay = 350) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 

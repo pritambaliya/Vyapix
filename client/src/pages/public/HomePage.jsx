@@ -126,15 +126,15 @@ const HomePage = () => {
 
                     <div className="relative z-10 mx-auto max-w-5xl px-5 pb-0 pt-14 text-center sm:px-6 sm:pt-20 lg:pt-24">
 
-                        <h1 className="hero-title font-heading text-4xl font-bold tracking-tight sm:text-6xl">
+                        <h1 className="hero-title text-4xl font-bold tracking-tight sm:text-6xl">
                             Billing & Business Management
 
-                            <span className="mt-5 block text-orange-500">
+                            <span className="mt-5 block text-orange-600">
                                 Made Simple with Vyapix
                             </span>
                         </h1>
 
-                        <p className="hero-description mx-auto mt-6 max-w-2xl font-sans text-lg leading-8 text-black">
+                        <p className="hero-description mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-700">
                             Manage billing, inventory, invoices, and everyday business
                             operations in one place. Vyapix helps simplify your workflow
                             so you can focus on growing your business.
@@ -143,7 +143,7 @@ const HomePage = () => {
                         <div className="hero-buttons mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                             <Link
                                 to="/register"
-                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-7 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-orange-600"
+                                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-orange-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
                             >
                                 Start Free
                                 <ArrowRight size={18} />
@@ -151,7 +151,7 @@ const HomePage = () => {
 
                             <Link
                                 to="/about"
-                                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white/90 px-7 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange-300 hover:text-orange-600"
+                                className="inline-flex h-11 items-center justify-center rounded-md border border-slate-300 bg-white/95 px-6 text-sm font-semibold text-slate-800 transition-colors hover:border-orange-500 hover:text-orange-600"
                             >
                                 Explore Vyapix
                             </Link>
@@ -176,7 +176,6 @@ const HomePage = () => {
                                 key={benefit.title}
                                 className="scroll-reveal animated-card group overflow-hidden border border-slate-100 bg-white"
                             >
-                                {/* Benefit Image */}
                                 <div className="relative h-48 overflow-hidden bg-orange-50">
                                     <img
                                         src={benefit.image}
@@ -194,12 +193,12 @@ const HomePage = () => {
                                                 ? 'benefits-heading'
                                                 : undefined
                                         }
-                                        className="font-heading text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-orange-600"
+                                        className="text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-orange-600"
                                     >
                                         {benefit.title}
                                     </h2>
 
-                                    <p className="mt-3 font-sans text-sm leading-7 text-slate-600">
+                                    <p className="mt-3 text-sm leading-7 text-slate-600">
                                         {benefit.description}
                                     </p>
                                 </div>
@@ -217,18 +216,18 @@ const HomePage = () => {
 
                         <div className="mx-auto max-w-2xl text-center">
 
-                            <span className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-orange-600 sm:text-sm">
+                            <span className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 sm:text-sm">
                                 Everything in One Place
                             </span>
 
                             <h2
                                 id="features-heading"
-                                className="mt-4 font-heading text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
+                                className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl"
                             >
                                 Powerful Features for Your Business
                             </h2>
 
-                            <p className="mt-5 font-sans text-sm leading-7 text-slate-600 sm:text-base">
+                            <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base">
                                 Simplify billing, manage inventory, track sales, and understand
                                 your business performance with powerful tools designed for you.
                             </p>
@@ -243,7 +242,7 @@ const HomePage = () => {
                                 return (
                                     <article
                                         key={feature.title}
-                                        className="scroll-reveal animated-card group overflow-hidden border border-slate-200/80 bg-white"
+                                        className="scroll-reveal animated-card group overflow-hidden rounded-lg border border-slate-200/80 bg-white"
                                     >
                                         <div className="relative h-48 overflow-hidden bg-orange-50 sm:h-52">
 
@@ -260,15 +259,15 @@ const HomePage = () => {
                                         </div>
 
                                         <div className="p-6 sm:p-7">
-                                            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                                            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-md bg-orange-50 text-orange-600">
                                                 <Icon size={22} aria-hidden="true" />
                                             </div>
 
-                                            <h3 className="font-heading text-lg font-bold tracking-tight text-slate-900 transition-colors duration-300 group-hover:text-orange-600 sm:text-xl">
+                                            <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors duration-300 group-hover:text-orange-600 sm:text-xl">
                                                 {feature.title}
                                             </h3>
 
-                                            <p className="mt-3 font-sans text-sm leading-7 text-slate-600">
+                                            <p className="mt-3 text-sm leading-7 text-slate-600">
                                                 {feature.description}
                                             </p>
 

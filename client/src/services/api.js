@@ -7,10 +7,8 @@ const api = axios.create({
     withCredentials: true,
 });
 
-// Request interceptor
 api.interceptors.request.use(
     (config) => {
-        // Allow browser/Axios to set multipart boundary for FormData
         if (config.data instanceof FormData) {
             delete config.headers['Content-Type'];
         } else if (config.data && typeof config.data === 'object') {
@@ -22,7 +20,6 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Response interceptor
 api.interceptors.response.use(
     (response) => response,
     (error) => {

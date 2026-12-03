@@ -34,7 +34,6 @@ export const createMainProduct = async (req, res) => {
             });
         }
 
-        // Verify category belongs to global catalogue or current owner
         const category = await Category.findOne({
             _id: categoryId,
             isActive: true,
@@ -51,7 +50,6 @@ export const createMainProduct = async (req, res) => {
             });
         }
 
-        // Upload image to Cloudinary
         let imageUrl = "";
 
         if (req.file) {
@@ -82,7 +80,6 @@ export const createMainProduct = async (req, res) => {
             $or: [{ ownerId: null }, { ownerId }],
         });
 
-        // Create Main Product
         const mainProduct = await MainProduct.create({
             categoryId,
             name: name.trim(),
@@ -135,7 +132,6 @@ export const getMainProducts = async (req, res) => {
             ]
         };
 
-        // Search by main product name
         if (search?.trim()) {
             filter.name = {
                 $regex: search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
@@ -143,7 +139,6 @@ export const getMainProducts = async (req, res) => {
             };
         }
 
-        // Filter by category
         if (categoryId) {
             if (!mongoose.Types.ObjectId.isValid(categoryId)) {
                 return res.status(400).json({
@@ -246,7 +241,6 @@ export const updateMainProduct = async (req, res) => {
             });
         }
 
-        // Only owner-created products can be updated
         const mainProduct = await MainProduct.findOne({
             _id: id,
             ownerId
@@ -261,7 +255,6 @@ export const updateMainProduct = async (req, res) => {
 
         const { categoryId, name } = req.body;
 
-        // Update category if supplied
         if (categoryId !== undefined) {
             if (!mongoose.Types.ObjectId.isValid(categoryId)) {
                 return res.status(400).json({
@@ -289,7 +282,6 @@ export const updateMainProduct = async (req, res) => {
             mainProduct.categoryId = categoryId;
         }
 
-        // Update product name
         if (name !== undefined) {
             if (!name.trim()) {
                 return res.status(400).json({
@@ -301,7 +293,6 @@ export const updateMainProduct = async (req, res) => {
             mainProduct.name = name.trim();
         }
 
-        // Upload new image to Cloudinary
         if (req.file) {
             try {
                 const result = await uploadToCloudinary(

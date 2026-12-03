@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  CheckCircle2,
-  Download,
-  Printer,
-  PlusCircle,
-} from 'lucide-react';
-
+import { CheckCircle2, Download, Printer, PlusCircle } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import billingService from '../../services/billingService';
@@ -102,27 +96,24 @@ export const InvoiceReceiptModal = ({
       }
     >
       <div className="space-y-4 text-center">
-        {/* Success Icon */}
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-300 bg-emerald-100 text-emerald-700">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-400">
           <CheckCircle2 className="h-6 w-6" />
         </div>
 
-        {/* Total Amount */}
-        <div>
-          <h3 className="text-2xl font-black tracking-tight text-slate-900">
+        <div className="tabular-nums">
+          <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-[#f5f5f5]">
             {formatCurrency(bill.grandTotal)}
           </h3>
 
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-slate-600 dark:text-[#b0b0b0]">
             Payment Mode:{' '}
-            <span className="font-semibold uppercase text-slate-800">
+            <span className="font-semibold uppercase text-slate-900 dark:text-[#f5f5f5]">
               {bill.paymentMethod}
             </span>
           </p>
         </div>
 
-        {/* Invoice Summary */}
-        <div className="space-y-3 rounded-lg border border-slate-300 bg-slate-200/60 p-4 text-left text-xs">
+        <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-left text-xs tabular-nums dark:border-[#303030] dark:bg-[#242424]">
           <div className="flex items-start justify-between gap-4">
             <span className="text-slate-600">Invoice Number</span>
             <span className="break-all text-right font-semibold text-slate-900">
@@ -152,7 +143,6 @@ export const InvoiceReceiptModal = ({
           </div>
         </div>
 
-        {/* Download Buttons */}
         <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
           <Button
             variant="outline"

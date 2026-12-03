@@ -16,14 +16,12 @@ const aiImageUsageSchema = new mongoose.Schema(
             index: true,
         },
 
-        // UTC date string (YYYY-MM-DD) aligned with Cloudflare 00:00 UTC reset schedule
         usageDate: {
             type: String,
             required: true,
             index: true,
         },
 
-        // Successful generated images consumed against this shop's daily limit
         generatedImageCount: {
             type: Number,
             default: 0,
@@ -42,7 +40,6 @@ const aiImageUsageSchema = new mongoose.Schema(
             min: 0,
         },
 
-        // In-flight concurrency slots preventing multi-tab/concurrent limit bypasses
         reservedCount: {
             type: Number,
             default: 0,

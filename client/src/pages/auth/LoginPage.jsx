@@ -1,6 +1,7 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   Lock,
   Mail,
@@ -13,10 +14,11 @@ import Input from '../../Components/common/Input';
 import Button from '../../Components/common/Button';
 import BrandLogo from '../../Components/common/BrandLogo';
 import SEO from '../../Components/common/SEO';
-import TurnstileWidget from '../../Components/auth/TurnstileWidget';
+import ImageCaptcha from '../../Components/auth/ImageCaptcha';
 
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import authService from '../../services/authService';
 import LoadingOverlay from '../../Components/common/LoadingOverlay';
 
 export const LoginPage = () => {
@@ -28,9 +30,16 @@ export const LoginPage = () => {
   const [billingCode, setBillingCode] = useState('');
   const [billingPassword, setBillingPassword] = useState('');
 
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [captchaStatus, setCaptchaStatus] = useState('loading');
-  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [captchaId, setCaptchaId] = useState('');
+  const [captchaImage, setCaptchaImage] = useState('');
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaLoading, setCaptchaLoading] = useState(true);
+  const [captchaLoadError, setCaptchaLoadError] = useState('');
+
+  const captchaIdRef = useRef('');
+  const captchaRequestSeqRef = useRef(0);
+  const submittingRef = useRef(false);
+  const isMountedRef = useRef(true);
 
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -39,23 +48,77 @@ export const LoginPage = () => {
   const { success, error } = useToast();
   const navigate = useNavigate();
 
-  const handleCaptchaTokenChange = useCallback((token) => {
-    setTurnstileToken(token || '');
-    if (token) {
-      setErrors((prev) => ({
-        ...prev,
-        captcha: '',
-        form: '',
-      }));
-    }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
 
-  const resetCaptcha = useCallback(() => {
-    setTurnstileToken('');
-    setCaptchaResetKey((prev) => prev + 1);
+  const fetchCaptcha = useCallback(
+    async ({ clearInput = true, clearError = false } = {}) => {
+      const requestSeq = captchaRequestSeqRef.current + 1;
+      captchaRequestSeqRef.current = requestSeq;
+
+      setCaptchaLoading(true);
+      if (clearInput) {
+        setCaptchaInput('');
+      }
+      if (clearError) {
+        setCaptchaLoadError('');
+        setErrors((prev) => ({
+          ...prev,
+          captcha: '',
+          form: '',
+        }));
+      }
+
+      try {
+        const res = await authService.getLoginCaptcha(
+          captchaIdRef.current || undefined
+        );
+
+        if (captchaRequestSeqRef.current !== requestSeq) return;
+
+        const nextId = res?.data?.captchaId || '';
+        const nextImage = res?.data?.imageDataUrl || '';
+
+        captchaIdRef.current = nextId;
+        setCaptchaId(nextId);
+        setCaptchaImage(nextImage);
+        setCaptchaLoadError('');
+      } catch (err) {
+        if (captchaRequestSeqRef.current !== requestSeq) return;
+
+        setCaptchaLoadError(
+          err.message || 'Unable to load CAPTCHA. Please refresh.'
+        );
+      } finally {
+        if (captchaRequestSeqRef.current === requestSeq) {
+          setCaptchaLoading(false);
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    fetchCaptcha({ clearInput: true, clearError: true });
+  }, [fetchCaptcha]);
+
+  const handleRefreshCaptcha = useCallback(() => {
+    fetchCaptcha({ clearInput: true, clearError: true });
+  }, [fetchCaptcha]);
+
+  const handleCaptchaInputChange = useCallback((value) => {
+    setCaptchaInput(value);
+    setErrors((prev) => ({
+      ...prev,
+      captcha: '',
+      form: '',
+    }));
   }, []);
 
-  // Handle input changes and clear the corresponding field error
   const handleChange = (field, value, setter) => {
     setter(value);
 
@@ -66,28 +129,21 @@ export const LoginPage = () => {
     }));
   };
 
-  // Clear errors and reset single-use CAPTCHA when switching between Owner and Cashier
   const changeTab = (tab) => {
+    if (loading || submittingRef.current) return;
     setActiveTab(tab);
     setErrors({});
-    resetCaptcha();
+    fetchCaptcha({ clearInput: true, clearError: true });
   };
 
   const getCaptchaValidationError = () => {
-    if (turnstileToken) return '';
-    if (captchaStatus === 'unconfigured') {
-      return 'Security verification is not configured. Contact the administrator.';
+    if (!captchaId) {
+      return captchaLoadError || 'Security CAPTCHA is not loaded. Please refresh.';
     }
-    if (captchaStatus === 'loading') {
-      return 'Security verification is still loading. Please wait a moment.';
+    if (!captchaInput.trim()) {
+      return 'Please enter the characters shown in the CAPTCHA.';
     }
-    if (captchaStatus === 'expired') {
-      return 'Security verification expired. Please complete the check again.';
-    }
-    if (captchaStatus === 'error') {
-      return 'Security verification failed. Click Retry and complete the check.';
-    }
-    return 'Please complete the security verification before signing in.';
+    return '';
   };
 
   const submitLogin = async ({
@@ -96,55 +152,84 @@ export const LoginPage = () => {
     fallbackErrorMessage,
     redirectTo,
   }) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
     setErrors({});
 
     const startTime = Date.now();
+    const SUCCESS_REDIRECT_HOLD_MS = 850;
+
     let succeeded = false;
+    let pendingErrors = null;
+    let pendingToastError = '';
 
-    try {
-      const res = await requestFn();
-
-      if (res.success) {
-        succeeded = true;
-        success(successMessage);
-        navigate(redirectTo);
-      } else {
-        error(res.message || fallbackErrorMessage);
-      }
-    } catch (err) {
-      const message = err.message || fallbackErrorMessage;
-      error(message);
-
-      if (err?.data?.code?.startsWith('CAPTCHA_')) {
-        setErrors((prev) => ({
-          ...prev,
-          captcha: message,
-        }));
-      }
-    } finally {
-      const elapsedTime = Date.now() - startTime;
-      const minimumLoadingTime = 3000;
-
-      if (elapsedTime < minimumLoadingTime) {
+    const holdBeforeRedirect = async () => {
+      const elapsed = Date.now() - startTime;
+      if (elapsed < SUCCESS_REDIRECT_HOLD_MS) {
         await new Promise((resolve) =>
-          setTimeout(resolve, minimumLoadingTime - elapsedTime)
+          setTimeout(resolve, SUCCESS_REDIRECT_HOLD_MS - elapsed)
         );
       }
+    };
 
-      if (!succeeded) {
-        resetCaptcha();
+    try {
+      const res = await requestFn(holdBeforeRedirect);
+
+      if (res?.success) {
+        succeeded = true;
+        if (isMountedRef.current) {
+          setLoading(false);
+        }
+        success(successMessage);
+        navigate(redirectTo, { replace: true });
+      } else {
+        const message = res?.message || fallbackErrorMessage;
+        pendingToastError = message;
+        pendingErrors = { form: message };
+      }
+    } catch (err) {
+      const message = err?.message || fallbackErrorMessage;
+      pendingToastError = message;
+
+      if (err?.data?.code?.startsWith('CAPTCHA_')) {
+        pendingErrors = { captcha: message };
+      } else {
+        pendingErrors = { form: message };
+      }
+    } finally {
+      if (!succeeded && isMountedRef.current) {
+        captchaIdRef.current = '';
+        setCaptchaId('');
+        setCaptchaImage('');
+        setCaptchaInput('');
+        await fetchCaptcha({
+          clearInput: true,
+          clearError: true,
+        });
       }
 
-      setLoading(false);
+      submittingRef.current = false;
+
+      if (isMountedRef.current) {
+        setLoading(false);
+
+        if (!succeeded) {
+          if (pendingErrors) {
+            setErrors(pendingErrors);
+          }
+          if (pendingToastError) {
+            error(pendingToastError);
+          }
+        }
+      }
     }
   };
 
-  // Owner login
   const handleOwnerSubmit = async (e) => {
     e.preventDefault();
 
-    if (loading) return;
+    if (loading || submittingRef.current) return;
 
     const errs = {};
 
@@ -167,19 +252,26 @@ export const LoginPage = () => {
     }
 
     await submitLogin({
-      requestFn: () =>
-        loginOwner(ownerEmail.trim(), ownerPassword, turnstileToken),
+      requestFn: (beforeCommit) =>
+        loginOwner(
+          ownerEmail.trim(),
+          ownerPassword,
+          {
+            captchaId,
+            captchaInput: captchaInput.trim(),
+          },
+          { beforeCommit }
+        ),
       successMessage: "Welcome back, Store Owner!",
       fallbackErrorMessage: "Login failed. Please check your credentials.",
       redirectTo: "/dashboard",
     });
   };
 
-  // Cashier login
   const handleBillingSubmit = async (e) => {
     e.preventDefault();
 
-    if (loading) return;
+    if (loading || submittingRef.current) return;
 
     const errs = {};
 
@@ -202,8 +294,16 @@ export const LoginPage = () => {
     }
 
     await submitLogin({
-      requestFn: () =>
-        loginBilling(billingCode.trim(), billingPassword, turnstileToken),
+      requestFn: (beforeCommit) =>
+        loginBilling(
+          billingCode.trim(),
+          billingPassword,
+          {
+            captchaId,
+            captchaInput: captchaInput.trim(),
+          },
+          { beforeCommit }
+        ),
       successMessage: "Billing session started successfully!",
       fallbackErrorMessage:
         "Login failed. Please check your billing code and password.",
@@ -220,13 +320,15 @@ export const LoginPage = () => {
         noIndex
       />
 
-      {/* Loading overlay */}
       {loading && (
-        <LoadingOverlay loading={loading} />
+        <LoadingOverlay
+          loading={loading}
+          title="Logging in..."
+          message="Please wait while we verify your credentials."
+        />
       )}
 
       <main className="relative flex min-h-screen flex-col overflow-hidden bg-white font-sans">
-        {/* Background */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-20 -top-20 h-72 w-72 rotate-12 border border-orange-100 bg-orange-50/40" />
 
@@ -235,7 +337,6 @@ export const LoginPage = () => {
           <div className="absolute -bottom-28 right-[15%] h-72 w-72 rotate-12 border border-orange-100/70" />
         </div>
 
-        {/* Header */}
         <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
           <Link to="/" aria-label="Vyapix home">
             <BrandLogo size="md" showBadge badgeText="ERP" />
@@ -250,17 +351,15 @@ export const LoginPage = () => {
           </Link>
         </header>
 
-        {/* Main content */}
         <section className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
-          <div className="login-container-enter grid w-full max-w-5xl grid-cols-1 overflow-hidden border border-slate-200 bg-white shadow-[0_12px_50px_rgba(15,23,42,0.07)] md:grid-cols-[0.85fr_1.15fr]">
-            {/* Left promotional section */}
+          <div className="login-container-enter grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg md:grid-cols-[0.85fr_1.15fr]">
             <aside className="relative flex flex-col justify-center overflow-hidden border-b border-slate-200 bg-orange-50/60 p-6 sm:p-8 md:border-b-0 md:border-r lg:p-10">
               <div className="relative z-10">
                 <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
                   Business made simple
                 </p>
 
-                <h1 className="font-heading text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">
+                <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
                   Everything your business needs,
                   <span className="block text-orange-600">
                     in one place.
@@ -301,11 +400,10 @@ export const LoginPage = () => {
               </div>
             </aside>
 
-            {/* Right login section */}
             <div className="flex items-center justify-center p-6 sm:p-9 lg:p-12">
               <div className="w-full max-w-md">
                 <div className="mb-7">
-                  <h2 className="font-heading text-2xl font-bold text-slate-900">
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                     Welcome back
                   </h2>
 
@@ -314,12 +412,12 @@ export const LoginPage = () => {
                   </p>
                 </div>
 
-                {/* Tabs */}
                 <div className="mb-6 grid grid-cols-2 border border-slate-200 bg-white">
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={() => changeTab('owner')}
-                    className={`border-b-2 px-3 py-3 text-sm font-semibold transition-colors ${activeTab === 'owner'
+                    className={`border-b-2 px-3 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${activeTab === 'owner'
                       ? 'border-orange-500 bg-orange-50/60 text-orange-700'
                       : 'border-transparent text-slate-600 hover:bg-slate-50'
                       }`}
@@ -329,8 +427,9 @@ export const LoginPage = () => {
 
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={() => changeTab('billing')}
-                    className={`border-b-2 px-3 py-3 text-sm font-semibold transition-colors ${activeTab === 'billing'
+                    className={`border-b-2 px-3 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${activeTab === 'billing'
                       ? 'border-orange-500 bg-orange-50/60 text-orange-700'
                       : 'border-transparent text-slate-600 hover:bg-slate-50'
                       }`}
@@ -339,7 +438,16 @@ export const LoginPage = () => {
                   </button>
                 </div>
 
-                {/* Owner login */}
+                {!loading && errors.form && (
+                  <div
+                    role="alert"
+                    className="mb-5 flex items-start gap-2.5 border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                    <span>{errors.form}</span>
+                  </div>
+                )}
+
                 {activeTab === 'owner' ? (
                   <form
                     onSubmit={handleOwnerSubmit}
@@ -362,26 +470,40 @@ export const LoginPage = () => {
                       autoFocus
                     />
 
-                    <Input
-                      label="Password"
-                      name="password"
-                      type="password"
-                      placeholder="Enter your password"
-                      autoComplete="current-password"
-                      icon={Lock}
-                      value={ownerPassword}
-                      onChange={(e) =>
-                        handleChange("ownerPassword", e.target.value, setOwnerPassword)
-                      }
-                      error={errors.ownerPassword}
-                      required
-                    />
+                    <div>
+                      <Input
+                        label="Password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autoComplete="current-password"
+                        icon={Lock}
+                        value={ownerPassword}
+                        onChange={(e) =>
+                          handleChange("ownerPassword", e.target.value, setOwnerPassword)
+                        }
+                        error={errors.ownerPassword}
+                        required
+                      />
 
-                    <TurnstileWidget
-                      key="owner"
-                      resetKey={captchaResetKey}
-                      onTokenChange={handleCaptchaTokenChange}
-                      onStatusChange={setCaptchaStatus}
+                      <div className="mt-1.5 flex justify-end">
+                        <Link
+                          to="/forgot-password"
+                          className="text-xs font-semibold text-orange-600 hover:underline"
+                        >
+                          Forgot password?
+                        </Link>
+                      </div>
+                    </div>
+
+                    <ImageCaptcha
+                      inputId="ownerCaptchaInput"
+                      imageDataUrl={captchaImage}
+                      value={captchaInput}
+                      onChange={handleCaptchaInputChange}
+                      onRefresh={handleRefreshCaptcha}
+                      loading={captchaLoading}
+                      loadError={captchaLoadError}
                       error={errors.captcha}
                       disabled={loading}
                     />
@@ -390,12 +512,13 @@ export const LoginPage = () => {
                       type="submit"
                       variant="primary"
                       size="md"
-                      className="mt-2 w-full !rounded-none"
+                      className="mt-2 w-full"
                       loading={loading}
+                      disabled={loading}
                       icon={ArrowRight}
                       iconPosition="right"
                     >
-                      Sign In
+                      {loading ? 'Logging in...' : 'Sign In'}
                     </Button>
 
                     <p className="pt-1 text-center text-sm text-slate-600">
@@ -409,7 +532,6 @@ export const LoginPage = () => {
                     </p>
                   </form>
                 ) : (
-                  /* Cashier login */
                   <form
                     onSubmit={handleBillingSubmit}
                     autoComplete="on"
@@ -454,11 +576,14 @@ export const LoginPage = () => {
                       required
                     />
 
-                    <TurnstileWidget
-                      key="billing"
-                      resetKey={captchaResetKey}
-                      onTokenChange={handleCaptchaTokenChange}
-                      onStatusChange={setCaptchaStatus}
+                    <ImageCaptcha
+                      inputId="billingCaptchaInput"
+                      imageDataUrl={captchaImage}
+                      value={captchaInput}
+                      onChange={handleCaptchaInputChange}
+                      onRefresh={handleRefreshCaptcha}
+                      loading={captchaLoading}
+                      loadError={captchaLoadError}
                       error={errors.captcha}
                       disabled={loading}
                     />
@@ -467,12 +592,13 @@ export const LoginPage = () => {
                       type="submit"
                       variant="primary"
                       size="md"
-                      className="mt-2 w-full !rounded-none"
+                      className="mt-2 w-full"
                       loading={loading}
+                      disabled={loading}
                       icon={ArrowRight}
                       iconPosition="right"
                     >
-                      Start Billing
+                      {loading ? 'Logging in...' : 'Start Billing'}
                     </Button>
 
                     <p className="pt-1 text-center text-sm text-slate-600">
@@ -481,7 +607,6 @@ export const LoginPage = () => {
                   </form>
                 )}
 
-                {/* Footer links */}
                 <div className="mt-7 flex items-center justify-center gap-5 border-t border-slate-200 pt-5 text-xs text-slate-500">
                   <Link to="/about" className="hover:text-orange-600">
                     About Vyapix
@@ -498,12 +623,10 @@ export const LoginPage = () => {
           </div>
         </section>
 
-        {/* Footer */}
         <footer className="relative z-10 px-4 pb-5 text-center text-xs text-slate-400">
           © {new Date().getFullYear()} Vyapix. Simple billing. Smarter business.
         </footer>
 
-        {/* Animations and input styling */}
         <style>{`
           @keyframes loginContainerEnter {
             from {

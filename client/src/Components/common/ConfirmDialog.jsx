@@ -47,24 +47,23 @@ const ConfirmDialog = () => {
         aria-describedby="confirm-message"
         className="
           w-full max-w-md
-          bg-white rounded-2xl
-          shadow-2xl
-          border border-slate-200
+          bg-white dark:bg-[#1e1e1e] rounded-lg
+          shadow-xl
+          border border-slate-200 dark:border-[#303030]
           p-5 sm:p-6
           animate-[toastSlideDown_0.25s_ease-out]
         "
       >
-        {/* HEADER */}
         <div className="flex items-start gap-3">
 
           <div
             className={`
-              w-11 h-11 rounded-xl
+              w-10 h-10 rounded-md
               flex items-center justify-center shrink-0
               ${
                 isDanger
-                  ? 'bg-rose-50 text-rose-600'
-                  : 'bg-orange-50 text-orange-600'
+                  ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400'
+                  : 'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400'
               }
             `}
           >
@@ -75,7 +74,7 @@ const ConfirmDialog = () => {
 
             <h2
               id="confirm-title"
-              className="text-base font-semibold text-slate-900"
+              className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]"
             >
               {confirmation.title}
             </h2>
@@ -84,7 +83,7 @@ const ConfirmDialog = () => {
               id="confirm-message"
               className="
                 mt-1.5 text-sm
-                leading-relaxed text-slate-600
+                leading-relaxed text-slate-600 dark:text-[#b0b0b0]
               "
             >
               {confirmation.message}
@@ -96,10 +95,13 @@ const ConfirmDialog = () => {
             type="button"
             onClick={cancelAction}
             className="
-              p-1.5 rounded-lg
-              text-slate-400
+              p-1.5 rounded-md
+              text-slate-500
               hover:bg-slate-100
-              hover:text-slate-700
+              hover:text-slate-900
+              dark:text-[#9ca3af]
+              dark:hover:bg-[#2a2a2a]
+              dark:hover:text-[#f5f5f5]
             "
             aria-label="Close confirmation"
           >
@@ -108,19 +110,19 @@ const ConfirmDialog = () => {
 
         </div>
 
-        {/* ACTIONS */}
-        <div className="flex justify-end gap-2 mt-7">
+        <div className="flex justify-end gap-2 mt-6">
 
           <button
             type="button"
             onClick={cancelAction}
             className="
-              px-4 py-2.5 rounded-xl
-              text-sm font-medium
-              border border-slate-200
-              text-slate-700
-              hover:bg-slate-50
-              transition
+              h-9 px-4 rounded-md
+              text-[13px] font-semibold
+              border border-slate-300 dark:border-[#3a3a3a]
+              bg-white dark:bg-[#242424]
+              text-slate-700 dark:text-[#f5f5f5]
+              hover:bg-slate-50 dark:hover:bg-[#2e2e2e]
+              transition-colors
             "
           >
             {confirmation.cancelText}
@@ -130,13 +132,13 @@ const ConfirmDialog = () => {
             type="button"
             onClick={confirmAction}
             className={`
-              px-4 py-2.5 rounded-xl
-              text-sm font-semibold
-              text-white transition
+              h-9 px-4 rounded-md
+              text-[13px] font-semibold
+              text-white transition-colors
               ${
                 isDanger
                   ? 'bg-rose-600 hover:bg-rose-700'
-                  : 'bg-orange-500 hover:bg-orange-600'
+                  : 'bg-orange-600 hover:bg-orange-700'
               }
             `}
           >

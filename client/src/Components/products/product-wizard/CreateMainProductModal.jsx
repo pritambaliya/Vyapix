@@ -34,11 +34,7 @@ const CreateMainProductModal = ({
     const [loading, setLoading] = useState(false);
     const [aiModalOpen, setAiModalOpen] = useState(false);
 
-    // -----------------------------------------
-    // INITIALIZE FORM
-    // -----------------------------------------
-
-    useEffect(() => {
+useEffect(() => {
         if (!isOpen) return;
 
         if (mainProduct) {
@@ -54,11 +50,7 @@ const CreateMainProductModal = ({
         setError("");
     }, [isOpen, mainProduct]);
 
-    // -----------------------------------------
-    // CLEANUP PREVIEW URL
-    // -----------------------------------------
-
-    useEffect(() => {
+useEffect(() => {
         return () => {
             if (preview?.startsWith("blob:")) {
                 URL.revokeObjectURL(preview);
@@ -66,11 +58,7 @@ const CreateMainProductModal = ({
         };
     }, [preview]);
 
-    // -----------------------------------------
-    // IMAGE CHANGE
-    // -----------------------------------------
-
-    const handleImageChange = (e) => {
+const handleImageChange = (e) => {
         const file = e.target.files?.[0];
 
         if (!file) return;
@@ -92,33 +80,21 @@ const CreateMainProductModal = ({
         setError("");
     };
 
-    // -----------------------------------------
-    // RESET FORM
-    // -----------------------------------------
-
-    const resetForm = () => {
+const resetForm = () => {
         setName("");
         setImage(null);
         setPreview("");
         setError("");
     };
 
-    // -----------------------------------------
-    // CLOSE MODAL
-    // -----------------------------------------
-
-    const handleClose = () => {
+const handleClose = () => {
         if (loading) return;
 
         resetForm();
         onClose?.();
     };
 
-    // -----------------------------------------
-    // SUBMIT
-    // -----------------------------------------
-
-    const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
         e?.preventDefault();
 
         if (loading) return;
@@ -154,7 +130,6 @@ const CreateMainProductModal = ({
                 formData.append("categoryId", categoryId);
             }
 
-            // Only upload when a new image is selected.
             if (image) {
                 formData.append("image", image);
             }
@@ -219,11 +194,7 @@ const CreateMainProductModal = ({
         }
     };
 
-    // -----------------------------------------
-    // ENTER KEY
-    // -----------------------------------------
-
-    const handleKeyDown = (e) => {
+const handleKeyDown = (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
 
@@ -235,11 +206,7 @@ const CreateMainProductModal = ({
 
     if (!isOpen) return null;
 
-    // -----------------------------------------
-    // UI
-    // -----------------------------------------
-
-    return (
+return (
         <div
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
             onMouseDown={(e) => {
@@ -254,9 +221,7 @@ const CreateMainProductModal = ({
                 onMouseDown={(e) => e.stopPropagation()}
             >
 
-                {/* HEADER */}
-
-                <div className="flex items-center justify-between border-b border-slate-100 p-5">
+<div className="flex items-center justify-between border-b border-slate-100 p-5">
 
                     <div className="flex items-center gap-3">
 
@@ -295,16 +260,12 @@ const CreateMainProductModal = ({
 
                 </div>
 
-                {/* CONTENT */}
-
-                <div
+<div
                     className="space-y-5 p-5"
                     onKeyDown={handleKeyDown}
                 >
 
-                    {/* PRODUCT NAME */}
-
-                    <div>
+<div>
                         <label className="mb-2 block text-sm font-medium text-slate-700">
                             Product Name
                             <span className="ml-1 text-red-500">*</span>
@@ -324,9 +285,7 @@ const CreateMainProductModal = ({
                         />
                     </div>
 
-                    {/* PRODUCT IMAGE */}
-
-                    <div>
+<div>
 
                         <div className="mb-2 flex items-center justify-between gap-2">
                             <label className="block text-sm font-medium text-slate-700">
@@ -401,9 +360,7 @@ const CreateMainProductModal = ({
 
                     </div>
 
-                    {/* ERROR */}
-
-                    {error && (
+{error && (
                         <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2.5">
                             <p className="text-sm text-red-600">
                                 {error}
@@ -411,9 +368,7 @@ const CreateMainProductModal = ({
                         </div>
                     )}
 
-                    {/* ACTIONS */}
-
-                    <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+<div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
 
                         <button
                             type="button"

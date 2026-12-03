@@ -1,18 +1,49 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import validator from "validator";
 import Owner from "../models/owner.model.js";
 import Shop from "../models/shop.model.js";
 import generateToken from "../utils/generateToken.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
+import { sendOwnerWelcomeEmail } from "../utils/emailService.js";
 
 export const registerOwner = async (req, res) => {
-    try {
-        const {name, email, phone, password, shopName, shopPhone, address, gstNumber} = req.body;
+    let createdOwnerId = null;
 
-        if (!name || !email || !phone || !password || !shopName || !shopPhone || !address) {
+    try {
+        const rawBody = req.body || {};
+        const name = typeof rawBody.name === "string" ? rawBody.name.trim() : "";
+        const email =
+            typeof rawBody.email === "string"
+                ? rawBody.email.trim().toLowerCase()
+                : "";
+        const phone = typeof rawBody.phone === "string" ? rawBody.phone.trim() : "";
+        const password = typeof rawBody.password === "string" ? rawBody.password : "";
+        const shopName =
+            typeof rawBody.shopName === "string" ? rawBody.shopName.trim() : "";
+        const shopPhone =
+            typeof rawBody.shopPhone === "string" ? rawBody.shopPhone.trim() : "";
+        const address =
+            typeof rawBody.address === "string" ? rawBody.address.trim() : "";
+        const gstNumber =
+            typeof rawBody.gstNumber === "string"
+                ? rawBody.gstNumber.trim().toUpperCase()
+                : "";
+
+        const missingErrors = {};
+        if (!name) missingErrors.name = "Full name is required";
+        if (!email) missingErrors.email = "Email is required";
+        if (!phone) missingErrors.phone = "Mobile number is required";
+        if (!password) missingErrors.password = "Password is required";
+        if (!shopName) missingErrors.shopName = "Store name is required";
+        if (!shopPhone) missingErrors.shopPhone = "Store contact phone is required";
+        if (!address) missingErrors.address = "Store address is required";
+
+        if (Object.keys(missingErrors).length > 0) {
             return res.status(400).json({
                 success: false,
                 message: "Please provide all required fields",
+                errors: missingErrors,
             });
         }
 
@@ -20,6 +51,7 @@ export const registerOwner = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Please provide a valid email",
+                errors: { email: "Please provide a valid email" },
             });
         }
 
@@ -27,28 +59,19 @@ export const registerOwner = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Password must be at least 6 characters",
+                errors: { password: "Password must be at least 6 characters" },
             });
         }
 
-        const existingOwner = await Owner.findOne({
-            email: email.toLowerCase(),
-        });
+        const existingOwner = await Owner.findOne({ email });
 
         if (existingOwner) {
             return res.status(409).json({
                 success: false,
                 message: "Owner with this email already exists",
+                errors: { email: "Owner with this email already exists" },
             });
         }
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const owner = await Owner.create({
-            name,
-            email: email.toLowerCase(),
-            phone,
-            password: hashedPassword,
-        });
 
         let logo = {
             url: null,
@@ -59,26 +82,75 @@ export const registerOwner = async (req, res) => {
         const logoFile = req.files?.logo?.[0];
 
         if (logoFile) {
-            const result = await uploadToCloudinary(
-                logoFile.buffer,
-                "vyapix/logo"
-            );
+            try {
+                const result = await uploadToCloudinary(
+                    logoFile.buffer,
+                    "vyapix/logo"
+                );
 
-            logo = {
-                url: result.secure_url,
-                publicId: result.public_id,
-                source: "upload",
-            };
+                logo = {
+                    url: result.secure_url,
+                    publicId: result.public_id,
+                    source: "upload",
+                };
+            } catch (uploadError) {
+                console.error(
+                    "Register Owner Logo Upload Error:",
+                    uploadError?.message || "Upload failed"
+                );
+
+                return res.status(400).json({
+                    success: false,
+                    message:
+                        "Unable to upload store logo. Please try another image or continue without a logo.",
+                    errors: {
+                        logo: "Unable to upload store logo. Please try another image.",
+                    },
+                });
+            }
         }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const owner = await Owner.create({
+            name,
+            email,
+            phone,
+            password: hashedPassword,
+        });
+        createdOwnerId = owner._id;
 
         const shop = await Shop.create({
             ownerId: owner._id,
             shopName,
             phone: shopPhone,
             address,
-            gstNumber,
-            logo
+            gstNumber: gstNumber || undefined,
+            logo,
         });
+        createdOwnerId = null;
+
+        try {
+            const emailResult = await sendOwnerWelcomeEmail({
+                ownerId: owner._id,
+                ownerName: owner.name,
+                email: owner.email,
+                shopName: shop.shopName,
+                req,
+            });
+
+            if (emailResult && !emailResult.ok && !emailResult.skipped) {
+                console.warn("Registration welcome email could not be delivered:", {
+                    code: emailResult.code || null,
+                    status: emailResult.status || null,
+                });
+            }
+        } catch (emailErr) {
+            console.warn(
+                "Registration welcome email error:",
+                emailErr?.message || "Unknown error"
+            );
+        }
 
         return res.status(201).json({
             success: true,
@@ -96,15 +168,42 @@ export const registerOwner = async (req, res) => {
                     phone: shop.phone,
                     address: shop.address,
                     gstNumber: shop.gstNumber,
-                    logo: {
-                        url: req.files?.idProof?.[0]?.path,
-                        public_id: req.files?.idProof?.[0]?.filename
-                    },
+                    logo: shop.logo,
                 },
             },
         });
     } catch (error) {
-        console.error("Register Owner Error:", error);
+        if (createdOwnerId && mongoose.connection.readyState === 1) {
+            await Owner.findByIdAndDelete(createdOwnerId).catch(() => {});
+        }
+
+        if (error?.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Owner with this email already exists",
+                errors: { email: "Owner with this email already exists" },
+            });
+        }
+
+        if (error?.name === "ValidationError" && error?.errors) {
+            const fieldErrors = {};
+            for (const [key, detail] of Object.entries(error.errors)) {
+                if (detail?.message) {
+                    fieldErrors[key] = detail.message;
+                }
+            }
+            const firstMessage =
+                Object.values(fieldErrors)[0] ||
+                "Please provide valid registration details";
+
+            return res.status(400).json({
+                success: false,
+                message: firstMessage,
+                errors: fieldErrors,
+            });
+        }
+
+        console.error("Register Owner Error:", error?.message || "Unknown error");
 
         return res.status(500).json({
             success: false,
@@ -147,7 +246,7 @@ export const loginOwner = async (req, res) => {
             });
         }
 
-        const token = generateToken(owner._id);
+        const token = generateToken(owner._id, owner.tokenVersion ?? 0);
 
         res.cookie("token", token, {
             httpOnly: true,

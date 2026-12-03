@@ -17,10 +17,6 @@ import ProductModalFields from './ProductModalFields';
 import productService from '../../services/productService';
 import { useToast } from '../../context/ToastContext';
 
-// --------------------------------------------------
-// CONSTANTS
-// --------------------------------------------------
-
 const GST_RATES = [0, 5, 12, 18, 28];
 
 const UNITS = [
@@ -69,10 +65,6 @@ const INITIAL_FORM = {
   gstRate: 0,
   variants: [{ ...INITIAL_VARIANT }],
 };
-
-// --------------------------------------------------
-// HELPERS
-// --------------------------------------------------
 
 const getId = (value) => {
   if (!value) return '';
@@ -193,26 +185,22 @@ const resolveRouteItem = (items, segment) => {
 
   const decodedSegment = decodeURIComponent(segment).trim();
 
-  // 1. Exact stored slug match
   const byStoredSlug = items.find(
     (item) => item?.slug && item.slug === decodedSegment
   );
   if (byStoredSlug) return byStoredSlug;
 
-  // 2. Deterministic unique slug match (handles duplicate names without IDs)
   const slugMap = computeDeterministicSlugs(items);
   const byComputedSlug = items.find(
     (item) => slugMap.get(String(getId(item))) === decodedSegment
   );
   if (byComputedSlug) return byComputedSlug;
 
-  // 3. Base slug match
   const byBaseSlug = items.find(
     (item) => slugify(item?.name || item?.brandName) === decodedSegment
   );
   if (byBaseSlug) return byBaseSlug;
 
-  // 4. Backward compatibility: legacy `slug--mongoId` or raw `mongoId` URLs
   const legacyId = decodedSegment.includes('--')
     ? decodedSegment.split('--').pop()
     : decodedSegment;
@@ -260,10 +248,6 @@ const CenteredLoader = ({ message = 'Loading...', minHeight = 'min-h-[260px]' })
   </div>
 );
 
-// --------------------------------------------------
-// PRODUCT MODAL
-// --------------------------------------------------
-
 export const ProductModal = ({
   isOpen = true,
   onClose,
@@ -286,8 +270,6 @@ export const ProductModal = ({
 
   const closePage = onClose || (() => navigate('/products'));
 
-  // Direct edit mode = opened from ProductsPage with a `product` prop.
-  // Wizard mode = `/product/create` (can still edit an existing product in Step 4).
   const isDirectEdit = Boolean(product);
 
   const lookupRequestRef = useRef(0);
@@ -299,21 +281,13 @@ export const ProductModal = ({
   const lastFetchedBrandMainRef = useRef('');
   const navLockRef = useRef(false);
 
-  // --------------------------------------------------
-  // ACTIVE & DETECTED PRODUCT
-  // --------------------------------------------------
-
-  const [activeProduct, setActiveProduct] = useState(product);
+const [activeProduct, setActiveProduct] = useState(product);
   const [detectedProduct, setDetectedProduct] = useState(product);
   const isEdit = Boolean(activeProduct);
   const activeProductRef = useRef(activeProduct);
   activeProductRef.current = activeProduct;
 
-  // --------------------------------------------------
-  // FORM STATE
-  // --------------------------------------------------
-
-  const [formData, setFormData] = useState({
+const [formData, setFormData] = useState({
     ...INITIAL_FORM,
     variants: [{ ...INITIAL_VARIANT }],
   });
@@ -324,11 +298,7 @@ export const ProductModal = ({
   const [scannerTarget, setScannerTarget] = useState(null);
   const [pendingBarcodeOverwrite, setPendingBarcodeOverwrite] = useState(null);
 
-  // --------------------------------------------------
-  // CATALOGUE STATE
-  // --------------------------------------------------
-
-  const [categories, setCategories] = useState([]);
+const [categories, setCategories] = useState([]);
   const [mainProducts, setMainProducts] = useState([]);
   const [brandProducts, setBrandProducts] = useState([]);
 
@@ -352,11 +322,7 @@ export const ProductModal = ({
     brandProduct: null,
   });
 
-  // --------------------------------------------------
-  // WIZARD STATE
-  // --------------------------------------------------
-
-  const routeStep = brandProductSlug
+const routeStep = brandProductSlug
     ? 4
     : mainProductSlug
       ? 3
@@ -366,11 +332,7 @@ export const ProductModal = ({
 
   const [wizardStep, setWizardStep] = useState(isDirectEdit ? 4 : routeStep);
 
-  // --------------------------------------------------
-  // LOCK BACKGROUND SCROLL
-  // --------------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (isDirectEdit || !isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
@@ -381,11 +343,7 @@ export const ProductModal = ({
     };
   }, [isDirectEdit, isOpen]);
 
-  // --------------------------------------------------
-  // OPTIONS
-  // --------------------------------------------------
-
-  const unitOptions = UNITS.map((unit) => ({
+const unitOptions = UNITS.map((unit) => ({
     value: unit,
     label: unit,
   }));
@@ -395,11 +353,7 @@ export const ProductModal = ({
     label: `${rate}%`,
   }));
 
-  // --------------------------------------------------
-  // POPULATE PRODUCT FORM
-  // --------------------------------------------------
-
-  const populateProductForm = useCallback((selectedProduct) => {
+const populateProductForm = useCallback((selectedProduct) => {
     if (!selectedProduct) return;
 
     const variants = Array.isArray(selectedProduct.variants)
@@ -451,11 +405,7 @@ export const ProductModal = ({
     setErrors({});
   }, []);
 
-  // --------------------------------------------------
-  // RESET / INITIAL PRODUCT (ONLY ON OPEN OR PROP CHANGE)
-  // --------------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (!isOpen) return;
 
     setActiveProduct(product || null);
@@ -487,17 +437,12 @@ export const ProductModal = ({
     setProductLookupLoading(false);
   }, [isOpen, product, populateProductForm]);
 
-  // Sync wizardStep with URL routeStep in wizard mode
   useEffect(() => {
     if (!isOpen || isDirectEdit) return;
     setWizardStep(routeStep);
   }, [isOpen, isDirectEdit, routeStep]);
 
-  // --------------------------------------------------
-  // FETCH HELPERS (MAIN & BRAND PRODUCTS)
-  // --------------------------------------------------
-
-  const fetchMainProductsForCategory = useCallback(async (categoryId) => {
+const fetchMainProductsForCategory = useCallback(async (categoryId) => {
     const resolvedCatId = getId(categoryId);
     if (!resolvedCatId) {
       setMainProducts([]);
@@ -573,16 +518,11 @@ export const ProductModal = ({
     }
   }, []);
 
-  // --------------------------------------------------
-  // CHECK EXISTING PRODUCT BY BRAND PRODUCT
-  // --------------------------------------------------
-
-  const checkExistingProduct = useCallback(
+const checkExistingProduct = useCallback(
     async (brandProductId, { openDetails = false } = {}) => {
       const resolvedBrandId = getId(brandProductId);
       if (!resolvedBrandId) return null;
 
-      // Reuse in-flight request for the same Brand Product to avoid duplicate API calls
       if (
         lookupBrandIdRef.current === resolvedBrandId &&
         lookupPromiseRef.current
@@ -670,11 +610,7 @@ export const ProductModal = ({
     [populateProductForm, showError]
   );
 
-  // --------------------------------------------------
-  // DIRECT EDIT MODE CATALOGUE FETCHING
-  // --------------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (!isOpen || !isDirectEdit) return;
 
     let cancelled = false;
@@ -723,11 +659,7 @@ export const ProductModal = ({
     fetchBrandProductsForMain(formData.mainProductId);
   }, [isOpen, isDirectEdit, formData.mainProductId, fetchBrandProductsForMain]);
 
-  // --------------------------------------------------
-  // RESTORE WIZARD FLOW FROM URL (PRESERVING BACK SELECTIONS)
-  // --------------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (!isOpen || isDirectEdit) return;
 
     let cancelled = false;
@@ -736,7 +668,6 @@ export const ProductModal = ({
       setCatalogueError('');
 
       try {
-        // 1. Load categories once
         let categoryList = categories;
         if (categoryList.length === 0) {
           setCategoriesLoading(true);
@@ -765,7 +696,6 @@ export const ProductModal = ({
 
         const catId = getId(category);
 
-        // 2. Load main products for selected category if not already fetched
         let mainList = mainProducts;
         if (lastFetchedMainCategoryRef.current !== String(catId)) {
           mainList = await fetchMainProductsForCategory(catId);
@@ -782,7 +712,6 @@ export const ProductModal = ({
           return;
         }
 
-        // 3. Load brand products if mainProductSlug is in the URL
         let brandList = brandProducts;
         let brandProduct = null;
 
@@ -809,7 +738,6 @@ export const ProductModal = ({
 
         if (cancelled) return;
 
-        // Preserve previously selected deeper IDs when navigating Back to a shorter URL!
         const resolvedMainId = getId(mainProduct);
         const resolvedBrandId = getId(brandProduct);
 
@@ -826,8 +754,6 @@ export const ProductModal = ({
           brandProductId: resolvedBrandId || prev.brandProductId,
         }));
 
-        // If URL directly loads Step 4 with a brandProductSlug, load its existing product
-        // only if we haven't already loaded it for this brandProductId (prevents wiping user edits).
         const alreadyLoadedForBrand =
           String(getId(activeProductRef.current?.brandProductId)) === String(resolvedBrandId) ||
           (lookupBrandIdRef.current === String(resolvedBrandId) && !lookupPromiseRef.current);
@@ -836,7 +762,6 @@ export const ProductModal = ({
           try {
             await checkExistingProduct(resolvedBrandId, { openDetails: true });
           } catch {
-            // Error already shown by checkExistingProduct
           }
         }
       } catch (err) {
@@ -858,7 +783,6 @@ export const ProductModal = ({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     isOpen,
     isDirectEdit,
@@ -871,11 +795,7 @@ export const ProductModal = ({
     checkExistingProduct,
   ]);
 
-  // --------------------------------------------------
-  // WIZARD ROUTE NAVIGATION
-  // --------------------------------------------------
-
-  const getCreateRoute = useCallback(
+const getCreateRoute = useCallback(
     (step) => {
       const category =
         categories.find(
@@ -980,11 +900,7 @@ export const ProductModal = ({
     ]
   );
 
-  // --------------------------------------------------
-  // WIZARD SELECTION HANDLERS (SINGLE + DOUBLE CLICK)
-  // --------------------------------------------------
-
-  const handleWizardCategorySelect = useCallback(
+const handleWizardCategorySelect = useCallback(
     (category) => {
       const categoryId = getId(category);
       if (!categoryId) return;
@@ -1003,7 +919,6 @@ export const ProductModal = ({
       );
 
       if (isSameCategory) {
-        // Still ensure mainProducts are fetched if not loaded yet
         if (lastFetchedMainCategoryRef.current !== String(categoryId)) {
           fetchMainProductsForCategory(categoryId);
         }
@@ -1108,7 +1023,6 @@ export const ProductModal = ({
     [handleWizardMainProductSelect, goToWizardStep]
   );
 
-  // Single-click Brand Product: highlight + detect existing product WITHOUT opening Step 4
   const handleWizardBrandProductSelect = useCallback(
     async (brandProduct) => {
       const brandProductId = getId(brandProduct);
@@ -1132,19 +1046,16 @@ export const ProductModal = ({
         setErrors({});
       }
 
-      // Check existing product silently in Step 3 unless already checked for this brandProductId
       if (!isSameBrand || lookupBrandIdRef.current !== String(brandProductId)) {
         try {
           await checkExistingProduct(brandProductId, { openDetails: false });
         } catch {
-          // Error already shown by checkExistingProduct
         }
       }
     },
     [formData.brandProductId, checkExistingProduct]
   );
 
-  // Open Step 4 (Product Details) for currently selected or double-clicked Brand Product
   const openProductDetails = useCallback(
     async (brandProductOverride = null) => {
       const targetBrandId =
@@ -1163,7 +1074,6 @@ export const ProductModal = ({
         });
 
         if (existingProduct) {
-          // Only re-populate if we haven't already loaded this exact product into activeProduct
           if (getId(activeProduct) !== getId(existingProduct)) {
             setActiveProduct(existingProduct);
             populateProductForm(existingProduct);
@@ -1172,7 +1082,6 @@ export const ProductModal = ({
             populateProductForm(existingProduct);
           }
         } else {
-          // If switching from an earlier existing product to a new product, reset detail fields
           if (activeProduct) {
             setActiveProduct(null);
             setFormData((prev) => ({
@@ -1192,7 +1101,6 @@ export const ProductModal = ({
           brandProductOverride ? { brandProduct: brandProductOverride } : {}
         );
       } catch {
-        // Error already shown by checkExistingProduct
       }
     },
     [
@@ -1229,11 +1137,7 @@ export const ProductModal = ({
     [formData.brandProductId, openProductDetails]
   );
 
-  // --------------------------------------------------
-  // CATALOGUE CRUD CALLBACKS
-  // --------------------------------------------------
-
-  const handleCategoryCreated = (category) => {
+const handleCategoryCreated = (category) => {
     if (!category) return;
 
     setCategories((prev) => {
@@ -1434,11 +1338,7 @@ export const ProductModal = ({
     ]
   );
 
-  // --------------------------------------------------
-  // FORM & VARIANT HANDLERS
-  // --------------------------------------------------
-
-  const handleChange = (event) => {
+const handleChange = (event) => {
     const { name, value } = event.target;
 
     setFormData((prev) => ({
@@ -1510,11 +1410,7 @@ export const ProductModal = ({
     setErrors({});
   };
 
-  // --------------------------------------------------
-  // VALIDATION & PAYLOAD
-  // --------------------------------------------------
-
-  const isValidNumber = (value, minimum = 0) =>
+const isValidNumber = (value, minimum = 0) =>
     value !== '' &&
     value !== null &&
     value !== undefined &&
@@ -1678,7 +1574,6 @@ export const ProductModal = ({
         ...(variant.isActive !== undefined && {
           isActive: variant.isActive,
         }),
-        // Preserve existing variant stock on edit; send stock only for new variants
         ...((!isEdit || !variant._id) && {
           stock: Number(variant.stock || 0),
         }),
@@ -1686,11 +1581,7 @@ export const ProductModal = ({
     };
   };
 
-  // --------------------------------------------------
-  // SUBMIT
-  // --------------------------------------------------
-
-  const handleSubmit = async (event) => {
+const handleSubmit = async (event) => {
     event?.preventDefault();
 
     if (loading || catalogueLoading || productLookupLoading) {
@@ -1717,11 +1608,7 @@ export const ProductModal = ({
     }
   };
 
-  // --------------------------------------------------
-  // BARCODE SCANNER
-  // --------------------------------------------------
-
-  const openScanner = (target) => {
+const openScanner = (target) => {
     setScannerTarget(target);
     setShowScanner(true);
   };
@@ -1731,7 +1618,6 @@ export const ProductModal = ({
       const normalized = String(scannedCode || '').trim();
       if (!target || !normalized) return;
 
-      // Apply to the targeted field
       if (target.type === 'loose') {
         setFormData((prev) => ({ ...prev, barcode: normalized }));
         setErrors((prev) => {
@@ -1756,7 +1642,6 @@ export const ProductModal = ({
         });
       }
 
-      // 1. Check duplicate within current product's variants
       if (target.type === 'variant') {
         const dupLocal = formData.variants.some(
           (v, idx) =>
@@ -1774,7 +1659,6 @@ export const ProductModal = ({
         }
       }
 
-      // 2. Check duplicate across existing products in the shop
       try {
         const res = await productService.getOwnerProducts({ search: normalized });
         const matches = getList(res, ['products']);
@@ -1819,7 +1703,6 @@ export const ProductModal = ({
           toastError(msg);
         }
       } catch {
-        // Backend create/update validation remains authoritative on save
       }
     },
     [activeProduct, formData.variants, isEdit]
@@ -1857,11 +1740,7 @@ export const ProductModal = ({
     setScannerTarget(null);
   }, []);
 
-  // --------------------------------------------------
-  // SELECTED CATALOGUE SUMMARY & RESOLUTION
-  // --------------------------------------------------
-
-  const selectedCategory = categories.find(
+const selectedCategory = categories.find(
     (item) => String(getId(item)) === String(formData.categoryId)
   );
 
@@ -1957,7 +1836,6 @@ export const ProductModal = ({
             );
           }
         } catch {
-          // Fall through to individual record lookups
         }
       }
 
@@ -2044,14 +1922,9 @@ export const ProductModal = ({
       '',
   };
 
-  // Keep getCreateRoute referenced if needed by any future step links
   void getCreateRoute;
 
-  // --------------------------------------------------
-  // FOOTER
-  // --------------------------------------------------
-
-  const renderFooter = () => {
+const renderFooter = () => {
     if (!isDirectEdit) {
       const canContinue =
         (wizardStep === 1 && Boolean(formData.categoryId)) ||
@@ -2170,11 +2043,7 @@ export const ProductModal = ({
     );
   };
 
-  // --------------------------------------------------
-  // FORM CONTENT
-  // --------------------------------------------------
-
-  const fieldsElement = (
+const fieldsElement = (
     <ProductModalFields
       isEdit={isEdit}
       formData={formData}
@@ -2234,11 +2103,7 @@ export const ProductModal = ({
     </form>
   );
 
-  // --------------------------------------------------
-  // RENDER
-  // --------------------------------------------------
-
-  if (!isOpen) return null;
+if (!isOpen) return null;
 
   return (
     <>
@@ -2269,7 +2134,6 @@ export const ProductModal = ({
             className="relative flex h-[90vh] max-h-[950px] w-[95vw] max-w-[1600px] flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl sm:rounded-3xl"
             onClick={(event) => event.stopPropagation()}
           >
-            {/* MODAL HEADER */}
             <div className="flex shrink-0 items-center justify-between border-b border-orange-100 bg-white px-5 py-4 sm:px-7 sm:py-5">
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
@@ -2303,10 +2167,8 @@ export const ProductModal = ({
               </button>
             </div>
 
-            {/* WIZARD PROGRESS */}
             <WizardProgress wizardStep={wizardStep} isEdit={isEdit} />
 
-            {/* MODAL BODY */}
             <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-4 sm:px-7 sm:py-6">
               {catalogueLoading ? (
                 <CenteredLoader message="Loading catalogue..." minHeight="min-h-full" />
@@ -2315,7 +2177,6 @@ export const ProductModal = ({
               )}
             </div>
 
-            {/* MODAL FOOTER */}
             <div className="flex shrink-0 items-center border-t border-orange-100 bg-white px-5 py-4 sm:px-7">
               {renderFooter()}
             </div>
@@ -2323,7 +2184,6 @@ export const ProductModal = ({
         </div>
       )}
 
-      {/* BARCODE SCANNER */}
       {showScanner && (
         <BarcodeScanner
           isOpen={showScanner}
@@ -2332,7 +2192,6 @@ export const ProductModal = ({
         />
       )}
 
-      {/* BARCODE OVERWRITE CONFIRMATION */}
       <ConfirmModal
         isOpen={Boolean(pendingBarcodeOverwrite)}
         onClose={() => setPendingBarcodeOverwrite(null)}

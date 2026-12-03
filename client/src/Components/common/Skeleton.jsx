@@ -1,7 +1,7 @@
 export const Skeleton = ({ className = '', ...props }) => {
   return (
     <div
-      className={`animate-pulse rounded-md bg-slate-200 ${className}`}
+      className={`animate-pulse rounded-md bg-slate-200 dark:bg-[#2a2a2a] ${className}`}
       {...props}
     />
   );
@@ -10,7 +10,6 @@ export const Skeleton = ({ className = '', ...props }) => {
 export const TableSkeleton = ({ rows = 5, cols = 4 }) => {
   return (
     <div className="w-full space-y-2 p-4">
-      {/* Header Skeleton */}
       <div className="flex gap-4 border-b border-slate-200 pb-2">
         {Array.from({ length: cols }).map((_, index) => (
           <Skeleton
@@ -20,7 +19,6 @@ export const TableSkeleton = ({ rows = 5, cols = 4 }) => {
         ))}
       </div>
 
-      {/* Table Row Skeletons */}
       {Array.from({ length: rows }).map((_, rowIndex) => (
         <div
           key={`row-${rowIndex}`}
@@ -44,15 +42,13 @@ export const CardSkeleton = ({ count = 4 }) => {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+          className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]"
         >
-          {/* Card Header */}
           <div className="flex items-center justify-between">
             <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-7 w-7 rounded-lg" />
+            <Skeleton className="h-7 w-7 rounded-md" />
           </div>
 
-          {/* Card Content */}
           <Skeleton className="h-6 w-28" />
           <Skeleton className="h-3 w-36" />
         </div>

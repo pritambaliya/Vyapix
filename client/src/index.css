@@ -1,18 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 :root {
-  --vy-bg: #fff7ed;
+  --vy-bg: #f8fafc;
   --vy-shell-bg: #f8fafc;
   --vy-nav-bg: #ffffff;
   --vy-card-bg: #ffffff;
-  --vy-surface-2: #f8fafc;
+  --vy-surface-2: #f1f5f9;
   --vy-text: #0f172a;
   --vy-text-secondary: #475569;
   --vy-text-muted: #64748b;
   --vy-border: #e2e8f0;
-  --vy-chart-grid: #fed7aa;
+  --vy-border-strong: #cbd5e1;
+  --vy-primary: #ea580c;
+  --vy-primary-hover: #c2410c;
+  --vy-chart-grid: #e2e8f0;
   --vy-chart-axis: #64748b;
 }
 
@@ -23,15 +32,59 @@ html.dark {
   --vy-card-bg: #1e1e1e;
   --vy-surface-2: #262626;
   --vy-text: #f5f5f5;
-  --vy-text-secondary: #b0b0b0;
+  --vy-text-secondary: #c4c4c4;
   --vy-text-muted: #9ca3af;
   --vy-border: #303030;
-  --vy-chart-grid: #303030;
-  --vy-chart-axis: #b0b0b0;
+  --vy-border-strong: #404040;
+  --vy-primary: #ea580c;
+  --vy-primary-hover: #f97316;
+  --vy-chart-grid: #2e2e2e;
+  --vy-chart-axis: #a3a3a3;
 }
 
-body {
-  transition: background-color 180ms ease, color 180ms ease;
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--vy-text);
+    background-color: var(--vy-shell-bg);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums,
+table th,
+table td {
+  font-variant-numeric: tabular-nums;
 }
 
 html.dark body {
@@ -39,12 +92,10 @@ html.dark body {
   color: var(--vy-text);
 }
 
-/* Global Dark Mode surface, text, border, form & chart tokens with subtle orange ambient glow */
 html.dark .bg-\[\#FFF7ED\],
 html.dark .bg-\[\#fffaf5\],
 html.dark .bg-\[\#FFFDF9\] {
   background-color: var(--vy-bg) !important;
-  background-image: radial-gradient(circle at 85% 0%, rgba(255, 140, 0, 0.10), transparent 60%);
 }
 
 html.dark .bg-\[\#FFFEFC\] {
@@ -117,9 +168,8 @@ html.dark .to-slate-50 {
 
 html.dark .bg-gradient-to-br.from-orange-50,
 html.dark .bg-gradient-to-br.from-orange-50\/70 {
-  --tw-gradient-from: rgba(255, 140, 0, 0.14);
+  --tw-gradient-from: rgba(234, 88, 12, 0.12);
   --tw-gradient-to: #1e1e1e;
-  box-shadow: 0 0 26px rgba(255, 140, 0, 0.08);
 }
 
 html.dark .bg-emerald-50,
@@ -253,39 +303,70 @@ html.dark .active\:bg-gray-200:active {
   background-color: #333333;
 }
 
-/* Reusable <Button> variants in Dark Mode (preserves Light Mode & semantic caller overrides) */
+html.dark :where(button[data-vy-variant="primary"]) {
+  background-color: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+html.dark :where(button[data-vy-variant="primary"]):hover:not(:disabled) {
+  background-color: #f97316;
+  border-color: #f97316;
+}
+
+html.dark :where(button[data-vy-variant="primary"]):active:not(:disabled) {
+  background-color: #c2410c;
+  border-color: #c2410c;
+}
+
+html.dark :where(button[data-vy-variant="success"]) {
+  background-color: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+html.dark :where(button[data-vy-variant="success"]):hover:not(:disabled) {
+  background-color: #10b981;
+  border-color: #10b981;
+}
+
+html.dark :where(button[data-vy-variant="success"]):active:not(:disabled) {
+  background-color: #047857;
+  border-color: #047857;
+}
+
 html.dark :where(button[data-vy-variant="secondary"]) {
   background-color: #242424;
-  color: #e5e5e5;
+  color: #f5f5f5;
   border-color: #3a3a3a;
 }
 
 html.dark :where(button[data-vy-variant="secondary"]):hover:not(:disabled) {
-  background-color: #2c241e;
-  border-color: rgba(249, 115, 22, 0.55);
+  background-color: #2e2e2e;
+  border-color: #525252;
   color: #ffffff;
 }
 
 html.dark :where(button[data-vy-variant="secondary"]):active:not(:disabled) {
-  background-color: #36291f;
-  border-color: #f97316;
+  background-color: #383838;
+  border-color: #666666;
   color: #ffffff;
 }
 
 html.dark :where(button[data-vy-variant="outline"]) {
-  background-color: #222222;
-  border-color: #3a3a3a;
+  background-color: transparent;
+  border-color: #404040;
   color: #e5e5e5;
 }
 
 html.dark :where(button[data-vy-variant="outline"]):hover:not(:disabled) {
-  background-color: #2c241e;
-  border-color: rgba(249, 115, 22, 0.65);
+  background-color: #262626;
+  border-color: rgba(249, 115, 22, 0.7);
   color: #fdba74;
 }
 
 html.dark :where(button[data-vy-variant="outline"]):active:not(:disabled) {
-  background-color: #36291f;
+  background-color: #303030;
   border-color: #f97316;
   color: #fed7aa;
 }
@@ -413,7 +494,8 @@ html.dark textarea {
 
 html.dark input::placeholder,
 html.dark textarea::placeholder {
-  color: #8e8e8e;
+  color: #9ca3af;
+  opacity: 1;
 }
 
 html.dark select option {
@@ -428,7 +510,6 @@ html.dark .recharts-cartesian-axis-tick-value {
 html.dark .recharts-cartesian-grid line {
   stroke: var(--vy-chart-grid);
 }
-
 
 @keyframes pageFadeIn {
   from {
@@ -589,7 +670,6 @@ html {
   }
 }
 
-/* Hide browser's default password reveal button */
 input::-ms-reveal,
 input::-ms-clear {
   display: none;

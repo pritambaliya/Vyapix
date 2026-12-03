@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Banknote,
-  QrCode,
-  CreditCard,
-  Layers,
-  User,
-  Phone,
-  CheckCircle2,
-} from 'lucide-react';
-
+import { Banknote, QrCode, CreditCard, Layers, User, Phone, CheckCircle2 } from 'lucide-react';
 import Modal from '../common/Modal';
 import Input from '../common/Input';
 import Button from '../common/Button';
@@ -75,7 +66,7 @@ export const CheckoutModal = ({
           </Button>
 
           <Button
-            variant="primary"
+            variant="success"
             size="md"
             onClick={handleSubmit}
             loading={loading}
@@ -87,9 +78,8 @@ export const CheckoutModal = ({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-        {/* Payment Method Selector */}
         <div className="space-y-2">
-          <label className="block text-xs font-semibold text-slate-700">
+          <label className="block text-xs font-medium text-slate-700 dark:text-[#d4d4d4]">
             Payment Mode
           </label>
 
@@ -104,10 +94,10 @@ export const CheckoutModal = ({
                   type="button"
                   onClick={() => setPaymentMethod(method.id)}
                   aria-pressed={isSelected}
-                  className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                  className={`flex flex-col items-center gap-1.5 rounded-md border p-3 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500/40 ${
                     isSelected
-                      ? 'border-orange-500 bg-orange-50 font-semibold text-orange-700 shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-orange-300 hover:bg-orange-50/40'
+                      ? 'border-orange-600 bg-orange-50 font-semibold text-orange-700 dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-400'
+                      : 'border-slate-300 bg-white font-medium text-slate-700 hover:border-orange-400 hover:bg-orange-50/40 dark:border-[#383838] dark:bg-[#242424] dark:text-[#d4d4d4]'
                   }`}
                 >
                   <Icon className="h-5 w-5" />
@@ -118,8 +108,7 @@ export const CheckoutModal = ({
           </div>
         </div>
 
-        {/* Customer Information */}
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-300 pt-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 dark:border-[#303030]">
           <Input
             label="Customer Name (Optional)"
             name="customerName"
@@ -140,7 +129,6 @@ export const CheckoutModal = ({
           />
         </div>
 
-        {/* Discount & Notes */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input
             label="Bill Discount (₹)"
@@ -166,24 +154,23 @@ export const CheckoutModal = ({
           />
         </div>
 
-        {/* Bill Summary */}
-        <div className="space-y-2 rounded-lg border border-slate-300 bg-slate-200/60 p-4">
-          <div className="flex justify-between gap-3 text-slate-600">
+        <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-4 tabular-nums dark:border-[#303030] dark:bg-[#242424]">
+          <div className="flex justify-between gap-3 text-slate-600 dark:text-[#b0b0b0]">
             <span>Items Subtotal:</span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
               {formatCurrency(totals.subtotal)}
             </span>
           </div>
 
-          <div className="flex justify-between gap-3 text-slate-600">
+          <div className="flex justify-between gap-3 text-slate-600 dark:text-[#b0b0b0]">
             <span>Total GST:</span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
               +{formatCurrency(totals.gstTotal)}
             </span>
           </div>
 
           {totals.discount > 0 && (
-            <div className="flex justify-between gap-3 text-emerald-700">
+            <div className="flex justify-between gap-3 text-emerald-700 dark:text-emerald-400">
               <span>Discount Applied:</span>
               <span className="font-semibold">
                 -{formatCurrency(totals.discount)}
@@ -191,9 +178,9 @@ export const CheckoutModal = ({
             </div>
           )}
 
-          <div className="flex items-baseline justify-between gap-3 border-t border-slate-300 pt-3 text-sm font-bold text-slate-900">
+          <div className="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3 text-sm font-semibold text-slate-900 dark:border-[#303030] dark:text-[#f5f5f5]">
             <span>Payable Grand Total:</span>
-            <span className="text-base font-black text-emerald-700">
+            <span className="text-base font-bold text-emerald-700 dark:text-emerald-400">
               {formatCurrency(totals.grandTotal)}
             </span>
           </div>

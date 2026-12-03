@@ -23,7 +23,6 @@ export default function CookieConsent() {
     const previousFocus = useRef(null);
     const toastTimer = useRef(null);
 
-    // Load previously saved consent
     useEffect(() => {
         const saved = readConsent();
         setConsent(saved);
@@ -35,7 +34,6 @@ export default function CookieConsent() {
         };
     }, []);
 
-    // Display toast notification
     const showToast = (message) => {
         setToast(message);
 
@@ -46,7 +44,6 @@ export default function CookieConsent() {
         }, 3000);
     };
 
-    // Save cookie preferences
     const saveConsent = ({
         analyticsAllowed,
         marketingAllowed,
@@ -85,7 +82,6 @@ export default function CookieConsent() {
         );
     };
 
-    // Open cookie preferences
     const openPreferences = () => {
         const saved = readConsent();
 
@@ -98,7 +94,6 @@ export default function CookieConsent() {
         document.body.style.overflow = "hidden";
     };
 
-    // Close cookie preferences
     const closePreferences = () => {
         setModalOpen(false);
         document.body.style.overflow = "";
@@ -106,7 +101,6 @@ export default function CookieConsent() {
         previousFocus.current?.focus?.();
     };
 
-    // Allow the website footer to reopen cookie settings
     useEffect(() => {
         const handleOpenCookieSettings = () => {
             openPreferences();
@@ -127,7 +121,6 @@ export default function CookieConsent() {
 
     return (
         <>
-            {/* Cookie Consent Popup */}
             {bannerOpen && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/30 p-4 backdrop-blur-md">
                     <section
@@ -136,7 +129,6 @@ export default function CookieConsent() {
                         aria-labelledby="cookie-title"
                         className="w-full max-w-[520px] rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-2xl sm:p-8"
                     >
-                        {/* Header */}
                         <div className="mb-5 flex items-center gap-3">
                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-2xl">
                                 🍪
@@ -156,7 +148,6 @@ export default function CookieConsent() {
                             </div>
                         </div>
 
-                        {/* Description */}
                         <p className="mb-6 text-sm leading-6 text-gray-600">
                             We use essential cookies to keep Vyapix working
                             properly. With your permission, we may also use
@@ -164,7 +155,6 @@ export default function CookieConsent() {
                             change your preferences at any time.
                         </p>
 
-                        {/* Essential Cookies */}
                         <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
                             <div className="flex items-center justify-between gap-3">
                                 <span className="font-semibold">
@@ -182,7 +172,6 @@ export default function CookieConsent() {
                             </p>
                         </div>
 
-                        {/* Buttons */}
                         <div className="flex flex-col gap-3">
                             <button
                                 type="button"
@@ -229,7 +218,6 @@ export default function CookieConsent() {
                 </div>
             )}
 
-            {/* Cookie Preferences Modal */}
             {modalOpen && (
                 <div
                     role="presentation"
@@ -246,7 +234,6 @@ export default function CookieConsent() {
                         aria-labelledby="modal-title"
                         className="max-h-[min(88vh,760px)] w-full max-w-[560px] overflow-auto rounded-[22px] border border-gray-200 bg-white text-gray-900 shadow-2xl"
                     >
-                        {/* Modal Header */}
                         <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 pb-4 pt-6">
                             <div>
                                 <h2
@@ -274,7 +261,6 @@ export default function CookieConsent() {
                             </button>
                         </div>
 
-                        {/* Essential Cookies */}
                         <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-6 py-4">
                             <div>
                                 <h3 className="mb-1 text-sm font-bold">
@@ -292,7 +278,6 @@ export default function CookieConsent() {
                             </span>
                         </div>
 
-                        {/* Optional Cookie Categories */}
                         {[
                             {
                                 id: "analytics",
@@ -341,7 +326,6 @@ export default function CookieConsent() {
                             </div>
                         ))}
 
-                        {/* Modal Footer Buttons */}
                         <div className="flex flex-wrap justify-between gap-3 px-6 pb-6 pt-4">
                             <button
                                 type="button"
@@ -385,7 +369,6 @@ export default function CookieConsent() {
                 </div>
             )}
 
-            {/* Toast Notification */}
             <div
                 role="status"
                 aria-live="polite"

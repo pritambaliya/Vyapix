@@ -29,11 +29,7 @@ const normalizeParams = (params = {}) => {
 
 const productService = {
 
-  // ======================================================
-  // CATEGORIES
-  // ======================================================
-
-  async getCategories(params = {}) {
+async getCategories(params = {}) {
     const response = await api.get('/categories', { params });
     return response.data;
   },
@@ -68,12 +64,7 @@ const productService = {
     return response.data;
   },
 
-
-  // ======================================================
-  // MAIN PRODUCTS
-  // ======================================================
-
-  async getMainProducts(params = {}) {
+async getMainProducts(params = {}) {
     const response = await api.get('/main-products', {
       params: normalizeParams(params),
     });
@@ -111,12 +102,7 @@ const productService = {
     return response.data;
   },
 
-
-  // ======================================================
-  // BRAND PRODUCTS
-  // ======================================================
-
-  async getBrandProducts(params = {}) {
+async getBrandProducts(params = {}) {
     const response = await api.get('/brand-products', {
       params: normalizeParams(params),
     });
@@ -154,12 +140,7 @@ const productService = {
     return response.data;
   },
 
-
-  // ======================================================
-  // INVENTORY PRODUCTS
-  // ======================================================
-
-  async getOwnerProducts(params = {}) {
+async getOwnerProducts(params = {}) {
     const response = await api.get('/products/owner', { params });
     return response.data;
   },
@@ -169,7 +150,6 @@ const productService = {
     return response.data;
   },
 
-  // NEW: Find existing inventory product by Brand Product ID
   async getProductByBrandProduct(brandProductId) {
     const response = await api.get(
       `/products/brand-product/${brandProductId}`
@@ -233,12 +213,7 @@ const productService = {
     return response.data;
   },
 
-
-  // ======================================================
-  // STOCK MANAGEMENT
-  // ======================================================
-
-  async addStock(id, { quantity, reason, variantId }) {
+async addStock(id, { quantity, reason, variantId }) {
     const response = await api.patch(
       `/products/${id}/add-stock`,
       {
@@ -273,12 +248,7 @@ const productService = {
     return response.data;
   },
 
-
-  // ======================================================
-  // BILLING PRODUCTS
-  // ======================================================
-
-  async getBillingProducts(params = {}) {
+async getBillingProducts(params = {}) {
     const response = await api.get('/products/billing', { params });
     return response.data;
   },

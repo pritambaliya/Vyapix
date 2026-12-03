@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 
 const aiGlobalUsageSchema = new mongoose.Schema(
     {
-        // UTC date string (YYYY-MM-DD) aligned with Cloudflare 00:00 UTC reset schedule
         usageDate: {
             type: String,
             required: true,

@@ -56,11 +56,7 @@ const BrandProductStep = ({
     const menuRef = useRef(null);
     const deleteLockRef = useRef(false);
 
-    // -----------------------------------------
-    // SEARCH
-    // -----------------------------------------
-
-    const filteredProducts = useMemo(() => {
+const filteredProducts = useMemo(() => {
         const query = search.toLowerCase();
 
         return brandProducts.filter((item) =>
@@ -70,11 +66,7 @@ const BrandProductStep = ({
         );
     }, [brandProducts, search]);
 
-    // -----------------------------------------
-    // CLOSE CONTEXT MENU
-    // -----------------------------------------
-
-    useEffect(() => {
+useEffect(() => {
         const handleOutsideClick = (event) => {
             if (
                 menuRef.current &&
@@ -105,11 +97,7 @@ const BrandProductStep = ({
         };
     }, []);
 
-    // -----------------------------------------
-    // RIGHT CLICK CONTEXT MENU
-    // -----------------------------------------
-
-    const handleContextMenu = (event, item) => {
+const handleContextMenu = (event, item) => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -133,11 +121,7 @@ const BrandProductStep = ({
         });
     };
 
-    // -----------------------------------------
-    // EDIT BRAND PRODUCT
-    // -----------------------------------------
-
-    const handleEdit = () => {
+const handleEdit = () => {
         if (!contextMenu?.item) return;
 
         setEditingBrandProduct(contextMenu.item);
@@ -149,12 +133,10 @@ const BrandProductStep = ({
 
     const productId = getId(updatedProduct);
 
-    // Find existing product from current list
     const existingProduct = brandProducts.find(
         (item) => getId(item) === productId
     );
 
-    // Merge updated data while preserving existing image
     const mergedProduct = {
         ...existingProduct,
         ...updatedProduct,
@@ -177,17 +159,12 @@ const BrandProductStep = ({
             "",
     };
 
-    // Send merged product to parent
     onBrandProductUpdated?.(mergedProduct);
 
     setEditingBrandProduct(null);
 };
 
-    // -----------------------------------------
-    // OPEN DELETE CONFIRMATION
-    // -----------------------------------------
-
-    const handleDeleteClick = () => {
+const handleDeleteClick = () => {
         if (!contextMenu?.item) return;
 
         setDeletingBrandProduct(contextMenu.item);
@@ -195,11 +172,7 @@ const BrandProductStep = ({
         setContextMenu(null);
     };
 
-    // -----------------------------------------
-    // DELETE BRAND PRODUCT
-    // -----------------------------------------
-
-    const handleDeleteConfirm = async () => {
+const handleDeleteConfirm = async () => {
         const productId = getId(deletingBrandProduct);
 
         if (!productId || deleteLockRef.current) return;
@@ -232,11 +205,7 @@ const BrandProductStep = ({
         }
     };
 
-    // -----------------------------------------
-    // SELECT PRODUCT
-    // -----------------------------------------
-
-    const handleSelect = (item) => {
+const handleSelect = (item) => {
         setContextMenu(null);
         onSelect?.(item);
     };
@@ -246,25 +215,15 @@ const BrandProductStep = ({
         onDoubleClick?.(item);
     };
 
-    // -----------------------------------------
-    // CREATE PRODUCT CALLBACK
-    // -----------------------------------------
-
-    const handleCreated = (product) => {
+const handleCreated = (product) => {
         setShowCreateModal(false);
         onBrandProductCreated?.(product);
     };
 
-    // -----------------------------------------
-    // RENDER
-    // -----------------------------------------
-
-    return (
+return (
         <div className="space-y-5">
 
-            {/* HEADER */}
-
-            <div>
+<div>
                 <button
                     type="button"
                     onClick={onBack}
@@ -287,9 +246,7 @@ const BrandProductStep = ({
                 </p>
             </div>
 
-            {/* SEARCH AND CREATE */}
-
-            <div className="flex flex-col gap-3 sm:flex-row">
+<div className="flex flex-col gap-3 sm:flex-row">
 
                 <div className="relative flex-1">
                     <Search
@@ -317,9 +274,7 @@ const BrandProductStep = ({
 
             </div>
 
-            {/* BRAND PRODUCT GRID */}
-
-            {loading ? (
+{loading ? (
                 <div className="flex min-h-[220px] w-full items-center justify-center">
                     <div className="flex flex-col items-center justify-center gap-3">
                         <Loader2 className="h-7 w-7 animate-spin text-orange-500" />
@@ -350,7 +305,6 @@ const BrandProductStep = ({
                                         : "border-slate-200 hover:border-orange-300 hover:shadow-md"
                                     }`}
                             >
-                                {/* IMAGE */}
                                 <div className="flex h-36 w-full items-center justify-center bg-slate-50">
                                     {item.image ? (
                                         <img
@@ -366,7 +320,6 @@ const BrandProductStep = ({
                                     )}
                                 </div>
 
-                                {/* BRAND AND PRODUCT NAME */}
                                 <div className="flex min-h-[76px] w-full flex-col justify-center p-3">
                                     <p className="truncate text-xs font-medium text-orange-600">
                                         {item.brandName || "Unbranded"}
@@ -377,14 +330,12 @@ const BrandProductStep = ({
                                     </p>
                                 </div>
 
-                                {/* SELECTED ICON */}
                                 {selected && (
                                     <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-white">
                                         <Check size={14} />
                                     </span>
                                 )}
 
-                                {/* CONTEXT MENU HINT */}
                                 <span className="absolute bottom-2 right-2 hidden text-[10px] text-slate-400 group-hover:block">
                                     Right-click
                                 </span>
@@ -396,9 +347,7 @@ const BrandProductStep = ({
 
             ) : (
 
-                /* EMPTY STATE */
-
-                <div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">
+<div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">
 
                     <Package
                         size={35}
@@ -417,9 +366,7 @@ const BrandProductStep = ({
 
             )}
 
-            {/* CONTEXT MENU */}
-
-            {contextMenu && (
+{contextMenu && (
                 <div
                     ref={menuRef}
                     style={{
@@ -459,9 +406,7 @@ const BrandProductStep = ({
                 </div>
             )}
 
-            {/* CREATE / EDIT MODAL */}
-
-            <CreateBrandProductModal
+<CreateBrandProductModal
                 isOpen={showCreateModal || Boolean(editingBrandProduct)}
                 onClose={() => {
                     setShowCreateModal(false);
@@ -475,9 +420,7 @@ const BrandProductStep = ({
                 onUpdated={handleBrandProductUpdated}
             />
 
-            {/* DELETE CONFIRMATION MODAL */}
-
-            {deletingBrandProduct && (
+{deletingBrandProduct && (
                 <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
 
                     <div
@@ -485,9 +428,7 @@ const BrandProductStep = ({
                         onClick={(event) => event.stopPropagation()}
                     >
 
-                        {/* HEADER */}
-
-                        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+<div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
 
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
@@ -519,9 +460,7 @@ const BrandProductStep = ({
 
                         </div>
 
-                        {/* BODY */}
-
-                        <div className="space-y-3 p-5">
+<div className="space-y-3 p-5">
 
                             <p className="text-sm leading-relaxed text-slate-600">
                                 Are you sure you want to delete{" "}
@@ -548,9 +487,7 @@ const BrandProductStep = ({
 
                         </div>
 
-                        {/* FOOTER */}
-
-                        <div className="flex justify-end gap-3 border-t border-slate-100 px-5 py-4">
+<div className="flex justify-end gap-3 border-t border-slate-100 px-5 py-4">
 
                             <button
                                 type="button"

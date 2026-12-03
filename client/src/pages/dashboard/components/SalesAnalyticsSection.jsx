@@ -45,7 +45,6 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-      {/* Sales Trend & Period Comparison */}
       <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm lg:col-span-2">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
@@ -150,7 +149,6 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
         </div>
       </div>
 
-      {/* Payment Method Breakdown Donut */}
       <div className="flex flex-col rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
         <div className="mb-3 flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">

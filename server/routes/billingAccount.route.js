@@ -14,11 +14,12 @@ import {
 import authMiddleware from "../middleware/auth.middleware.js";
 import billingAuthMiddleware from "../middleware/billingAuth.middleware.js";
 import authorize from "../middleware/authorize.middleware.js";
-import verifyTurnstileMiddleware from "../middleware/turnstile.middleware.js";
+import verifyImageCaptchaMiddleware from "../middleware/captcha.middleware.js";
+import { captchaVerifyRateLimiter } from "../middleware/rateLimit.middleware.js";
 
 const router = express.Router();
 
-router.post("/login", verifyTurnstileMiddleware, loginBillingAccount);
+router.post("/login", captchaVerifyRateLimiter, verifyImageCaptchaMiddleware, loginBillingAccount);
 
 router.get(
     "/me",

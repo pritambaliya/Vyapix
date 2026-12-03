@@ -99,7 +99,6 @@ export const AccountModal = ({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Counter information */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
@@ -142,7 +141,6 @@ export const AccountModal = ({
           </p>
         </div>
 
-        {/* Login credentials */}
         <div className="space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
@@ -193,7 +191,6 @@ export const AccountModal = ({
           </p>
         </div>
 
-        {/* Billing code information */}
         <div className="rounded-xl border border-orange-100 bg-orange-50/70 p-4">
           <div className="flex items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-orange-600 shadow-sm ring-1 ring-orange-100">
@@ -223,7 +220,6 @@ export const AccountModal = ({
           </div>
         </div>
 
-        {/* Security note */}
         <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2.5">
           <Info
             size={16}
@@ -237,7 +233,6 @@ export const AccountModal = ({
           </p>
         </div>
 
-        {/* Submit button for keyboard users */}
         <button type="submit" className="hidden" disabled={loading}>
           Create Account
         </button>

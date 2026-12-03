@@ -29,7 +29,6 @@ export const createCategory = async (req, res) => {
 
         const categoryName = name.trim();
 
-        // Check duplicate category for this owner
         const existingCategory = await Category.findOne({
             name: { $regex: `^${categoryName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, $options: "i" },
             ownerId
@@ -145,8 +144,7 @@ export const getCategoriesbyId = async (req, res) => {
             category
         });
 
-
-    } catch (error) {
+} catch (error) {
         console.error("Get Categories Error:", error);
 
         return res.status(500).json({
@@ -183,7 +181,6 @@ export const updateCategory = async (req, res) => {
             });
         }
 
-        // Only owner-created categories can be updated
         const category = await Category.findOne({
             _id: id,
             $or: [

@@ -131,7 +131,6 @@ const CreateCategoryModal = ({
 
             <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
 
-                {/* Header */}
                 <div className="flex items-center justify-between border-b border-slate-100 p-5">
 
                     <div>
@@ -157,7 +156,6 @@ const CreateCategoryModal = ({
 
                 </div>
 
-                {/* Content - No nested form */}
                 <div
                     className="space-y-5 p-5"
                     onKeyDown={handleKeyDown}

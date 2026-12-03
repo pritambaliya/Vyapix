@@ -25,7 +25,6 @@ const MAX_HISTORY_ITEM_LENGTH = 4000;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 
-// In-memory sliding-window rate limiter keyed by authenticated user ID
 const rateLimitStore = new Map();
 
 const isRateLimited = (userKey) => {
@@ -42,7 +41,6 @@ const isRateLimited = (userKey) => {
     recent.push(now);
     rateLimitStore.set(userKey, recent);
 
-    // Opportunistic cleanup to keep map bounded
     if (rateLimitStore.size > 1000) {
         for (const [k, timestamps] of rateLimitStore.entries()) {
             const valid = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
@@ -165,7 +163,6 @@ const getGenAIClient = () => {
     return cachedClient;
 };
 
-/** Loads Cloudflare Workers AI credentials lazily from environment variables. */
 const getCloudflareConfig = () => {
     if (!process.env.CLOUDFLARE_ACCOUNT_ID || !process.env.CLOUDFLARE_API_TOKEN) {
         dotenv.config({ quiet: true });
@@ -206,7 +203,6 @@ const isImageRateLimited = (userKey) => {
     return false;
 };
 
-/** Detects image MIME type from base64 magic-byte prefixes returned by Flux models. */
 const inferImageMimeFromBase64 = (base64Data) => {
     if (base64Data.startsWith("iVBOR")) return "image/png";
     if (base64Data.startsWith("UklGR")) return "image/webp";
@@ -214,7 +210,6 @@ const inferImageMimeFromBase64 = (base64Data) => {
     return "image/jpeg";
 };
 
-/** Executes a single Cloudflare Workers AI text-to-image call supporting JSON base64 and binary image streams. */
 const runCloudflareImageModel = async ({
     accountId,
     apiToken,
@@ -307,8 +302,6 @@ const getModelCandidates = () => {
     return Array.from(new Set(list));
 };
 
-// Disable SDK internal request-clone retry (which throws `TypeError: unusable` on Node 24 undici)
-// and retry cleanly across fresh requests/fallback models instead.
 const REQUEST_OPTIONS = {
     timeout_ms: 25000,
     retries: { strategy: "none" },
@@ -421,7 +414,6 @@ export const chatWithAssistant = async (req, res) => {
                     if (code === 401 || code === 403) {
                         throw prevErr;
                     }
-                    // Continue below to stateless steps or next model if needed
                     lastError = prevErr;
                     if (code === 503 || code === 429 || code === 404) {
                         continue;
@@ -451,7 +443,6 @@ export const chatWithAssistant = async (req, res) => {
             } catch (err) {
                 lastError = err;
                 const code = Number(err?.status || err?.statusCode || 0);
-                // Only fall back to another model on transient capacity/rate/model errors
                 if (code === 503 || code === 429 || code === 404) {
                     continue;
                 }
@@ -611,7 +602,6 @@ export const generatePackagingImages = async (req, res) => {
                 ? packagingDetails.trim().slice(0, 300)
                 : "";
 
-        // Strictly enforce 1 generated image per request
         const requestedCount = 1;
 
         reservation = await reserveImageQuota({
@@ -708,7 +698,6 @@ export const generatePackagingImages = async (req, res) => {
                         err.status = 401;
                         throw err;
                     }
-                    // Only fail over on model unavailability or upstream 5xx
                     if (
                         code === 404 ||
                         code === 500 ||

@@ -8,6 +8,7 @@ import BillingActivity from "../models/billingActivity.model.js";
 import BillingAccount from "../models/billingAccount.model.js";
 import generateInvoiceNumber from "../utils/generateInvoiceNumber.js";
 import generateInvoicePDF from "../utils/generateInvoicePDF.js";
+import generateInvoiceReportPDF from "../utils/generateInvoiceReportPDF.js";
 import generateThermalInvoice from "../utils/generateThermalInvoice.js";
 
 export const createBill = async (req, res) => {
@@ -22,7 +23,6 @@ export const createBill = async (req, res) => {
             billingAccountId: requestedBillingAccountId,
         } = req.body;
 
-        // ── Input validation ────────────────────────────────────────────────
         if (
             !Array.isArray(items) ||
             items.length === 0
@@ -56,7 +56,6 @@ export const createBill = async (req, res) => {
             });
         }
 
-        // ── Resolve identity: cashier or owner ──────────────────────────────
         let billingAccount = req.billingAccount || null;
 
         const ownerId = billingAccount
@@ -68,7 +67,6 @@ export const createBill = async (req, res) => {
         if (billingAccount) {
             shopId = billingAccount.shopId;
         } else if (req.owner) {
-            // Owner creating a bill directly — look up their shop
             const ownerShop = await Shop.findOne({ ownerId: req.owner._id });
 
             if (!ownerShop) {
@@ -80,7 +78,6 @@ export const createBill = async (req, res) => {
 
             shopId = ownerShop._id;
 
-            // If owner selected a specific counter in POS, validate & bind it
             if (requestedBillingAccountId) {
                 if (!mongoose.Types.ObjectId.isValid(requestedBillingAccountId)) {
                     return res.status(400).json({
@@ -114,7 +111,6 @@ export const createBill = async (req, res) => {
             });
         }
 
-        // ── Transaction ────────────────────────────────────────────────────
         const session = await mongoose.startSession();
         let createdBill;
 
@@ -173,7 +169,6 @@ export const createBill = async (req, res) => {
                             );
                         }
                     } else {
-                        // Atomic stock decrement for LOOSE products — only proceeds when stock >= quantity
                         product = await Product.findOneAndUpdate(
                             {
                                 _id: item.productId,
@@ -207,15 +202,12 @@ export const createBill = async (req, res) => {
                             : (product.gstRate ?? 0)
                     );
                     const baseAmount  = unitPrice * quantity;
-                    // GST is treated as exclusive (added on top of selling price)
                     const gstAmount   = baseAmount * (gstRate / 100);
                     const itemTotal   = baseAmount + gstAmount;
 
                     subtotal += baseAmount;
                     gstTotal += gstAmount;
 
-                    // Product has no 'name' field — resolve it from the brandProduct
-                    // Use the client-provided name as a fast path; fall back to DB lookup.
                     let productName = item.name?.trim();
                     if (!productName) {
                         const bp = await BrandProduct.findById(product.brandProductId)
@@ -253,11 +245,9 @@ export const createBill = async (req, res) => {
                                 productId: product._id,
                                 variantId: matchedVariant?._id || null,
                                 variantName: matchedVariant?.variantName || null,
-                                // FIX C-2: safe optional chaining — null for owner-created bills
                                 billingAccountId: billingAccount?._id || null,
                                 type: "sale",
                                 quantity,
-                                // postStock is post-decrement; add quantity back for previousStock
                                 previousStock: postStock + quantity,
                                 newStock:      postStock,
                                 reason: matchedVariant?.variantName
@@ -289,7 +279,6 @@ export const createBill = async (req, res) => {
                         {
                             ownerId,
                             shopId,
-                            // FIX C-2: safe — null when owner creates bill directly
                             billingAccountId: billingAccount?._id || null,
                             invoiceNumber,
                             items:          billItems,
@@ -310,8 +299,6 @@ export const createBill = async (req, res) => {
 
                 createdBill = bills[0];
 
-                // FIX M-7: Increment cashier's running totals so the dashboard
-                // figures stay accurate. Only applicable for cashier-originated bills.
                 if (billingAccount) {
                     await BillingAccount.findByIdAndUpdate(
                         billingAccount._id,
@@ -355,7 +342,6 @@ export const createBill = async (req, res) => {
     } catch (error) {
         console.error("Create Bill Error:", error);
 
-        // Distinguish domain errors (400) from server errors (500)
         const isDomainError =
             error.message?.startsWith("Insufficient") ||
             error.message?.startsWith("Discount") ||
@@ -807,7 +793,6 @@ export const refundBill = async (req, res) => {
 
             refundedBill = bill;
 
-            // FIX M-7: Decrement cashier's running totals on refund
             if (bill.billingAccountId) {
                 await BillingAccount.findByIdAndUpdate(
                     bill.billingAccountId,
@@ -912,7 +897,6 @@ export const downloadBillingBillPDF = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid bill ID" });
         }
 
-        // req.billingAccount guaranteed by billingAuthMiddleware
         const bill = await Bill.findOne({
             _id: id,
             billingAccountId: req.billingAccount._id,
@@ -1006,7 +990,6 @@ export const downloadBillingThermalBillPDF = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid bill ID" });
         }
 
-        // req.billingAccount guaranteed by billingAuthMiddleware
         const bill = await Bill.findOne({
             _id: id,
             billingAccountId: req.billingAccount._id,
@@ -1173,7 +1156,6 @@ export const getLedgerSummary = async (req, res) => {
             return res.status(400).json({ success: false, message: filterError });
         }
 
-        // Counter-wise summary uses the same scope + date/search/payment filters, without locking to one counter
         const { filter: counterFilter } = buildBillQueryFilter({
             baseScope,
             query: { ...req.query, billingAccountId: undefined },
@@ -1528,5 +1510,62 @@ export const exportBillsCsv = async (req, res) => {
             success: false,
             message: "Failed to export CSV report",
         });
+    }
+};
+
+export const downloadInvoiceReportPDF = async (req, res) => {
+    try {
+        const isOwnerUser = Boolean(req.owner);
+        const ownerId = isOwnerUser
+            ? req.owner._id
+            : req.billingAccount?.ownerId;
+        const shopId = isOwnerUser
+            ? req.shop?._id
+            : req.billingAccount?.shopId;
+
+        if (!ownerId || !shopId) {
+            return res.status(404).json({
+                success: false,
+                message: "Shop not found",
+            });
+        }
+
+        const baseScope = isOwnerUser
+            ? { ownerId, shopId }
+            : { ownerId, shopId, billingAccountId: req.billingAccount._id };
+
+        const [shop, bills] = await Promise.all([
+            Shop.findOne({ _id: shopId, ownerId }).lean(),
+            Bill.find(baseScope)
+                .populate("billingAccountId", "accountNumber name employeeName billingCode")
+                .sort({ createdAt: -1, _id: -1 })
+                .lean(),
+        ]);
+
+        if (!shop) {
+            return res.status(404).json({
+                success: false,
+                message: "Shop not found",
+            });
+        }
+
+        if (!Array.isArray(bills) || bills.length === 0) {
+            return res.status(404).json({
+                success: false,
+                code: "NO_INVOICES",
+                message: "No invoices available to download.",
+            });
+        }
+
+        return generateInvoiceReportPDF(bills, shop, res);
+    } catch (error) {
+        console.error("Download Invoice Report PDF Error:", error);
+
+        if (!res.headersSent) {
+            return res.status(500).json({
+                success: false,
+                message: "Failed to generate invoice PDF report",
+            });
+        }
     }
 };

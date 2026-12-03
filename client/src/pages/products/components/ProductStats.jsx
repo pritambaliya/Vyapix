@@ -63,7 +63,7 @@ const ProductStats = ({ products = [] }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
 
       {stats.map((stat) => {
         const Icon = stat.icon;
@@ -71,12 +71,12 @@ const ProductStats = ({ products = [] }) => {
         return (
           <div
             key={stat.title}
-            className="rounded-xl border border-orange-100 bg-white p-4 shadow-sm"
+            className="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]"
           >
             <div className="flex items-center justify-between">
 
               <div>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">
                   {stat.title}
                 </p>
 
@@ -85,7 +85,7 @@ const ProductStats = ({ products = [] }) => {
                 </p>
               </div>
 
-              <div className={`rounded-lg p-2.5 ${stat.bg} ${stat.color}`}>
+              <div className={`rounded-md p-2.5 ${stat.bg} ${stat.color}`}>
                 <Icon className="h-5 w-5" />
               </div>
 

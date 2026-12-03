@@ -14,11 +14,10 @@ const PhoneNumberInput = ({
 }) => {
     return (
         <div className="w-full space-y-1.5">
-            {/* Label — matches Input.jsx */}
             {label && (
                 <label
                     htmlFor={name}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-slate-700 dark:text-[#d4d4d4]"
                 >
                     {label}
                     {required && (
@@ -27,16 +26,16 @@ const PhoneNumberInput = ({
                 </label>
             )}
 
-            {/* Phone input — matches Input.jsx */}
             <div
                 className={`
           phone-input-wrapper relative flex h-10 w-full items-center
-          rounded-lg border bg-slate-50 transition-all duration-200
+          rounded-md border bg-white transition-colors duration-150
+          dark:bg-[#242424]
           ${error
-                        ? "border-rose-500 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-100"
-                        : "border-slate-200 hover:border-slate-300 focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-100"
+                        ? "border-rose-500 focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-rose-500/20"
+                        : "border-slate-300 hover:border-slate-400 focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-500/20 dark:border-[#383838] dark:hover:border-[#4b4b4b]"
                     }
-          ${disabled ? "cursor-not-allowed bg-slate-100 opacity-70" : ""}
+          ${disabled ? "cursor-not-allowed bg-slate-100 opacity-75 dark:bg-[#1a1a1a]" : ""}
         `}
             >
                 <PhoneInput
@@ -62,7 +61,6 @@ const PhoneNumberInput = ({
                 />
             </div>
 
-            {/* Error message — matches Input.jsx */}
             {error && (
                 <p
                     id={`${name}-error`}
@@ -77,7 +75,6 @@ const PhoneNumberInput = ({
                 <p className="text-xs text-slate-500">{helperText}</p>
             )}
 
-            {/* Country selector styling */}
             <style>{`
         .phone-input-wrapper .PhoneInput {
           display: flex;
@@ -138,11 +135,20 @@ const PhoneNumberInput = ({
           background: transparent;
           box-shadow: none;
           font-size: 14px;
-          color: #1e293b;
+          color: #0f172a;
+        }
+
+        html.dark .phone-input-wrapper .PhoneInputInput {
+          color: #f5f5f5;
         }
 
         .phone-input-wrapper .PhoneInputInput::placeholder {
-          color: #94a3b8;
+          color: #64748b;
+          opacity: 1;
+        }
+
+        html.dark .phone-input-wrapper .PhoneInputInput::placeholder {
+          color: #9ca3af;
           opacity: 1;
         }
 

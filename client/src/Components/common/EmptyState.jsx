@@ -15,23 +15,20 @@ export const EmptyState = ({
       className={`flex flex-col items-center justify-center text-center px-5 py-12 sm:px-8 sm:py-16 ${className}`}
     >
 
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-100 bg-orange-50 text-orange-500 shadow-sm">
-        <Icon className="h-7 w-7" strokeWidth={1.7} />
+      <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 text-orange-600 dark:border-orange-500/25 dark:bg-orange-500/10 dark:text-orange-400">
+        <Icon className="h-6 w-6" strokeWidth={1.75} />
       </div>
 
-
-      <h3 className="mt-5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+      <h3 className="mt-4 text-base font-semibold tracking-tight text-slate-900 sm:text-lg dark:text-[#f5f5f5]">
         {title}
       </h3>
 
-
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+      <p className="mt-1.5 max-w-sm text-sm leading-6 text-slate-600 dark:text-[#b0b0b0]">
         {message}
       </p>
 
-
       {actionText && onAction && (
-        <div className="mt-6">
+        <div className="mt-5">
           <Button
             variant="primary"
             size="sm"
@@ -42,8 +39,6 @@ export const EmptyState = ({
           </Button>
         </div>
       )}
-      
-      <div className="mt-8 h-1 w-12 rounded-full bg-orange-200" />
     </div>
   );
 };

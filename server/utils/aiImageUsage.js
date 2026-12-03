@@ -7,7 +7,6 @@ import {
     isValidUtcDateKey,
 } from "../config/aiImageConfig.js";
 
-/** Idempotently initializes daily usage documents and clears expired in-flight locks. */
 export const ensureDailyUsageDocs = async ({
     shopId,
     ownerId,
@@ -77,7 +76,6 @@ export const ensureDailyUsageDocs = async ({
     ]);
 };
 
-/** Shapes shop + shared daily quota status without creating empty usage records on reads. */
 export const getShopDailyUsageStatus = async ({
     shopId,
     ownerId,
@@ -136,10 +134,6 @@ export const getShopDailyUsageStatus = async ({
     };
 };
 
-/**
- * Atomically reserves quota slots across both global Cloudflare allowance and the shop's daily limit.
- * Prevents multi-tab/refresh/logout bypasses while ensuring failed calls can later release unused slots.
- */
 export const reserveImageQuota = async ({
     shopId,
     ownerId,
@@ -212,7 +206,6 @@ export const reserveImageQuota = async ({
         { returnDocument: "after" }
     );
 
-    // Retry once if another shop took some slots simultaneously while capacity remains
     if (!reservedGlobal) {
         const latestGlobal = await AiGlobalUsage.findOne({ usageDate }).lean();
         const latestRemaining = Math.max(
@@ -281,7 +274,6 @@ export const reserveImageQuota = async ({
     );
 
     if (!reservedShop) {
-        // Release global reservation immediately when shop cap check loses a race
         await AiGlobalUsage.updateOne(
             { usageDate },
             { $inc: { reservedCount: -slots } }
@@ -304,10 +296,6 @@ export const reserveImageQuota = async ({
     };
 };
 
-/**
- * Settles a previously reserved quota batch.
- * Only succeededCount consumes daily quota; failedCount releases quota cleanly while recording failures.
- */
 export const settleImageQuota = async ({
     shopId,
     usageDate,
@@ -356,7 +344,6 @@ export const settleImageQuota = async ({
     ]);
 };
 
-/** Returns aggregated global + per-shop daily usage overview for administrators. */
 export const getAdminUsageOverview = async ({
     dateParam,
     now = new Date(),

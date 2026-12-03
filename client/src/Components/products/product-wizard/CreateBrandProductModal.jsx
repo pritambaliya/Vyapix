@@ -28,7 +28,6 @@ const CreateBrandProductModal = ({
     const [loading, setLoading] = useState(false);
     const [aiModalOpen, setAiModalOpen] = useState(false);
 
-    // Load existing data when editing
     useEffect(() => {
         if (!isOpen) return;
 
@@ -47,7 +46,6 @@ const CreateBrandProductModal = ({
         setError("");
     }, [isOpen, brandProduct]);
 
-    // Revoke temporary image URLs
     useEffect(() => {
         return () => {
             if (preview?.startsWith("blob:")) {
@@ -56,7 +54,6 @@ const CreateBrandProductModal = ({
         };
     }, [preview]);
 
-    // Handle image selection
     const handleImageChange = (e) => {
         const file = e.target.files?.[0];
 
@@ -79,7 +76,6 @@ const CreateBrandProductModal = ({
         setError("");
     };
 
-    // Reset form
     const resetForm = () => {
         setBrandName("");
         setName("");
@@ -88,7 +84,6 @@ const CreateBrandProductModal = ({
         setError("");
     };
 
-    // Close modal
     const handleClose = () => {
         if (loading) return;
 
@@ -96,7 +91,6 @@ const CreateBrandProductModal = ({
         onClose?.();
     };
 
-    // Submit form
     const handleSubmit = async (e) => {
         e?.preventDefault();
 
@@ -133,7 +127,6 @@ const CreateBrandProductModal = ({
             formData.append("brandName", trimmedBrandName);
             formData.append("name", productName);
 
-            // Append image only when a new image is selected
             if (image instanceof File) {
                 formData.append("image", image);
             }
@@ -145,7 +138,6 @@ const CreateBrandProductModal = ({
                 )
                 : await productService.createBrandProduct(formData);
 
-            // Extract product from API response
             const result =
                 response?.data?.brandProduct ||
                 response?.data?.data?.brandProduct ||
@@ -164,7 +156,6 @@ const CreateBrandProductModal = ({
                     brandName: trimmedBrandName || "Unbranded",
                     name: productName,
 
-                    // Preserve existing image when no new image is selected
                     image: image
                         ? (result?.image || brandProduct.image || "")
                         : (brandProduct.image || ""),
@@ -207,7 +198,6 @@ const CreateBrandProductModal = ({
         }
     };
 
-    // Enter key handling
     const handleKeyDown = (e) => {
         if (e.key === "Enter") {
             e.preventDefault();
@@ -231,7 +221,6 @@ const CreateBrandProductModal = ({
         >
             <div className="w-full max-w-md rounded-2xl bg-white shadow-xl">
 
-                {/* Header */}
                 <div className="flex items-center justify-between border-b p-5">
                     <div>
                         <h3 className="text-lg font-semibold text-slate-800">
@@ -257,13 +246,11 @@ const CreateBrandProductModal = ({
                     </button>
                 </div>
 
-                {/* Content */}
                 <div
                     className="space-y-5 p-5"
                     onKeyDown={handleKeyDown}
                 >
 
-                    {/* Brand Name */}
                     <div>
                         <label className="mb-2 block text-sm font-medium text-slate-700">
                             Brand Name
@@ -281,7 +268,6 @@ const CreateBrandProductModal = ({
                         />
                     </div>
 
-                    {/* Product Name */}
                     <div>
                         <label className="mb-2 block text-sm font-medium text-slate-700">
                             Product Name
@@ -299,7 +285,6 @@ const CreateBrandProductModal = ({
                         />
                     </div>
 
-                    {/* Product Image */}
                     <div>
                         <div className="mb-2 flex items-center justify-between gap-2">
                             <label className="block text-sm font-medium text-slate-700">
@@ -350,14 +335,12 @@ const CreateBrandProductModal = ({
                         </p>
                     </div>
 
-                    {/* Error */}
                     {error && (
                         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-500">
                             {error}
                         </p>
                     )}
 
-                    {/* Actions */}
                     <div className="flex justify-end gap-3">
                         <button
                             type="button"

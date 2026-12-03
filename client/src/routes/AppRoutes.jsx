@@ -10,6 +10,7 @@ import ContactUsPage from "../pages/public/ContactUsPage";
 
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
+import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 
 import FeatureDetails from "../pages/feature/FeatureDetails";
 import SolutionDetails from "../pages/solution/SolutionDetails";
@@ -28,7 +29,6 @@ import SubAccountsPage from "../pages/accounts/SubAccountsPage";
 import ActivityPage from "../pages/activity/ActivityPage";
 import ProfilePage from "../pages/profile/ProfilePage";
 
-
 const getHomeRoute = (role) => {
   switch (role) {
     case "owner":
@@ -45,14 +45,13 @@ const getHomeRoute = (role) => {
   }
 };
 
-
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, role, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FFFDF9]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-100 border-t-orange-500" />
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#121212]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-100 border-t-orange-600" />
       </div>
     );
   }
@@ -64,14 +63,13 @@ const PublicRoute = ({ children }) => {
   return children;
 };
 
-
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { isAuthenticated, role, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FFFDF9]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-100 border-t-orange-500" />
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#121212]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-100 border-t-orange-600" />
       </div>
     );
   }
@@ -87,23 +85,17 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children;
 };
 
-
 const AppRoutes = () => {
   return (
     <Routes>
 
-      {/* ================= PUBLIC ROUTES ================= */}
-
-      <Route element={<PublicLayout />}>
+<Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutUsPage />} />
         <Route path="/contact" element={<ContactUsPage />} />
       </Route>
 
-
-      {/* ================= AUTH ROUTES ================= */}
-
-      <Route
+<Route
         path="/login"
         element={
           <PublicRoute>
@@ -121,10 +113,16 @@ const AppRoutes = () => {
         }
       />
 
-
-      {/* ================= OTHER PUBLIC ROUTES ================= */}
-
       <Route
+        path="/forgot-password"
+        element={
+          <PublicRoute>
+            <ForgotPasswordPage />
+          </PublicRoute>
+        }
+      />
+
+<Route
         path="/features/:featureName"
         element={<FeatureDetails />}
       />
@@ -136,14 +134,9 @@ const AppRoutes = () => {
 
       <Route path="/pricing" element={<PricingPage />} />
 
+<Route element={<AppLayout />}>
 
-      {/* ================= PROTECTED APP ROUTES ================= */}
-
-      <Route element={<AppLayout />}>
-
-        {/* DASHBOARD */}
-
-        <Route
+<Route
           path="/dashboard"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -152,10 +145,7 @@ const AppRoutes = () => {
           }
         />
 
-
-        {/* BILLING */}
-
-        <Route
+<Route
           path="/billing"
           element={
             <ProtectedRoute allowedRoles={["owner", "cashier"]}>
@@ -164,10 +154,7 @@ const AppRoutes = () => {
           }
         />
 
-
-        {/* PRODUCTS LIST */}
-
-        <Route
+<Route
           path="/products"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -185,10 +172,7 @@ const AppRoutes = () => {
           }
         />
 
-
-        {/* ================= PRODUCT CREATION FLOW ================= */}
-
-        <Route
+<Route
           path="/product/create"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -197,9 +181,7 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Selected Category */}
-
-        <Route
+<Route
           path="/product/create/:categorySlug"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -208,9 +190,7 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Selected Category + Main Product */}
-
-        <Route
+<Route
           path="/product/create/:categorySlug/:mainProductSlug"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -219,9 +199,7 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Selected Category + Main Product + Brand Product */}
-
-        <Route
+<Route
           path="/product/create/:categorySlug/:mainProductSlug/:brandProductSlug"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -230,9 +208,7 @@ const AppRoutes = () => {
           }
         />
 
-        {/* Final Product Details */}
-
-        <Route
+<Route
           path="/product/details"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -241,10 +217,7 @@ const AppRoutes = () => {
           }
         />
 
-
-        {/* ================= OTHER APP ROUTES ================= */}
-
-        <Route
+<Route
           path="/accounts"
           element={
             <ProtectedRoute allowedRoles={["owner"]}>
@@ -291,10 +264,7 @@ const AppRoutes = () => {
 
       </Route>
 
-
-      {/* ================= FALLBACK ================= */}
-
-      <Route
+<Route
         path="*"
         element={<Navigate to="/" replace />}
       />

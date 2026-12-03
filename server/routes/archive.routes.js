@@ -3,24 +3,20 @@ import express from "express";
 import authMiddleware from "../middleware/auth.middleware.js";
 
 import {
-    // List
     getArchivedItems,
 
-    // Archive
     archiveCategory,
     archiveMainProduct,
     archiveBrandProduct,
     archiveProduct,
     archiveVariant,
 
-    // Restore
     restoreCategory,
     restoreMainProduct,
     restoreBrandProduct,
     restoreProduct,
     restoreVariant,
 
-    // Permanent Delete
     permanentDeleteCategory,
     permanentDeleteMainProduct,
     permanentDeleteBrandProduct,
@@ -35,11 +31,6 @@ router.get(
     authMiddleware,
     getArchivedItems
 );
-
-
-// ======================================================
-// ARCHIVE
-// ======================================================
 
 router.patch(
     "/category/:id/archive",
@@ -70,11 +61,6 @@ router.patch(
     authMiddleware,
     archiveVariant
 );
-
-
-// ======================================================
-// RESTORE
-// ======================================================
 
 router.patch(
     "/category/:id/restore",
@@ -135,6 +121,5 @@ router.delete(
     authMiddleware,
     permanentDeleteVariant
 );
-
 
 export default router;

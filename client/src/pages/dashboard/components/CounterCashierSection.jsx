@@ -31,18 +31,17 @@ const CounterCashierSection = ({ counters, cashiers }) => {
 
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-      {/* Counter-wise Sales Analytics */}
-      <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm xl:col-span-2">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 xl:col-span-2 dark:border-[#303030] dark:bg-[#1e1e1e]">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
               <Monitor className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
                 Counter-wise Sales Analytics
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
                 Total counter sales: {formatCurrency(totalCounterSales)} across {items.length} counter{items.length === 1 ? '' : 's'}
               </p>
             </div>
@@ -50,13 +49,13 @@ const CounterCashierSection = ({ counters, cashiers }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             {highestCounter && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
                 <Award className="h-3.5 w-3.5" />
                 Top: {highestCounter.counterName}
               </span>
             )}
             {lowestCounter && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+              <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700">
                 <ArrowDownCircle className="h-3.5 w-3.5" />
                 Lowest: {lowestCounter.counterName}
               </span>
@@ -66,7 +65,6 @@ const CounterCashierSection = ({ counters, cashiers }) => {
 
         {items.length > 0 ? (
           <div className="space-y-5">
-            {/* Bar Chart */}
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -106,7 +104,6 @@ const CounterCashierSection = ({ counters, cashiers }) => {
               </ResponsiveContainer>
             </div>
 
-            {/* Counter Table */}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[540px] text-left text-xs">
                 <thead>
@@ -157,7 +154,7 @@ const CounterCashierSection = ({ counters, cashiers }) => {
                           {formatCurrency(counter.avgBillValue)}
                         </td>
                         <td className="py-3 px-3 text-right">
-                          <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">
+                          <span className="rounded bg-orange-50 px-2 py-0.5 tabular-nums text-[11px] font-semibold text-orange-700">
                             {counter.contributionPct}%
                           </span>
                         </td>
@@ -172,24 +169,23 @@ const CounterCashierSection = ({ counters, cashiers }) => {
             </div>
           </div>
         ) : (
-          <div className="flex min-h-[220px] items-center justify-center text-sm text-slate-400">
+          <div className="flex min-h-[220px] items-center justify-center text-sm text-slate-500">
             No billing counters configured yet.
           </div>
         )}
       </div>
 
-      {/* Cashier Performance Comparison */}
-      <div className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-[#303030] dark:bg-[#1e1e1e]">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
               <Users className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
                 Cashier Performance
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600 dark:text-[#b0b0b0]">
                 Sales & bill efficiency by operator
               </p>
             </div>
@@ -198,39 +194,39 @@ const CounterCashierSection = ({ counters, cashiers }) => {
           <button
             type="button"
             onClick={() => navigate('/accounts')}
-            className="text-xs font-semibold text-orange-600 hover:underline"
+            className="text-xs font-semibold text-orange-600 hover:underline dark:text-orange-400"
           >
             Manage
           </button>
         </div>
 
         {cashierItems.length > 0 ? (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {cashierItems.map((cashier, idx) => (
               <div
                 key={cashier.id}
-                className="rounded-xl border border-slate-100 bg-orange-50/30 p-3.5 transition hover:border-orange-200"
+                className="rounded-md border border-slate-200 bg-slate-50/70 p-3.5 transition-colors hover:border-orange-300 dark:border-[#303030] dark:bg-[#242424]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[11px] font-bold text-orange-700">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-orange-100 text-[11px] font-bold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
                         {idx + 1}
                       </span>
-                      <p className="truncate text-sm font-bold text-slate-900">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
                         {cashier.cashierName}
                       </p>
                     </div>
-                    <p className="mt-0.5 pl-8 text-xs text-slate-500">
+                    <p className="mt-0.5 pl-8 tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
                       {cashier.counterName} • {cashier.billCount} bills • Avg {formatCurrency(cashier.avgBillValue)}
                     </p>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-slate-900">
+                  <div className="text-right tabular-nums">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
                       {formatCurrency(cashier.totalSales)}
                     </p>
-                    <p className="text-[11px] font-semibold text-orange-600">
+                    <p className="text-[11px] font-semibold text-orange-600 dark:text-orange-400">
                       {cashier.contributionPct}%
                     </p>
                   </div>

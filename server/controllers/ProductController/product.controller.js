@@ -6,7 +6,6 @@ import MainProduct from "../../models/ProductModel/mainProduct.model.js";
 import BrandProduct from "../../models/ProductModel/brandProduct.model.js";
 import InventoryActivity from "../../models/inventoryActivity.model.js";
 
-
 const getOwnerId = (req) => {
     return req.owner?._id || req.user?._id;
 };
@@ -204,7 +203,6 @@ const validateVariantIdentifiers = async ({
     }
 };
 
-
 export const createProduct = async (req, res) => {
     try {
         const { ownerId, shopId } = getInventoryFilter(req);
@@ -255,7 +253,6 @@ export const createProduct = async (req, res) => {
             });
         }
 
-        // Check whether this Brand Product already has inventory.
         const existingProduct = await Product.findOne({
             ownerId,
             shopId,
@@ -434,7 +431,6 @@ export const createProduct = async (req, res) => {
     }
 };
 
-
 export const getProducts = async (req, res) => {
     try {
 
@@ -522,7 +518,6 @@ export const getProducts = async (req, res) => {
             count: products.length,
             products: products.map(p => {
                 const obj = p.toObject ? p.toObject() : { ...p };
-                // Add computed display fields for frontend convenience
                 obj.name = p.brandProductId?.name || p.brandProductId?.brandName || "Product";
                 obj.category = p.categoryId?.name || "";
                 obj.mainProduct = p.mainProductId?.name || "";
@@ -585,7 +580,6 @@ export const getProductByBrandProduct = async (req, res) => {
     }
 };
 
-
 export const getProductById = async (req, res) => {
     try {
 
@@ -630,7 +624,6 @@ export const getProductById = async (req, res) => {
         });
     }
 };
-
 
 export const getProductByBarcode = async (req, res) => {
     try {
@@ -691,7 +684,6 @@ export const getProductByBarcode = async (req, res) => {
     }
 };
 
-
 export const addStock = async (req, res) => {
     try {
         const { ownerId, shopId } = getInventoryFilter(req);
@@ -733,7 +725,6 @@ export const addStock = async (req, res) => {
         let variantName = null;
         let selectedVariantId = null;
 
-        // VARIANT PRODUCT
         if (product.sellingType === "VARIANT") {
 
             if (!variantId || !isValidId(variantId)) {
@@ -752,7 +743,6 @@ export const addStock = async (req, res) => {
                 });
             }
 
-            // Update ONLY selected variant stock
             previousStock = variant.stock;
 
             variant.stock += stockQuantity;
@@ -763,7 +753,6 @@ export const addStock = async (req, res) => {
 
         } else {
 
-            // LOOSE PRODUCT
             if (variantId) {
                 return res.status(400).json({
                     success: false,
@@ -814,7 +803,6 @@ export const addStock = async (req, res) => {
         });
     }
 };
-
 
 export const removeStock = async (req, res) => {
     try {
@@ -882,7 +870,6 @@ export const removeStock = async (req, res) => {
                 });
             }
 
-            // Update only selected variant stock
             previousStock = variant.stock;
 
             variant.stock -= stockQuantity;
@@ -951,7 +938,6 @@ export const removeStock = async (req, res) => {
     }
 };
 
-
 export const getInventoryHistory = async (req, res) => {
     try {
 
@@ -1002,7 +988,6 @@ export const getInventoryHistory = async (req, res) => {
     }
 };
 
-
 export const updateProduct = async (req, res) => {
     try {
         const { ownerId, shopId } = getInventoryFilter(req);
@@ -1052,7 +1037,6 @@ export const updateProduct = async (req, res) => {
             variants
         } = req.body;
 
-        // Hierarchy cannot be changed after product creation.
         if (
             (categoryId !== undefined &&
                 String(categoryId) !== String(product.categoryId)) ||
@@ -1067,7 +1051,6 @@ export const updateProduct = async (req, res) => {
             });
         }
 
-        // Selling type cannot be changed.
         if (
             sellingType !== undefined &&
             sellingType !== product.sellingType
@@ -1091,7 +1074,6 @@ export const updateProduct = async (req, res) => {
             product.gstRate = rate;
         }
 
-        // LOOSE PRODUCT
         if (product.sellingType === "LOOSE") {
             if (unit !== undefined) {
                 if (!unit.trim()) {
@@ -1146,7 +1128,6 @@ export const updateProduct = async (req, res) => {
             });
         }
 
-        // VARIANT PRODUCT
         if (product.sellingType === "VARIANT") {
             if (!Array.isArray(variants) || variants.length === 0) {
                 return res.status(400).json({
@@ -1206,8 +1187,6 @@ export const updateProduct = async (req, res) => {
                 variants: normalizedVariants
             });
 
-            // Deactivate old variants first.
-            // Never physically remove them.
             product.variants.forEach(existing => {
                 existing.isActive = false;
             });
@@ -1230,7 +1209,6 @@ export const updateProduct = async (req, res) => {
                     existing.sku = incoming.sku;
                     existing.barcode = incoming.barcode;
 
-                    // Preserve stock unless explicitly updated.
                     if (incoming.stock !== undefined) {
                         existing.stock = incoming.stock;
                     }

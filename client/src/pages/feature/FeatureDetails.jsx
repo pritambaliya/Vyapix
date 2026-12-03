@@ -72,7 +72,6 @@ const FeatureDetails = () => {
         path="/features"
       />
       <div className="min-h-screen bg-white font-sans text-slate-900">
-        {/* Navbar */}
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
             <BrandLogo />
@@ -95,9 +94,7 @@ const FeatureDetails = () => {
           </div>
         </header>
 
-        {/* Hero Section */}
         <section className="relative overflow-hidden">
-          {/* Background Image */}
           <div
             className="absolute inset-0 bg-cover bg-center"
             style={{
@@ -106,44 +103,41 @@ const FeatureDetails = () => {
             }}
           />
 
-          {/* Light overlay */}
           <div className="absolute inset-0 bg-white/90" />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28">
-            {/* Left Content */}
             <div>
               <p className="mb-5 text-sm font-semibold uppercase tracking-widest text-orange-600">
                 Vyapix Business Solutions
               </p>
 
-              <h1 className="font-heading text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                 {feature.title}
-                <span className="text-orange-500"> made simple.</span>
+                <span className="text-orange-600"> made simple.</span>
               </h1>
 
               <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
                 {feature.description}
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-2 bg-orange-500 px-6 py-4 font-semibold text-white transition hover:bg-orange-600"
+                  className="inline-flex items-center gap-2 rounded-md bg-orange-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
                 >
                   Get Started <ArrowRight size={18} />
                 </Link>
 
                 <Link
                   to="/login"
-                  className="border border-slate-300 bg-white px-6 py-4 font-semibold text-slate-800 transition hover:border-orange-400 hover:text-orange-600"
+                  className="rounded-md border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition-colors hover:border-orange-500 hover:text-orange-600"
                 >
                   Login
                 </Link>
               </div>
             </div>
 
-            {/* Right Benefits Card */}
-            <div className="border border-slate-200 bg-white/95 p-7 shadow-lg sm:p-9">
+            <div className="rounded-lg border border-slate-200 bg-white/95 p-7 shadow-lg sm:p-9">
               <h2 className="mb-7 text-2xl font-bold">
                 What you can do
               </h2>
@@ -172,7 +166,6 @@ const FeatureDetails = () => {
           </div>
         </section>
 
-        {/* Simple Footer */}
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Vyapix. All rights reserved.</p>

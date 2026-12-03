@@ -7,10 +7,9 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [shop, setShop] = useState(null);
-  const [role, setRole] = useState(null); // 'owner' | 'billing' | null
+  const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Fetch shop details if owner
   const fetchShopDetails = useCallback(async () => {
     try {
       const response = await shopService.getShop();
@@ -22,11 +21,9 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // Check existing session on load
   const checkAuth = useCallback(async () => {
     setLoading(true);
     try {
-      // First check if owner session is valid
       const ownerRes = await authService.getOwnerProfile();
       if (ownerRes.success && ownerRes.data?.owner) {
         setUser(ownerRes.data.owner);
@@ -36,7 +33,6 @@ export const AuthProvider = ({ children }) => {
         return;
       }
     } catch {
-      // Not an owner, now check if billing session is valid
       try {
         const billingRes = await authService.getBillingProfile();
         if (billingRes.success && billingRes.data?.billingAccount) {
@@ -47,7 +43,6 @@ export const AuthProvider = ({ children }) => {
           return;
         }
       } catch {
-        // No active session
       }
     }
 
@@ -61,25 +56,34 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [checkAuth]);
 
-  /**
-   * Log in as Store Owner
-   */
-  const loginOwner = async (email, password, turnstileToken) => {
-    const res = await authService.loginOwner(email, password, turnstileToken);
+  const loginOwner = async (email, password, captchaPayload, options = {}) => {
+    const res = await authService.loginOwner(email, password, captchaPayload);
     if (res.success && res.data?.owner) {
+      await fetchShopDetails();
+      if (typeof options.beforeCommit === 'function') {
+        await options.beforeCommit(res);
+      }
       setUser(res.data.owner);
       setRole('owner');
-      await fetchShopDetails();
     }
     return res;
   };
 
-  /**
-   * Log in as Billing Operator / Cashier
-   */
-  const loginBilling = async (billingCode, password, turnstileToken) => {
-    const res = await authService.loginBilling(billingCode, password, turnstileToken);
+  const loginBilling = async (
+    billingCode,
+    password,
+    captchaPayload,
+    options = {}
+  ) => {
+    const res = await authService.loginBilling(
+      billingCode,
+      password,
+      captchaPayload
+    );
     if (res.success && res.data?.billingAccount) {
+      if (typeof options.beforeCommit === 'function') {
+        await options.beforeCommit(res);
+      }
       setUser(res.data.billingAccount);
       setRole('cashier');
       setShop(null);
@@ -87,21 +91,11 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
-  /**
-   * Register a new Owner & Shop
-   */
   const registerOwner = async (formData) => {
     const res = await authService.registerOwner(formData);
-    if (res.success) {
-      // Upon successful register, the backend sets the owner cookie
-      await checkAuth();
-    }
     return res;
   };
 
-  /**
-   * Log out current user
-   */
   const logout = async () => {
     try {
       await authService.logout();

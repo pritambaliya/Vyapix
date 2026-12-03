@@ -10,10 +10,8 @@ import BrandLogo from '../common/BrandLogo';
 export const PublicFooter = () => {
 return ( <footer className="border-t border-slate-200 bg-slate-50"> <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
 
-    {/* Main Footer */}
     <div className="grid grid-cols-1 gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5 lg:gap-8">
 
-      {/* Brand */}
       <div className="lg:col-span-2">
         <BrandLogo
           size="md"
@@ -28,9 +26,8 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
         </p>
       </div>
 
-      {/* Product */}
       <div>
-        <h4 className="mb-5 font-heading text-sm font-bold text-slate-900">
+        <h4 className="mb-4 text-sm font-semibold text-slate-900">
           Product
         </h4>
 
@@ -73,9 +70,8 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
         </ul>
       </div>
 
-      {/* Company */}
       <div>
-        <h4 className="mb-5 font-heading text-sm font-bold text-slate-900">
+        <h4 className="mb-4 text-sm font-semibold text-slate-900">
           Company
         </h4>
 
@@ -118,9 +114,8 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
         </ul>
       </div>
 
-      {/* Support */}
       <div>
-        <h4 className="mb-5 font-heading text-sm font-bold text-slate-900">
+        <h4 className="mb-4 text-sm font-semibold text-slate-900">
           Support
         </h4>
 
@@ -173,7 +168,6 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
 
     </div>
 
-    {/* Bottom Footer */}
     <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 py-6 sm:flex-row">
 
       <p className="font-sans text-xs text-slate-500">
@@ -207,7 +201,6 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
 
   </div>
 </footer>
-
 
 );
 };

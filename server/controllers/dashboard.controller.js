@@ -94,7 +94,6 @@ const resolveDateRanges = (range = "last7", startDateParam, endDateParam) => {
                 label = `${currentStart.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} - ${currentEnd.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`;
                 break;
             }
-            // Fallback to last7 if invalid custom dates
             currentStart = new Date(todayStart);
             currentStart.setDate(currentStart.getDate() - 6);
             currentEnd = todayEnd;
@@ -132,7 +131,7 @@ const calcPercentChange = (current, previous) => {
     const prev = Number(previous || 0);
     if (prev === 0) {
         if (curr === 0) return 0;
-        return null; // Cannot compute meaningful % increase from 0
+        return null;
     }
     return Number((((curr - prev) / prev) * 100).toFixed(1));
 };
@@ -170,7 +169,6 @@ export const getDashboardOverview = async (req, res) => {
         sixMonthsAgo.setDate(1);
         sixMonthsAgo.setHours(0, 0, 0, 0);
 
-        // Run independent DB queries in parallel
         const [
             currentBills,
             previousBills,
@@ -265,9 +263,6 @@ export const getDashboardOverview = async (req, res) => {
                 .lean(),
         ]);
 
-        // --------------------------------------------------
-        // 1. PRODUCT COST MAP & INVENTORY INSIGHTS
-        // --------------------------------------------------
         const productCostMap = new Map();
         const productSalesMap = new Map();
 
@@ -388,9 +383,6 @@ export const getDashboardOverview = async (req, res) => {
             }
         }
 
-        // --------------------------------------------------
-        // 2. REVENUE, PROFIT, PAYMENT, COUNTER & CASHIER
-        // --------------------------------------------------
         const todaySales = todayBills.reduce((sum, b) => sum + Number(b.grandTotal || 0), 0);
         const yesterdaySales = yesterdayBills.reduce((sum, b) => sum + Number(b.grandTotal || 0), 0);
 
@@ -410,7 +402,6 @@ export const getDashboardOverview = async (req, res) => {
             mixed: 0,
         };
 
-        // Initialize counter buckets for every registered BillingAccount
         const counterMap = new Map();
         for (const acc of billingAccounts) {
             counterMap.set(String(acc._id), {
@@ -439,7 +430,6 @@ export const getDashboardOverview = async (req, res) => {
         let matchedCostItemsCount = 0;
         let totalSoldItemsCount = 0;
 
-        // Daily trend bucket map for selected range
         const dailyMap = new Map();
         const cursor = new Date(dates.currentStart);
         while (cursor <= dates.currentEnd) {
@@ -454,7 +444,6 @@ export const getDashboardOverview = async (req, res) => {
             cursor.setDate(cursor.getDate() + 1);
         }
 
-        // Map previous period sales into aligned daily buckets for comparison
         const prevDurationOffsetMs = dates.currentStart.getTime() - dates.prevStart.getTime();
         for (const prevBill of previousBills) {
             const alignedDate = new Date(new Date(prevBill.createdAt).getTime() + prevDurationOffsetMs);
@@ -505,7 +494,6 @@ export const getDashboardOverview = async (req, res) => {
                 dayBucket.bills += 1;
             }
 
-            // Item-level sales & gross profit estimation
             const subtotal = Number(bill.subtotal || 0);
             const discount = Number(bill.discount || 0);
             const discountRatio = subtotal > 0 ? Math.min(1, discount / subtotal) : 0;
@@ -533,7 +521,6 @@ export const getDashboardOverview = async (req, res) => {
             }
         }
 
-        // Weekly & Monthly trends from 6-month bills
         const weeklyMap = new Map();
         const monthlyMap = new Map();
         for (let i = 5; i >= 0; i--) {
@@ -557,7 +544,6 @@ export const getDashboardOverview = async (req, res) => {
                 monthlyMap.get(mKey).bills += 1;
             }
 
-            // Last 8 weeks grouping (by week start Monday)
             const day = d.getDay();
             const diffToMon = (day === 0 ? -6 : 1) - day;
             const weekStart = startOfDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon));
@@ -592,7 +578,6 @@ export const getDashboardOverview = async (req, res) => {
             bills: d.bills,
         }));
 
-        // Counter & Cashier metrics
         const countersList = Array.from(counterMap.values());
         if (ownerDirectBucket.billCount > 0) {
             countersList.push(ownerDirectBucket);
@@ -618,7 +603,6 @@ export const getDashboardOverview = async (req, res) => {
                 ? activeSellingCounters[activeSellingCounters.length - 1]
                 : null;
 
-        // Payment breakdown
         const paymentBreakdown = Object.entries(paymentMap)
             .filter(([, val]) => val > 0)
             .map(([method, val]) => ({
@@ -629,7 +613,6 @@ export const getDashboardOverview = async (req, res) => {
                     totalRevenue > 0 ? Number(((val / totalRevenue) * 100).toFixed(1)) : 0,
             }));
 
-        // Top-selling & slow-moving products
         const allProductSales = Array.from(productSalesMap.values());
         const topSellingProducts = [...allProductSales]
             .filter((p) => p.unitsSold > 0)
@@ -650,11 +633,9 @@ export const getDashboardOverview = async (req, res) => {
             createdAt: p.createdAt,
         }));
 
-        // Gross profit availability
         const profitAvailable = totalSoldItemsCount === 0 || matchedCostItemsCount > 0;
         const grossProfitValue = Math.round(estimatedNetRevenueForProfit - estimatedCogs);
 
-        // Business Alerts & Insights (100% real data)
         const alerts = [];
         if (outOfStockCount > 0) {
             alerts.push({
@@ -695,7 +676,6 @@ export const getDashboardOverview = async (req, res) => {
             }
         }
 
-        // Format recent invoices & inventory activities
         const recentInvoices = recentInvoicesRaw.map((b) => ({
             id: String(b._id),
             invoiceNumber: b.invoiceNumber,

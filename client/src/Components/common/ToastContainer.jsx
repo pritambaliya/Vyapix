@@ -90,19 +90,19 @@ const ToastContainer = () => {
               gap-3
               px-4
               py-3
-              rounded-2xl
+              rounded-lg
               border
               ${style.border}
               ${style.background}
-              shadow-[0_10px_30px_rgba(15,23,42,0.12)]
+              dark:bg-[#1e1e1e]
+              shadow-lg
               animate-[toastSlideDown_0.25s_ease-out]
             `}
           >
-            {/* ICON */}
             <div className="
               w-8 h-8
-              rounded-full
-              bg-slate-50
+              rounded-md
+              bg-slate-50 dark:bg-[#262626]
               flex
               items-center
               justify-center
@@ -114,25 +114,26 @@ const ToastContainer = () => {
               />
             </div>
 
-            {/* MESSAGE */}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-800 leading-snug break-words">
+              <p className="text-sm font-medium text-slate-900 dark:text-[#f5f5f5] leading-snug break-words">
                 {toast.message || toast.title || style.title}
               </p>
             </div>
 
-            {/* CLOSE BUTTON */}
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
               className="
                 shrink-0
                 p-1.5
-                rounded-lg
-                text-slate-400
-                hover:text-slate-700
+                rounded-md
+                text-slate-500
+                hover:text-slate-900
                 hover:bg-slate-100
-                transition-all
+                dark:text-[#9ca3af]
+                dark:hover:text-[#f5f5f5]
+                dark:hover:bg-[#2a2a2a]
+                transition-colors
               "
               aria-label="Dismiss notification"
             >

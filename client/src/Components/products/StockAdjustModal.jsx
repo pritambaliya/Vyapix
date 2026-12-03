@@ -30,18 +30,13 @@ export const StockAdjustModal = ({
   const [reason, setReason] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Reference for automatic error scrolling
   const errorRef = useRef(null);
 
   const isVariantProduct = product?.sellingType === 'VARIANT';
 
   const selectedVariant = variant;
 
-  // ------------------------------------------
-  // RESET FORM
-  // ------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (!isOpen) return;
 
     setMode('add');
@@ -55,11 +50,7 @@ export const StockAdjustModal = ({
     variant?._id,
   ]);
 
-  // ------------------------------------------
-  // AUTO SCROLL TO ERROR
-  // ------------------------------------------
-
-  useEffect(() => {
+useEffect(() => {
     if (!errorMsg || !isOpen) return;
 
     const timer = setTimeout(() => {
@@ -78,11 +69,7 @@ export const StockAdjustModal = ({
     return () => clearTimeout(timer);
   }, [errorMsg, isOpen]);
 
-  // ------------------------------------------
-  // STOCK INFORMATION
-  // ------------------------------------------
-
-  const currentStock = Math.max(
+const currentStock = Math.max(
     0,
     Number(
       isVariantProduct
@@ -116,38 +103,22 @@ export const StockAdjustModal = ({
   const missingVariant =
     isVariantProduct && !selectedVariant?._id;
 
-  // ------------------------------------------
-  // MODE CHANGE
-  // ------------------------------------------
-
-  const handleModeChange = (nextMode) => {
+const handleModeChange = (nextMode) => {
     setMode(nextMode);
     setErrorMsg('');
   };
 
-  // ------------------------------------------
-  // QUANTITY CHANGE
-  // ------------------------------------------
-
-  const handleQuantityChange = (e) => {
+const handleQuantityChange = (e) => {
     setQuantity(e.target.value);
     setErrorMsg('');
   };
 
-  // ------------------------------------------
-  // REASON CHANGE
-  // ------------------------------------------
-
-  const handleReasonChange = (e) => {
+const handleReasonChange = (e) => {
     setReason(e.target.value);
     setErrorMsg('');
   };
 
-  // ------------------------------------------
-  // SUBMIT
-  // ------------------------------------------
-
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (loading) return;
@@ -209,11 +180,7 @@ export const StockAdjustModal = ({
     }
   };
 
-  // ------------------------------------------
-  // CONDITIONAL RENDER
-  // ------------------------------------------
-
-  if (!isOpen || !product) return null;
+if (!isOpen || !product) return null;
 
   const isAdd = mode === 'add';
 
@@ -226,11 +193,7 @@ export const StockAdjustModal = ({
     selectedVariant?.variantName ||
     'Selected Variant';
 
-  // ------------------------------------------
-  // UI
-  // ------------------------------------------
-
-  return (
+return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -267,11 +230,7 @@ export const StockAdjustModal = ({
         className="space-y-5"
       >
 
-        {/* ---------------------------------- */}
-        {/* PRODUCT INFORMATION */}
-        {/* ---------------------------------- */}
-
-        <div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-orange-50/70 p-3">
+<div className="flex items-center gap-3 rounded-xl border border-orange-100 bg-orange-50/70 p-3">
 
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
             <Package className="h-5 w-5" />
@@ -303,11 +262,7 @@ export const StockAdjustModal = ({
 
         </div>
 
-        {/* ---------------------------------- */}
-        {/* SELECTED VARIANT */}
-        {/* ---------------------------------- */}
-
-        {isVariantProduct && selectedVariant && (
+{isVariantProduct && selectedVariant && (
           <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
 
             <div>
@@ -353,11 +308,7 @@ export const StockAdjustModal = ({
           </div>
         )}
 
-        {/* ---------------------------------- */}
-        {/* MODE SELECTOR */}
-        {/* ---------------------------------- */}
-
-        <div>
+<div>
 
           <label className="mb-2 block text-xs font-semibold text-slate-700">
             Adjustment Type
@@ -405,11 +356,7 @@ export const StockAdjustModal = ({
 
         </div>
 
-        {/* ---------------------------------- */}
-        {/* QUANTITY INPUT */}
-        {/* ---------------------------------- */}
-
-        <Input
+<Input
           label={`Quantity (${unit})`}
           name="quantity"
           type="number"
@@ -423,11 +370,7 @@ export const StockAdjustModal = ({
           disabled={loading || missingVariant}
         />
 
-        {/* ---------------------------------- */}
-        {/* STOCK PREVIEW */}
-        {/* ---------------------------------- */}
-
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
+<div className="rounded-xl border border-slate-200 bg-white p-4">
 
           <div className="mb-3 flex items-center gap-2">
 
@@ -507,11 +450,7 @@ export const StockAdjustModal = ({
 
         </div>
 
-        {/* ---------------------------------- */}
-        {/* REASON */}
-        {/* ---------------------------------- */}
-
-        <div>
+<div>
 
           <label
             htmlFor="stock-adjustment-reason"
@@ -544,11 +483,7 @@ export const StockAdjustModal = ({
 
         </div>
 
-        {/* ---------------------------------- */}
-        {/* PROFESSIONAL ERROR ALERT */}
-        {/* ---------------------------------- */}
-
-        {errorMsg && (
+{errorMsg && (
           <div
             ref={errorRef}
             tabIndex={-1}

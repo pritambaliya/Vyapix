@@ -44,7 +44,6 @@ const CodeBlock = ({ language, code }) => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Ignore clipboard failures
     }
   };
 
@@ -76,7 +75,6 @@ const renderBlocks = (markdownText) => {
   while (i < lines.length) {
     const line = lines[i];
 
-    // Fenced code block
     if (line.trim().startsWith('```')) {
       const lang = line.trim().slice(3).trim();
       const codeLines = [];
@@ -85,20 +83,18 @@ const renderBlocks = (markdownText) => {
         codeLines.push(lines[i]);
         i += 1;
       }
-      i += 1; // skip closing fence
+      i += 1;
       elements.push(
         <CodeBlock key={`code-${i}`} language={lang} code={codeLines.join('\n')} />
       );
       continue;
     }
 
-    // Blank line
     if (!line.trim()) {
       i += 1;
       continue;
     }
 
-    // Headings
     const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length;
@@ -118,7 +114,6 @@ const renderBlocks = (markdownText) => {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(line.trim())) {
       const listItems = [];
       const startIdx = i;
@@ -141,7 +136,6 @@ const renderBlocks = (markdownText) => {
       continue;
     }
 
-    // Unordered list
     if (/^[-*•]\s+/.test(line.trim())) {
       const listItems = [];
       const startIdx = i;
@@ -163,8 +157,7 @@ const renderBlocks = (markdownText) => {
       );
       continue;
     }
-
-    // Paragraph (gather contiguous non-special lines)
+    
     const paraLines = [];
     const startIdx = i;
     while (

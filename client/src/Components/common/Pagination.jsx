@@ -15,7 +15,6 @@ export const Pagination = ({
   limit = 10,
   onPageChange,
 }) => {
-  // Normalize pagination values
   const safeTotalItems = Math.max(0, Number(totalItems) || 0);
   const safeLimit = Math.max(1, Number(limit) || 10);
   const safeTotalPages = Math.max(
@@ -28,7 +27,6 @@ export const Pagination = ({
     safeTotalPages
   );
 
-  // Hide pagination when everything fits on one page
   if (safeTotalPages <= 1 && safeTotalItems <= safeLimit) {
     return null;
   }
@@ -54,56 +52,48 @@ export const Pagination = ({
   };
 
   const buttonClass =
-    'inline-flex items-center justify-center gap-1.5 rounded-lg border border-orange-200 bg-white text-slate-600 transition-all duration-200 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-300 disabled:hover:border-slate-200 disabled:hover:bg-slate-50 disabled:hover:text-slate-300';
+    'inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white text-slate-700 transition-colors duration-150 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 dark:border-[#383838] dark:bg-[#242424] dark:text-[#d4d4d4] dark:hover:border-orange-500/60 dark:hover:bg-orange-500/15 dark:hover:text-orange-400 dark:disabled:border-[#2a2a2a] dark:disabled:bg-[#1a1a1a] dark:disabled:text-[#555555]';
 
   return (
-    <div className="flex flex-col gap-3 border-t border-orange-100 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-slate-200 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
 
-      {/* RESULTS INFORMATION */}
-
-      <div className="text-center text-xs text-slate-500 sm:text-left">
+<div className="tabular-nums text-center text-xs text-slate-600 sm:text-left dark:text-[#b0b0b0]">
         Showing{' '}
-        <span className="font-bold text-slate-800">
+        <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
           {start}
         </span>
         {' '}to{' '}
-        <span className="font-bold text-slate-800">
+        <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
           {end}
         </span>
         {' '}of{' '}
-        <span className="font-bold text-slate-800">
+        <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
           {safeTotalItems}
         </span>
         {' '}results
       </div>
 
-      {/* PAGE NAVIGATION */}
+<div className="flex flex-wrap items-center justify-center gap-1.5 tabular-nums">
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-
-        {/* FIRST PAGE */}
-
-        <button
+<button
           type="button"
           onClick={() => handlePageChange(1)}
           disabled={safeCurrentPage <= 1}
           aria-label="Go to first page"
           title="First page"
-          className={`${buttonClass} h-9 w-9`}
+          className={`${buttonClass} h-8 w-8`}
         >
           <ChevronsLeft className="h-4 w-4" />
         </button>
 
-        {/* PREVIOUS PAGE */}
-
-        <button
+<button
           type="button"
           onClick={() =>
             handlePageChange(safeCurrentPage - 1)
           }
           disabled={safeCurrentPage <= 1}
           aria-label="Go to previous page"
-          className={`${buttonClass} h-9 px-3 text-xs font-semibold`}
+          className={`${buttonClass} h-8 px-2.5 text-xs font-semibold`}
         >
           <ChevronLeft className="h-4 w-4" />
           <span className="hidden sm:inline">
@@ -111,40 +101,36 @@ export const Pagination = ({
           </span>
         </button>
 
-        {/* CURRENT PAGE */}
-
-        <div
-          className="flex h-9 items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-3 text-xs"
+<div
+          className="flex h-8 items-center gap-1 rounded-md border border-orange-200 bg-orange-50 px-3 text-xs dark:border-orange-500/30 dark:bg-orange-500/15"
           aria-current="page"
           aria-label={`Page ${safeCurrentPage} of ${safeTotalPages}`}
         >
-          <span className="text-slate-500">
+          <span className="text-slate-600 dark:text-[#b0b0b0]">
             Page
           </span>
 
-          <span className="font-bold text-orange-600">
+          <span className="font-semibold text-orange-600 dark:text-orange-400">
             {safeCurrentPage}
           </span>
 
-          <span className="text-slate-400">
+          <span className="text-slate-500 dark:text-[#9ca3af]">
             of
           </span>
 
-          <span className="font-semibold text-slate-700">
+          <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
             {safeTotalPages}
           </span>
         </div>
 
-        {/* NEXT PAGE */}
-
-        <button
+<button
           type="button"
           onClick={() =>
             handlePageChange(safeCurrentPage + 1)
           }
           disabled={safeCurrentPage >= safeTotalPages}
           aria-label="Go to next page"
-          className={`${buttonClass} h-9 px-3 text-xs font-semibold`}
+          className={`${buttonClass} h-8 px-2.5 text-xs font-semibold`}
         >
           <span className="hidden sm:inline">
             Next
@@ -152,9 +138,7 @@ export const Pagination = ({
           <ChevronRight className="h-4 w-4" />
         </button>
 
-        {/* LAST PAGE */}
-
-        <button
+<button
           type="button"
           onClick={() =>
             handlePageChange(safeTotalPages)
@@ -162,7 +146,7 @@ export const Pagination = ({
           disabled={safeCurrentPage >= safeTotalPages}
           aria-label="Go to last page"
           title="Last page"
-          className={`${buttonClass} h-9 w-9`}
+          className={`${buttonClass} h-8 w-8`}
         >
           <ChevronsRight className="h-4 w-4" />
         </button>

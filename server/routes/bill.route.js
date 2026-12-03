@@ -5,6 +5,7 @@ import {
     getBillingBills,
     getLedgerSummary,
     exportBillsCsv,
+    downloadInvoiceReportPDF,
     getBillingBillById,
     getBillById,
     refundBill,
@@ -43,6 +44,12 @@ router.get(
     exportBillsCsv
 );
 
+router.get(
+    "/report/pdf",
+    authMiddleware,
+    downloadInvoiceReportPDF
+);
+
 router.patch(
     "/:id/refund",
     authMiddleware,
@@ -65,6 +72,12 @@ router.get(
     "/billing/export",
     billingAuthMiddleware,
     exportBillsCsv
+);
+
+router.get(
+    "/billing/report/pdf",
+    billingAuthMiddleware,
+    downloadInvoiceReportPDF
 );
 
 router.get(

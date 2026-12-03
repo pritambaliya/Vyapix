@@ -99,9 +99,9 @@ export const AboutUsPage = () => {
               About Vyapix
             </p>
 
-            <h1 className="hero-title mt-4 font-heading text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
+            <h1 className="hero-title mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               Simple Billing.
-              <span className="text-orange-500"> Smarter Business.</span>
+              <span className="text-orange-600"> Smarter Business.</span>
             </h1>
 
             <p className="hero-description mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
@@ -114,7 +114,7 @@ export const AboutUsPage = () => {
                 <Button
                   variant="primary"
                   size="md"
-                  className="animate-button !rounded-none"
+                  className="animate-button"
                 >
                   Get Started
                 </Button>
@@ -124,7 +124,7 @@ export const AboutUsPage = () => {
                 <Button
                   variant="secondary"
                   size="md"
-                  className="animate-button !rounded-none hover:text-black"
+                  className="animate-button"
                 >
                   Contact Us
                 </Button>
@@ -142,7 +142,7 @@ export const AboutUsPage = () => {
               { title: 'Simple', desc: 'Reports' },
             ].map((item) => (
               <div key={item.title} className="animate-card rounded-lg p-3 text-center">
-                <h3 className="font-heading text-2xl font-bold text-slate-900">
+                <h3 className="text-2xl font-bold text-slate-900">
                   {item.title}
                 </h3>
 
@@ -159,7 +159,7 @@ export const AboutUsPage = () => {
                 Who We Are
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
                 Helping businesses manage their daily work.
               </h2>
 
@@ -176,7 +176,7 @@ export const AboutUsPage = () => {
 
               <div className="mt-7">
                 <Link to="/features/billing">
-                  <Button variant="primary" size="md" className="!rounded-none">
+                  <Button variant="primary" size="md">
                     Explore Features
                   </Button>
                 </Link>
@@ -204,10 +204,10 @@ export const AboutUsPage = () => {
               ].map((item, index) => (
                 <div
                   key={item.title}
-                  className={`animate-card border border-slate-200 p-6 ${index === 0 || index === 3 ? 'bg-orange-50' : 'bg-white'
+                  className={`animate-card rounded-lg border border-slate-200 p-6 ${index === 0 || index === 3 ? 'bg-orange-50' : 'bg-white'
                     }`}
                 >
-                  <h3 className="font-heading text-lg font-semibold text-slate-900">
+                  <h3 className="text-lg font-semibold text-slate-900">
                     {item.title}
                   </h3>
 
@@ -227,7 +227,7 @@ export const AboutUsPage = () => {
                 Our Features
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl font-bold text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 What You Can Do with Vyapix
               </h2>
 
@@ -240,9 +240,9 @@ export const AboutUsPage = () => {
               {features.map((feature) => (
                 <div
                   key={feature.title}
-                  className="animate-card border border-slate-200 bg-white p-6 hover:border-orange-400"
+                  className="animate-card rounded-lg border border-slate-200 bg-white p-6 hover:border-orange-400"
                 >
-                  <h3 className="font-heading text-lg font-semibold text-slate-900">
+                  <h3 className="text-lg font-semibold text-slate-900">
                     {feature.title}
                   </h3>
 
@@ -255,7 +255,7 @@ export const AboutUsPage = () => {
 
             <div className="mt-8 text-center">
               <Link to="/features/billing">
-                <Button variant="primary" size="md" className="!rounded-none">
+                <Button variant="primary" size="md">
                   Explore All Features
                 </Button>
               </Link>
@@ -270,7 +270,7 @@ export const AboutUsPage = () => {
                 Who Can Use Vyapix?
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl font-bold text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 Designed for shops and growing businesses.
               </h2>
 
@@ -281,7 +281,7 @@ export const AboutUsPage = () => {
 
               <div className="mt-7">
                 <Link to="/solutions/retail">
-                  <Button variant="primary" size="md" className="!rounded-none">
+                  <Button variant="primary" size="md">
                     Explore Solutions
                   </Button>
                 </Link>
@@ -292,7 +292,7 @@ export const AboutUsPage = () => {
               {businessTypes.map((business) => (
                 <div
                   key={business}
-                  className="business-card border border-slate-200 bg-white p-4 text-sm font-medium text-slate-700 hover:border-orange-400"
+                  className="business-card rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-700 hover:border-orange-400"
                 >
                   {business}
                 </div>
@@ -308,7 +308,7 @@ export const AboutUsPage = () => {
                 Why Vyapix?
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl font-bold text-slate-900 sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                 Everything organised in one place.
               </h2>
 

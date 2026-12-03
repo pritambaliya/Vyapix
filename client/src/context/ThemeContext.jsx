@@ -29,7 +29,6 @@ const getInitialTheme = () => {
       return saved;
     }
   } catch {
-    // Ignore storage errors
   }
   return 'light';
 };
@@ -39,8 +38,6 @@ export const ThemeProvider = ({ children }) => {
   const { pathname } = useLocation();
   const [preferredTheme, setPreferredTheme] = useState(getInitialTheme);
 
-  // Public pages (Login, Register, Home, About, Pricing, etc.) always stay Light Mode.
-  // Allow pre-paint dark state to hold on app routes only while session verification is in flight.
   const isAppThemeScope = Boolean(
     isAuthenticatedAppPath(pathname) && (isAuthenticated || authLoading)
   );
@@ -65,7 +62,6 @@ export const ThemeProvider = ({ children }) => {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, normalized);
     } catch {
-      // Ignore storage errors
     }
   }, []);
 
@@ -75,7 +71,6 @@ export const ThemeProvider = ({ children }) => {
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
-        // Ignore storage errors
       }
       return next;
     });

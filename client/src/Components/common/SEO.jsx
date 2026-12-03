@@ -35,7 +35,6 @@ const SEO = ({
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={imageUrl} />
 
-      {/* Twitter / X */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />

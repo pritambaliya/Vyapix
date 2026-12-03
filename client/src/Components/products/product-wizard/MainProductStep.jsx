@@ -55,21 +55,13 @@ const MainProductStep = ({
     const menuRef = useRef(null);
     const deleteLockRef = useRef(false);
 
-    // -----------------------------------------
-    // SEARCH
-    // -----------------------------------------
-
-    const filteredProducts = useMemo(() => {
+const filteredProducts = useMemo(() => {
         return mainProducts.filter((item) =>
             item.name?.toLowerCase().includes(search.toLowerCase())
         );
     }, [mainProducts, search]);
 
-    // -----------------------------------------
-    // CLOSE CONTEXT MENU
-    // -----------------------------------------
-
-    useEffect(() => {
+useEffect(() => {
         const handleOutsideClick = (event) => {
             if (
                 menuRef.current &&
@@ -100,11 +92,7 @@ const MainProductStep = ({
         };
     }, []);
 
-    // -----------------------------------------
-    // RIGHT CLICK CONTEXT MENU
-    // -----------------------------------------
-
-    const handleContextMenu = (event, item) => {
+const handleContextMenu = (event, item) => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -128,11 +116,7 @@ const MainProductStep = ({
         });
     };
 
-    // -----------------------------------------
-    // EDIT MAIN PRODUCT
-    // -----------------------------------------
-
-    const handleEdit = () => {
+const handleEdit = () => {
         if (!contextMenu?.item) return;
 
         setEditingMainProduct(contextMenu.item);
@@ -147,11 +131,7 @@ const MainProductStep = ({
         setEditingMainProduct(null);
     };
 
-    // -----------------------------------------
-    // OPEN DELETE CONFIRMATION
-    // -----------------------------------------
-
-    const handleDeleteClick = () => {
+const handleDeleteClick = () => {
         if (!contextMenu?.item) return;
 
         setDeletingMainProduct(contextMenu.item);
@@ -159,11 +139,7 @@ const MainProductStep = ({
         setContextMenu(null);
     };
 
-    // -----------------------------------------
-    // DELETE MAIN PRODUCT
-    // -----------------------------------------
-
-    const handleDeleteConfirm = async () => {
+const handleDeleteConfirm = async () => {
         const productId = getId(deletingMainProduct);
 
         if (!productId || deleteLockRef.current) return;
@@ -193,11 +169,7 @@ const MainProductStep = ({
         }
     };
 
-    // -----------------------------------------
-    // SELECT PRODUCT
-    // -----------------------------------------
-
-    const handleSelect = (item) => {
+const handleSelect = (item) => {
         setContextMenu(null);
         onSelect?.(item);
     };
@@ -207,25 +179,15 @@ const MainProductStep = ({
         onDoubleClick?.(item);
     };
 
-    // -----------------------------------------
-    // CREATE PRODUCT CALLBACK
-    // -----------------------------------------
-
-    const handleCreated = (product) => {
+const handleCreated = (product) => {
         setShowCreateModal(false);
         onMainProductCreated?.(product);
     };
 
-    // -----------------------------------------
-    // RENDER
-    // -----------------------------------------
-
-    return (
+return (
         <div className="space-y-5">
 
-            {/* HEADER */}
-
-            <div>
+<div>
                 <button
                     type="button"
                     onClick={onBack}
@@ -248,9 +210,7 @@ const MainProductStep = ({
                 </p>
             </div>
 
-            {/* SEARCH AND CREATE */}
-
-            <div className="flex flex-col gap-3 sm:flex-row">
+<div className="flex flex-col gap-3 sm:flex-row">
 
                 <div className="relative flex-1">
                     <Search
@@ -278,9 +238,7 @@ const MainProductStep = ({
 
             </div>
 
-            {/* PRODUCT GRID */}
-
-            {loading ? (
+{loading ? (
                 <div className="flex min-h-[220px] w-full items-center justify-center">
                     <div className="flex flex-col items-center justify-center gap-3">
                         <Loader2 className="h-7 w-7 animate-spin text-orange-500" />
@@ -311,7 +269,6 @@ const MainProductStep = ({
                                         : "border-slate-200 hover:border-orange-300 hover:shadow-md"
                                     }`}
                             >
-                                {/* IMAGE */}
                                 <div className="flex h-36 w-full items-center justify-center bg-slate-50">
                                     {item.image ? (
                                         <img
@@ -327,21 +284,18 @@ const MainProductStep = ({
                                     )}
                                 </div>
 
-                                {/* PRODUCT NAME */}
                                 <div className="flex min-h-[76px] w-full flex-col justify-center p-3">
                                     <p className="line-clamp-2 text-sm font-semibold text-slate-800">
                                         {item.name}
                                     </p>
                                 </div>
 
-                                {/* SELECTED ICON */}
                                 {selected && (
                                     <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-white">
                                         <Check size={14} />
                                     </span>
                                 )}
 
-                                {/* CONTEXT MENU HINT */}
                                 <span className="absolute bottom-2 right-2 hidden text-[10px] text-slate-400 group-hover:block">
                                     Right-click
                                 </span>
@@ -354,9 +308,7 @@ const MainProductStep = ({
 
             ) : (
 
-                /* EMPTY STATE */
-
-                <div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">
+<div className="rounded-xl border border-dashed border-slate-300 py-12 text-center">
 
                     <Package
                         size={35}
@@ -375,9 +327,7 @@ const MainProductStep = ({
 
             )}
 
-            {/* CONTEXT MENU */}
-
-            {contextMenu && (
+{contextMenu && (
                 <div
                     ref={menuRef}
                     style={{
@@ -416,9 +366,7 @@ const MainProductStep = ({
                 </div>
             )}
 
-            {/* CREATE / EDIT MODAL */}
-
-            <CreateMainProductModal
+<CreateMainProductModal
                 isOpen={showCreateModal || Boolean(editingMainProduct)}
                 onClose={() => {
                     setShowCreateModal(false);
@@ -431,9 +379,7 @@ const MainProductStep = ({
                 onUpdated={handleMainProductUpdated}
             />
 
-            {/* DELETE CONFIRMATION MODAL */}
-
-            {deletingMainProduct && (
+{deletingMainProduct && (
                 <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm">
 
                     <div
@@ -441,9 +387,7 @@ const MainProductStep = ({
                         onClick={(event) => event.stopPropagation()}
                     >
 
-                        {/* HEADER */}
-
-                        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+<div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
 
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
@@ -475,9 +419,7 @@ const MainProductStep = ({
 
                         </div>
 
-                        {/* BODY */}
-
-                        <div className="space-y-3 p-5">
+<div className="space-y-3 p-5">
 
                             <p className="text-sm leading-relaxed text-slate-600">
                                 Are you sure you want to delete
@@ -504,9 +446,7 @@ const MainProductStep = ({
 
                         </div>
 
-                        {/* FOOTER */}
-
-                        <div className="flex justify-end gap-3 border-t border-slate-100 px-5 py-4">
+<div className="flex justify-end gap-3 border-t border-slate-100 px-5 py-4">
 
                             <button
                                 type="button"

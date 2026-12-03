@@ -118,20 +118,19 @@ export const SubAccountsPage = () => {
   };
 
   return (
-    <div className="space-y-5 text-slate-800">
+    <div className="space-y-5 text-slate-900 dark:text-[#f5f5f5]">
       <SEO
         title="Sub-Accounts | Vyapix"
         description="Manage cashier and sub-accounts for your shop."
         path="/accounts"
         noIndex={true}
       />
-      {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
             Cashier Sub-Accounts
           </h1>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-[#b0b0b0]">
             Provision cashier counters, manage operator billing codes, and track activity
           </p>
         </div>
@@ -146,16 +145,14 @@ export const SubAccountsPage = () => {
         </Button>
       </div>
 
-      {/* Info Card */}
-      <div className="p-3 bg-orange-50/60 border border-slate-200 rounded-xl flex items-start gap-2.5">
-        <KeyRound className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+      <div className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-[#303030] dark:bg-[#1e1e1e]">
+        <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" />
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-[#b0b0b0]">
           Cashiers log in using their assigned <strong>Billing Code</strong>. Sub-accounts cannot view confidential store cost prices or profit margins.
         </p>
       </div>
 
-      {/* Accounts Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
         {loading ? (
           <TableSkeleton rows={4} cols={7} />
         ) : accounts.length === 0 ? (
@@ -168,33 +165,33 @@ export const SubAccountsPage = () => {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[900px] text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                  <th className="px-4 py-3.5">Account #</th>
-                  <th className="px-4 py-3.5">Billing Code</th>
-                  <th className="px-4 py-3.5">Counter & Operator</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5">Last Active</th>
-                  <th className="px-4 py-3.5">Total Bills</th>
-                  <th className="py-2.5 px-3.5 text-right">Actions</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:border-[#303030] dark:bg-[#242424] dark:text-[#b0b0b0]">
+                  <th className="px-4 py-3">Account #</th>
+                  <th className="px-4 py-3">Billing Code</th>
+                  <th className="px-4 py-3">Counter & Operator</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Last Active</th>
+                  <th className="px-4 py-3">Total Bills</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-[#2c2c2c]">
                 {accounts.map((acc) => {
                   const isActive = acc.status === 'active';
 
                   return (
                     <tr
                       key={acc._id}
-                      className="hover:bg-orange-50/50 transition-colors"
+                      className="transition-colors hover:bg-slate-50 dark:hover:bg-[#242424]"
                     >
-                      <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900 dark:text-[#f5f5f5]">
                         {acc.accountNumber}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-3.5">
-                        <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-800 border border-slate-200">
+                        <span className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 dark:border-[#383838] dark:bg-[#262626] dark:text-[#f5f5f5]">
                           {acc.billingCode}
                         </span>
                       </td>
@@ -234,7 +231,7 @@ export const SubAccountsPage = () => {
                               setSelectedAccountIdForActivity(acc._id);
                               setIsActivityOpen(true);
                             }}
-                            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            className="rounded-md p-2 text-slate-500 transition-colors hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                             title="View Audit Logs"
                           >
                             <Activity className="w-3.5 h-3.5" />
@@ -246,7 +243,7 @@ export const SubAccountsPage = () => {
                               setSelectedAccountForReset(acc);
                               setIsResetModalOpen(true);
                             }}
-                            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            className="rounded-md p-2 text-slate-500 transition-colors hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500/40"
                             title="Reset Password"
                           >
                             <Key className="w-3.5 h-3.5" />
@@ -258,10 +255,10 @@ export const SubAccountsPage = () => {
                               setAccountToToggle(acc);
                               setStatusConfirmOpen(true);
                             }}
-                            className={`rounded-lg p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                            className={`rounded-md p-2 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500/40 ${
                               isActive
-                                ? 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
-                                : 'text-slate-400 hover:text-emerald-600 hover:bg-emerald-50'
+                                ? 'text-slate-500 hover:text-rose-600 hover:bg-rose-50'
+                                : 'text-slate-500 hover:text-emerald-600 hover:bg-emerald-50'
                             }`}
                             title={isActive ? 'Disable Account' : 'Enable Account'}
                           >
@@ -282,7 +279,6 @@ export const SubAccountsPage = () => {
         )}
       </div>
 
-      {/* Modals & Drawers */}
       <AccountModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}

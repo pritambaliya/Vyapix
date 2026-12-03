@@ -7,7 +7,6 @@ import { generateBillingCode } from "../utils/billingCode.js";
 import { generateAccountNumber } from "../utils/accountNumber.js";
 import generateBillingToken from "../utils/generateBillingToken.js";
 
-
 export const createBillingAccount = async (req, res) => {
     try {
         const {name, employeeName, password } = req.body;
@@ -29,8 +28,7 @@ export const createBillingAccount = async (req, res) => {
             });
         }
 
-
-        const shop = await Shop.findOne({
+const shop = await Shop.findOne({
             ownerId: owner._id,
         });
 
@@ -352,7 +350,6 @@ export const updateBillingAccountStatus = async (req, res) => {
 export const getBillingAccountActivity = async (req, res) => {
     try {
         const { id } = req.params;
-        // FIX M-5: add pagination instead of a hard limit of 100
         const { page = 1, limit = 50 } = req.query;
 
         const account = await BillingAccount.findOne({
@@ -549,7 +546,6 @@ export const getBillingAccounts = async (req, res) => {
 
 export const getAllBillingActivities = async (req, res) => {
     try {
-        // FIX M-5: paginated response instead of a hard limit of 100
         const { page = 1, limit = 50 } = req.query;
         const skip = (Number(page) - 1) * Number(limit);
 

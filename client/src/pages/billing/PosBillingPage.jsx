@@ -79,31 +79,25 @@ export const PosBillingPage = () => {
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [saveStatus, setSaveStatus] = useState('saved'); // 'saved' | 'saving'
+  const [saveStatus, setSaveStatus] = useState('saved');
 
-  // Prevents initial empty render from overwriting saved cart before restoration runs
   const restoredKeyRef = useRef(null);
   const unavailableWarnedRef = useRef(false);
 
-  // Mobile cart drawer
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
-  // Checkout Modal
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
-  // Receipt Modal
   const [createdBill, setCreatedBill] = useState(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
-  // Clear Cart Modal & Keyboard Navigation State
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
-  const [activeZone, setActiveZone] = useState('products'); // 'products' | 'cart'
+  const [activeZone, setActiveZone] = useState('products');
   const [selectedCartIndex, setSelectedCartIndex] = useState(0);
   const cartSectionRef = useRef(null);
 
-  // Owner counter selection (empty string = Owner Desk)
   const [counters, setCounters] = useState([]);
   const [selectedCounterId, setSelectedCounterId] = useState(() => {
     const sId = shop?._id || shop?.id || 'default';
@@ -131,7 +125,6 @@ export const PosBillingPage = () => {
           }
         }
       } catch {
-        // Non-fatal; owner can still bill from Owner Desk
       }
     };
     loadCounters();
@@ -150,11 +143,9 @@ export const PosBillingPage = () => {
         localStorage.removeItem(`vyapix_pos_counter__${sId}`);
       }
     } catch {
-      // Ignore storage errors
     }
   };
 
-  // 1. Restore saved cart on mount / session key ready
   useEffect(() => {
     if (!storageKey) return;
     if (restoredKeyRef.current === storageKey) return;
@@ -184,12 +175,10 @@ export const PosBillingPage = () => {
       setPaymentMethod(savedPayment);
       setSaveStatus('saved');
     } catch {
-      // Safely ignore corrupted saved data
       localStorage.removeItem(storageKey);
     }
   }, [storageKey]);
 
-  // 2. AutoSave cart, discount, and payment method on every change
   useEffect(() => {
     if (!storageKey || restoredKeyRef.current !== storageKey) return;
 
@@ -210,7 +199,6 @@ export const PosBillingPage = () => {
           );
         }
       } catch {
-        // Ignore storage quota errors cleanly
       }
       setSaveStatus('saved');
     }, 150);
@@ -218,7 +206,6 @@ export const PosBillingPage = () => {
     return () => clearTimeout(timer);
   }, [storageKey, cart, discount, paymentMethod]);
 
-  // 3. Validate restored cart items against live catalog products & variants
   const handleProductsLoaded = useCallback(
     (liveProducts) => {
       if (!Array.isArray(liveProducts)) return;
@@ -295,7 +282,6 @@ export const PosBillingPage = () => {
             };
           }
 
-          // LOOSE product
           const liveStock = Number(matchedProduct.stock ?? 0);
           const livePrice = Number(matchedProduct.sellingPrice);
           const liveGst = Number(matchedProduct.gstRate ?? 0);
@@ -347,7 +333,6 @@ export const PosBillingPage = () => {
     [warning]
   );
 
-  // Calculate Cart Totals
   const totals = useMemo(
     () => calculateCartTotals(cart, discount),
     [cart, discount]
@@ -362,7 +347,6 @@ export const PosBillingPage = () => {
     [cart]
   );
 
-  // Clamp selectedCartIndex when cart changes
   useEffect(() => {
     if (cart.length === 0) {
       setSelectedCartIndex(0);
@@ -379,7 +363,6 @@ export const PosBillingPage = () => {
   const isAnyModalOpen =
     isCheckoutOpen || isReceiptOpen || clearConfirmOpen || isShortcutsOpen;
 
-  // Keyboard Shortcuts
   const openCheckout = useCallback(() => {
     if (
       cart.length > 0 &&
@@ -427,7 +410,6 @@ export const PosBillingPage = () => {
     }
   });
 
-  // Cart keyboard navigation & quantity shortcuts when Cart zone is active
   useEffect(() => {
     const handleCartKeyDown = (event) => {
       if (activeZone !== 'cart' || isAnyModalOpen || cart.length === 0) return;
@@ -498,7 +480,6 @@ export const PosBillingPage = () => {
     return () => window.removeEventListener('keydown', handleCartKeyDown);
   }, [activeZone, isAnyModalOpen, cart, selectedCartIndex, warning]);
 
-  // Add Product or Variant to Cart
   const handleAddToCart = (product) => {
     const productId = product._id || product.id;
     const variantId = product.variantId || null;
@@ -554,7 +535,6 @@ export const PosBillingPage = () => {
     });
   };
 
-  // Update Product Quantity
   const handleUpdateQuantity = (cartKey, newQuantity) => {
     const numericQty = Number(newQuantity);
     if (!Number.isFinite(numericQty) || numericQty <= 0) return;
@@ -570,14 +550,12 @@ export const PosBillingPage = () => {
     );
   };
 
-  // Remove Product from Cart
   const handleRemoveFromCart = (cartKey) => {
     setCart((prev) =>
       prev.filter((item) => getCartKey(item) !== String(cartKey))
     );
   };
 
-  // Clear Cart (explicit confirmation only)
   const handleClearCart = () => {
     setCart([]);
     setDiscount(0);
@@ -588,7 +566,6 @@ export const PosBillingPage = () => {
     }
   };
 
-  // Process Checkout (cart clears ONLY after backend confirms invoice creation)
   const handleConfirmCheckout = async (checkoutPayload) => {
     if (cart.length === 0 || checkoutLoading) {
       if (cart.length === 0) {
@@ -642,8 +619,8 @@ export const PosBillingPage = () => {
     } catch (err) {
       error(
         err?.response?.data?.message ||
-          err?.message ||
-          'Failed to generate bill. Please check item stock.'
+        err?.message ||
+        'Failed to generate bill. Please check item stock.'
       );
     } finally {
       setCheckoutLoading(false);
@@ -652,15 +629,14 @@ export const PosBillingPage = () => {
 
   const cartPanelContent = (
     <>
-      {/* Cart Header with AutoSave Status */}
-      <div className="flex shrink-0 items-center justify-between border-b border-orange-100 bg-orange-50/70 px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-[#303030] dark:bg-[#242424]">
         <div className="flex items-center gap-2">
-          <Receipt className="h-4 w-4 text-orange-600" />
-          <h2 className="text-xs font-bold uppercase tracking-wide text-slate-900">
+          <Receipt className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-900 dark:text-[#f5f5f5]">
             Billing Cart
           </h2>
           {cart.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200">
+            <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
               <Check className="h-2.5 w-2.5" />
               {saveStatus === 'saving' ? 'Saving...' : 'Saved'}
             </span>
@@ -668,14 +644,14 @@ export const PosBillingPage = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-700">
+          <span className="rounded bg-orange-100 px-2 py-0.5 tabular-nums text-xs font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
             {totals.totalItems} {totals.totalItems === 1 ? 'Item' : 'Items'}
           </span>
           {mobileCartOpen && (
             <button
               type="button"
               onClick={() => setMobileCartOpen(false)}
-              className="rounded-lg p-1 text-slate-500 hover:bg-white lg:hidden"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-200 lg:hidden dark:text-[#9ca3af] dark:hover:bg-[#333333]"
               aria-label="Close cart drawer"
             >
               <X className="h-4 w-4" />
@@ -684,17 +660,16 @@ export const PosBillingPage = () => {
         </div>
       </div>
 
-      {/* Cart Items */}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {cart.length === 0 ? (
           <div className="flex h-full min-h-[220px] flex-col items-center justify-center px-5 py-8 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-orange-100 bg-orange-50">
-              <ShoppingCart className="h-6 w-6 text-orange-400" />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-500/25 dark:bg-orange-500/10">
+              <ShoppingCart className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </div>
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
               Cart is empty
             </p>
-            <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
+            <p className="mt-1 max-w-xs text-xs leading-5 text-slate-600 dark:text-[#b0b0b0]">
               Click any product or variant to add items to the current bill.
             </p>
           </div>
@@ -716,19 +691,18 @@ export const PosBillingPage = () => {
         )}
       </div>
 
-      {/* Cart Summary & Payment Footer */}
-      <div className="shrink-0 space-y-3 border-t border-orange-100 bg-orange-50/40 p-4">
-        <div className="space-y-1.5 text-xs text-slate-600">
+      <div className="shrink-0 space-y-3 border-t border-slate-200 bg-slate-50/70 p-4 dark:border-[#303030] dark:bg-[#222222]">
+        <div className="space-y-1.5 text-xs tabular-nums text-slate-600 dark:text-[#b0b0b0]">
           <div className="flex items-center justify-between gap-3">
             <span>Subtotal</span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
               {formatCurrency(totals.subtotal)}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <span>GST</span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
               +{formatCurrency(totals.gstTotal)}
             </span>
           </div>
@@ -746,12 +720,11 @@ export const PosBillingPage = () => {
                 setDiscount(Number.isFinite(val) && val >= 0 ? val : 0);
               }}
               aria-label="Bill discount"
-              className="h-7 w-20 rounded-lg border border-orange-200 bg-white px-2 text-right text-xs font-semibold text-slate-900 outline-none focus:border-orange-500"
+              className="h-7 w-20 rounded border border-slate-300 bg-white px-2 text-right text-xs font-semibold text-slate-900 outline-none focus:border-orange-500 dark:border-[#383838] dark:bg-[#1e1e1e] dark:text-[#f5f5f5]"
             />
           </div>
         </div>
 
-        {/* Quick Payment Method Selector */}
         <div className="grid grid-cols-4 gap-1.5 pt-1">
           {QUICK_PAYMENT_METHODS.map((pm) => {
             const Icon = pm.icon;
@@ -761,11 +734,10 @@ export const PosBillingPage = () => {
                 key={pm.id}
                 type="button"
                 onClick={() => setPaymentMethod(pm.id)}
-                className={`flex flex-col items-center gap-1 rounded-xl border py-1.5 text-[11px] font-semibold transition ${
-                  active
-                    ? 'border-orange-500 bg-orange-500 text-white shadow-xs'
-                    : 'border-orange-100 bg-white text-slate-600 hover:border-orange-300 hover:text-orange-700'
-                }`}
+                className={`flex flex-col items-center gap-1 rounded-md border py-1.5 text-[11px] font-semibold transition-colors ${active
+                    ? 'border-orange-600 bg-orange-600 text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-orange-400 hover:text-orange-700 dark:border-[#383838] dark:bg-[#242424] dark:text-[#d4d4d4]'
+                  }`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{pm.label}</span>
@@ -774,13 +746,12 @@ export const PosBillingPage = () => {
           })}
         </div>
 
-        {/* Grand Total & Checkout CTA */}
-        <div className="flex items-center justify-between gap-3 border-t border-orange-100 pt-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-[#303030]">
+          <div className="min-w-0 tabular-nums">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#b0b0b0]">
               Grand Total
             </p>
-            <p className="mt-0.5 truncate text-xl font-bold text-slate-900">
+            <p className="mt-0.5 truncate text-xl font-bold text-slate-900 dark:text-[#f5f5f5]">
               {formatCurrency(totals.grandTotal)}
             </p>
           </div>
@@ -803,9 +774,8 @@ export const PosBillingPage = () => {
 
   return (
     <div
-      className={`flex min-h-[540px] flex-col gap-3 overflow-x-hidden rounded-2xl bg-[#FFF7ED] p-3 pb-20 lg:p-4 lg:pb-4 ${
-        isFullscreen ? 'lg:h-[calc(100dvh-1.5rem)]' : 'lg:h-[calc(100dvh-5.5rem)]'
-      }`}
+      className={`flex min-h-[540px] flex-col gap-3 overflow-x-hidden pb-20 text-slate-900 lg:pb-0 dark:text-[#f5f5f5] ${isFullscreen ? 'lg:h-[calc(100dvh-1.5rem)]' : 'lg:h-[calc(100dvh-5.5rem)]'
+        }`}
     >
       <SEO
         title="Point of Sale | Vyapix"
@@ -814,20 +784,19 @@ export const PosBillingPage = () => {
         noIndex={true}
       />
 
-      {/* Page Header */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-100 bg-white px-4 py-2.5 shadow-xs">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 dark:border-[#303030] dark:bg-[#1e1e1e]">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
             <ShoppingCart className="h-4 w-4" />
           </div>
 
           <div className="min-w-0">
-            <h1 className="text-sm font-bold text-slate-900 sm:text-base">
+            <h1 className="text-sm font-semibold text-slate-900 sm:text-base dark:text-[#f5f5f5]">
               Point of Sale
             </h1>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-600 dark:text-[#b0b0b0]">
               Operator:{' '}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
                 {user?.employeeName || user?.name || 'Cashier'}
               </span>
               <span className="hidden sm:inline"> • F2 Search • F4 Cart • F8 Pay</span>
@@ -847,16 +816,16 @@ export const PosBillingPage = () => {
           </Button>
 
           {isOwner && (
-            <label className="flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50/60 px-2.5 py-1 text-xs">
-              <Monitor className="h-3.5 w-3.5 shrink-0 text-orange-600" />
-              <span className="hidden font-semibold text-slate-600 sm:inline">
+            <label className="flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs dark:border-[#383838] dark:bg-[#242424]">
+              <Monitor className="h-3.5 w-3.5 shrink-0 text-orange-600 dark:text-orange-400" />
+              <span className="hidden font-medium text-slate-600 sm:inline dark:text-[#b0b0b0]">
                 Counter:
               </span>
               <select
                 value={selectedCounterId}
                 onChange={(e) => handleCounterSelect(e.target.value)}
                 aria-label="Select billing counter"
-                className="bg-transparent font-bold text-slate-900 outline-none"
+                className="bg-transparent font-semibold text-slate-900 outline-none dark:text-[#f5f5f5]"
               >
                 <option value="">Owner Desk</option>
                 {counters.map((acc) => (
@@ -883,10 +852,8 @@ export const PosBillingPage = () => {
         </div>
       </div>
 
-      {/* POS Workspace (~68% Left / ~32% Right on Desktop) */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,68%)_minmax(0,32%)]">
-        {/* Left: Product Hierarchy & Inline One-Click Variants */}
-        <section className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white/80 p-3 shadow-xs">
+        <section className="flex min-h-[420px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white p-3 dark:border-[#303030] dark:bg-[#1e1e1e]">
           <ProductSelector
             onAddToCart={handleAddToCart}
             onProductsLoaded={handleProductsLoaded}
@@ -899,27 +866,24 @@ export const PosBillingPage = () => {
           />
         </section>
 
-        {/* Right: Fixed Billing Cart (Desktop) */}
         <section
           ref={cartSectionRef}
           onClick={() => setActiveZone('cart')}
-          className={`hidden min-h-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition lg:flex ${
-            activeZone === 'cart'
-              ? 'border-orange-400 ring-1 ring-orange-300'
-              : 'border-orange-100'
-          }`}
+          className={`hidden min-h-0 flex-col overflow-hidden rounded-lg border bg-white transition-colors lg:flex dark:bg-[#1e1e1e] ${activeZone === 'cart'
+              ? 'border-orange-500 ring-1 ring-orange-500/30'
+              : 'border-slate-200 dark:border-[#303030]'
+            }`}
         >
           {cartPanelContent}
         </section>
       </div>
 
-      {/* Mobile Sticky Bottom Cart Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-orange-200 bg-white px-4 py-3 shadow-lg lg:hidden">
-        <div>
-          <p className="text-[11px] font-medium text-slate-500">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden dark:border-[#303030] dark:bg-[#181818]">
+        <div className="tabular-nums">
+          <p className="text-[11px] font-medium text-slate-600 dark:text-[#b0b0b0]">
             {totals.totalItems} {totals.totalItems === 1 ? 'item' : 'items'}
           </p>
-          <p className="text-base font-bold text-slate-900">
+          <p className="text-base font-bold text-slate-900 dark:text-[#f5f5f5]">
             {formatCurrency(totals.grandTotal)}
           </p>
         </div>
@@ -934,7 +898,6 @@ export const PosBillingPage = () => {
         </Button>
       </div>
 
-      {/* Mobile Dedicated Cart Drawer */}
       {mobileCartOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-xs lg:hidden"
@@ -949,7 +912,6 @@ export const PosBillingPage = () => {
         </div>
       )}
 
-      {/* Checkout Modal */}
       <CheckoutModal
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
@@ -961,7 +923,6 @@ export const PosBillingPage = () => {
         loading={checkoutLoading}
       />
 
-      {/* Invoice Receipt Modal */}
       <InvoiceReceiptModal
         isOpen={isReceiptOpen}
         onClose={() => setIsReceiptOpen(false)}
@@ -973,7 +934,6 @@ export const PosBillingPage = () => {
         }}
       />
 
-      {/* Clear Cart Confirmation */}
       <ConfirmModal
         isOpen={clearConfirmOpen}
         onClose={() => setClearConfirmOpen(false)}
@@ -984,7 +944,6 @@ export const PosBillingPage = () => {
         variant="warning"
       />
 
-      {/* Keyboard Shortcuts Reference Modal */}
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}

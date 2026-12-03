@@ -88,11 +88,6 @@ const variantSchema = new mongoose.Schema(
     }
 );
 
-
-// ==========================================
-// MAIN PRODUCT INVENTORY SCHEMA
-// ==========================================
-
 const productSchema = new mongoose.Schema(
     {
         ownerId: {
@@ -109,9 +104,7 @@ const productSchema = new mongoose.Schema(
             index: true,
         },
 
-        // Master catalogue references
-
-        categoryId: {
+categoryId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Category",
             required: true,
@@ -174,17 +167,14 @@ const productSchema = new mongoose.Schema(
             trim: true,
         },
 
-
-        gstRate: {
+gstRate: {
             type: Number,
             default: 0,
             min: 0,
             max: 100,
         },
 
-        // VARIANT PRODUCT FIELDS
-
-        variants: {
+variants: {
             type: [variantSchema],
             default: [],
         },

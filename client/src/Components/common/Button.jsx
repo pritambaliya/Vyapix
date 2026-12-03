@@ -16,33 +16,36 @@ export const Button = ({
   const resolvedVariant = variant || 'primary';
 
   const baseStyles =
-    'inline-flex items-center justify-center font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/35 dark:focus-visible:ring-orange-500/45 disabled:opacity-50 disabled:cursor-not-allowed select-none';
+    'inline-flex items-center justify-center font-semibold tracking-normal transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none';
 
   const variants = {
     primary:
-      'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 shadow-xs active:bg-emerald-800',
+      'bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white border border-orange-600 hover:border-orange-700',
+
+    success:
+      'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white border border-emerald-600 hover:border-emerald-700',
 
     secondary:
-      'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-black shadow-xs active:bg-slate-100',
+      'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:bg-slate-100',
 
     outline:
-      'bg-transparent border border-slate-700 text-slate-700 hover:bg-slate-700 hover:text-white active:bg-slate-200',
+      'bg-transparent border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/70',
 
     danger:
-      'bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 shadow-xs active:bg-rose-800',
+      'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white border border-rose-600 hover:border-rose-700',
 
     ghost:
-      'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/70',
+      'bg-transparent border border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/70',
 
     indigo:
-      'bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white border border-transparent shadow-xs',
+      'bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white border border-slate-800',
   };
 
   const sizes = {
-    xs: 'h-7 px-2 text-xs rounded-md gap-1.5',
-    sm: 'h-8 px-2.5 text-xs rounded-md gap-1.5',
-    md: 'h-9 px-3.5 text-xs rounded-lg gap-2',
-    lg: 'h-10 px-4 text-sm rounded-lg gap-2',
+    xs: 'h-7 px-2.5 text-xs rounded gap-1.5',
+    sm: 'h-8 px-3 text-xs rounded-md gap-1.5',
+    md: 'h-9 px-3.5 text-[13px] rounded-md gap-2',
+    lg: 'h-10 px-4 text-sm rounded-md gap-2',
   };
 
   return (

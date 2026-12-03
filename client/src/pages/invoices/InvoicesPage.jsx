@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FileText,
@@ -53,11 +53,10 @@ const getPaymentBadgeVariant = (paymentStatus) => {
 
 export const InvoicesPage = () => {
   const { isOwner } = useAuth();
-  const { success, error } = useToast();
+  const { success, error, info } = useToast();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Table data & pagination
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState('');
@@ -68,7 +67,6 @@ export const InvoicesPage = () => {
     totalPages: 1,
   });
 
-  // Minimal summary & counter list from backend
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summary, setSummary] = useState({
     totalInvoices: 0,
@@ -77,22 +75,21 @@ export const InvoicesPage = () => {
   });
   const [counters, setCounters] = useState([]);
 
-  // Simple filters
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState('all');
   const [counterId, setCounterId] = useState(() => searchParams.get('counter') || '');
   const [paymentStatus, setPaymentStatus] = useState('');
 
-  // Drawer, refund & PDF action state
   const [selectedBill, setSelectedBill] = useState(null);
   const [refundModalOpen, setRefundModalOpen] = useState(false);
   const [billToRefund, setBillToRefund] = useState(null);
   const [refundLoading, setRefundLoading] = useState(false);
   const [downloadingId, setDownloadingId] = useState(null);
+  const [downloadingReport, setDownloadingReport] = useState(false);
+  const reportDownloadLockRef = useRef(false);
 
   const debouncedSearch = useDebounce(search, 300);
 
-  // Sync URL ?counter= parameter when navigating from Dashboard
   useEffect(() => {
     const paramCounter = searchParams.get('counter') || '';
     if (paramCounter !== counterId) {
@@ -164,7 +161,6 @@ export const InvoicesPage = () => {
         setCounters(res.data.counters || []);
       }
     } catch {
-      // Non-fatal; table error banner handles primary feedback
     } finally {
       setSummaryLoading(false);
     }
@@ -233,6 +229,60 @@ export const InvoicesPage = () => {
     }
   };
 
+  const handleDownloadReportPdf = async () => {
+    if (reportDownloadLockRef.current || downloadingReport) return;
+
+    reportDownloadLockRef.current = true;
+    setDownloadingReport(true);
+
+    try {
+      const blobData = isOwner
+        ? await billingService.downloadOwnerInvoiceReportPDF()
+        : await billingService.downloadBillingInvoiceReportPDF();
+
+      if (blobData instanceof Blob && blobData.type.includes('application/json')) {
+        const text = await blobData.text();
+        const parsed = JSON.parse(text || '{}');
+        if (parsed?.code === 'NO_INVOICES') {
+          info(parsed.message || 'No invoices available to download.');
+          return;
+        }
+        throw new Error(parsed?.message || 'Failed to generate invoice PDF report');
+      }
+
+      const todaySlug = new Date().toISOString().slice(0, 10);
+      downloadPdfBlob(blobData, `Vyapix-Invoice-Report-${todaySlug}.pdf`);
+      success('Invoice PDF report downloaded successfully.');
+    } catch (err) {
+      let parsedBlobErr = null;
+      const errData = err?.response?.data;
+
+      if (errData instanceof Blob) {
+        try {
+          const text = await errData.text();
+          parsedBlobErr = JSON.parse(text);
+        } catch {
+        }
+      }
+
+      const code = parsedBlobErr?.code || err?.data?.code;
+      const msg =
+        parsedBlobErr?.message ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to download invoice PDF report.';
+
+      if (code === 'NO_INVOICES' || (err?.status === 404 && !parsedBlobErr?.message)) {
+        info(parsedBlobErr?.message || 'No invoices available to download.');
+      } else {
+        error(msg);
+      }
+    } finally {
+      reportDownloadLockRef.current = false;
+      setDownloadingReport(false);
+    }
+  };
+
   const handleConfirmRefund = async () => {
     if (!billToRefund) return;
 
@@ -260,7 +310,7 @@ export const InvoicesPage = () => {
   );
 
   return (
-    <main className="mx-auto min-h-full w-full max-w-[1440px] space-y-5 rounded-2xl bg-[#FFF7ED] p-4 pb-10 text-slate-800 sm:p-6">
+    <main className="mx-auto min-h-full w-full max-w-[1440px] space-y-5 text-slate-900 dark:text-[#f5f5f5]">
       <SEO
         title="Invoices | Vyapix"
         description="View, search, print, and download your sales invoices."
@@ -268,69 +318,79 @@ export const InvoicesPage = () => {
         noIndex={true}
       />
 
-      {/* Clean Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
             Invoices
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-[#b0b0b0]">
             Manage billing records, counter invoices, and receipts.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => navigate('/billing')}
-          icon={Plus}
-        >
-          New Invoice
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleDownloadReportPdf}
+            loading={downloadingReport}
+            disabled={downloadingReport}
+            icon={Download}
+          >
+            {downloadingReport ? 'Generating Report...' : 'Download PDF Report'}
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => navigate('/billing')}
+            icon={Plus}
+          >
+            New Invoice
+          </Button>
+        </div>
       </header>
 
-      {/* 3 Minimal Summary Cards */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex items-center gap-3.5 rounded-xl border border-orange-100 bg-white p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+      <section className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
+        <div className="flex items-center gap-3.5 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
             <ReceiptText size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500">Total Invoices</p>
-            <p className="mt-0.5 text-xl font-bold text-slate-900">
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Total Invoices</p>
+            <p className="mt-0.5 text-xl font-bold text-slate-900 dark:text-[#f5f5f5]">
               {summaryLoading ? '—' : summary.totalInvoices}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-xl border border-orange-100 bg-white p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white">
+        <div className="flex items-center gap-3.5 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-orange-600 text-white">
             <CircleDollarSign size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500">Total Sales</p>
-            <p className="mt-0.5 truncate text-xl font-bold text-slate-900">
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Total Sales</p>
+            <p className="mt-0.5 truncate text-xl font-bold text-slate-900 dark:text-[#f5f5f5]">
               {summaryLoading ? '—' : formatCurrency(summary.totalSalesAmount)}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3.5 rounded-xl border border-orange-100 bg-white p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+        <div className="flex items-center gap-3.5 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
             <Clock size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-slate-500">Pending Amount</p>
-            <p className="mt-0.5 truncate text-xl font-bold text-slate-900">
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Pending Amount</p>
+            <p className="mt-0.5 truncate text-xl font-bold text-slate-900 dark:text-[#f5f5f5]">
               {summaryLoading ? '—' : formatCurrency(summary.pendingAmount)}
             </p>
           </div>
         </div>
       </section>
 
-      {/* API Error Banner */}
       {apiError && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-white p-3.5 text-sm text-rose-700">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-white p-3.5 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-[#1e1e1e] dark:text-rose-400">
           <div className="flex items-center gap-2">
             <AlertCircle size={17} className="shrink-0 text-rose-600" />
             <span>{apiError}</span>
@@ -341,10 +401,8 @@ export const InvoicesPage = () => {
         </div>
       )}
 
-      {/* Main White Card: Compact Filters + Invoice Table */}
-      <section className="overflow-hidden rounded-xl border border-orange-100 bg-white">
-        {/* Compact Search & Filter Bar */}
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center dark:border-[#303030]">
           <div className="min-w-0 flex-1">
             <SearchInput
               value={search}
@@ -354,7 +412,7 @@ export const InvoicesPage = () => {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={dateRange}
               onChange={(e) => {
@@ -362,7 +420,7 @@ export const InvoicesPage = () => {
                 setPagination((prev) => ({ ...prev, page: 1 }));
               }}
               aria-label="Filter by date"
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-orange-400"
+              className="h-10 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-[#383838] dark:bg-[#242424] dark:text-[#f5f5f5]"
             >
               <option value="all">All Dates</option>
               <option value="today">Today</option>
@@ -377,7 +435,7 @@ export const InvoicesPage = () => {
                 value={counterId}
                 onChange={(e) => handleCounterChange(e.target.value)}
                 aria-label="Filter by counter"
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-orange-400"
+                className="h-10 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-[#383838] dark:bg-[#242424] dark:text-[#f5f5f5]"
               >
                 <option value="">All Counters</option>
                 <option value="owner">Owner Desk</option>
@@ -396,7 +454,7 @@ export const InvoicesPage = () => {
                 setPagination((prev) => ({ ...prev, page: 1 }));
               }}
               aria-label="Filter by payment status"
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-orange-400"
+              className="h-10 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-[#383838] dark:bg-[#242424] dark:text-[#f5f5f5]"
             >
               <option value="">All Statuses</option>
               <option value="paid">Paid</option>
@@ -408,7 +466,7 @@ export const InvoicesPage = () => {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-2 text-xs font-semibold text-orange-600 hover:text-orange-700"
+                className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:text-orange-400"
               >
                 Reset
               </button>
@@ -416,7 +474,6 @@ export const InvoicesPage = () => {
           </div>
         </div>
 
-        {/* Invoice Table */}
         {loading ? (
           <div className="p-4">
             <TableSkeleton rows={8} cols={7} />
@@ -444,7 +501,7 @@ export const InvoicesPage = () => {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-orange-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:border-[#303030] dark:bg-[#242424] dark:text-[#b0b0b0]">
                   <th className="px-4 py-3">Invoice No.</th>
                   <th className="px-4 py-3">Date & Time</th>
                   <th className="px-4 py-3">Customer</th>
@@ -454,7 +511,7 @@ export const InvoicesPage = () => {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-[#2c2c2c]">
                 {bills.map((bill) => {
                   const isRefunded = bill.status === 'refunded';
                   const isCancelled = bill.status === 'cancelled';
@@ -466,7 +523,7 @@ export const InvoicesPage = () => {
                     <tr
                       key={bill._id}
                       onClick={() => setSelectedBill(bill)}
-                      className="cursor-pointer transition-colors hover:bg-orange-50/50"
+                      className="cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-[#242424]"
                     >
                       <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-900">
                         <span>#{bill.invoiceNumber}</span>
@@ -530,7 +587,7 @@ export const InvoicesPage = () => {
                               e.stopPropagation();
                               setSelectedBill(bill);
                             }}
-                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-orange-100 hover:text-orange-700"
+                            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-orange-100 hover:text-orange-700"
                             title="View invoice"
                           >
                             <Eye size={15} />
@@ -540,7 +597,7 @@ export const InvoicesPage = () => {
                             type="button"
                             onClick={(e) => handlePrintInvoice(e, bill)}
                             disabled={isPrinting}
-                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-orange-100 hover:text-orange-700 disabled:opacity-50"
+                            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-orange-100 hover:text-orange-700 disabled:opacity-50"
                             title="Print invoice"
                           >
                             <Printer
@@ -553,7 +610,7 @@ export const InvoicesPage = () => {
                             type="button"
                             onClick={(e) => handleDownloadA4(e, bill)}
                             disabled={isDownloadingA4}
-                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-orange-100 hover:text-orange-700 disabled:opacity-50"
+                            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-orange-100 hover:text-orange-700 disabled:opacity-50"
                             title="Download PDF"
                           >
                             <Download
@@ -570,7 +627,7 @@ export const InvoicesPage = () => {
                                 setBillToRefund(bill);
                                 setRefundModalOpen(true);
                               }}
-                              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                              className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
                               title="Refund invoice"
                             >
                               <RotateCcw size={15} />
@@ -597,7 +654,6 @@ export const InvoicesPage = () => {
         </div>
       </section>
 
-      {/* Invoice Details Drawer */}
       <InvoiceDetailDrawer
         billId={selectedBill?._id}
         initialBill={selectedBill}
@@ -610,7 +666,6 @@ export const InvoicesPage = () => {
         }}
       />
 
-      {/* Refund Confirmation Modal */}
       <ConfirmModal
         isOpen={refundModalOpen}
         onClose={() => {

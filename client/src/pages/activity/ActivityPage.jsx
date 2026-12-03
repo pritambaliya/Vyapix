@@ -90,47 +90,45 @@ export const ActivityPage = () => {
   };
 
   return (
-    <div className="min-h-full space-y-6 bg-[#FFFDF9]">
+    <div className="min-h-full space-y-5 text-slate-900 dark:text-[#f5f5f5]">
       <SEO
         title="Activity Log | Vyapix"
         description="View all account activity, login events, and audit trail."
         path="/activity"
         noIndex={true}
       />
-      {/* Header */}
-      <div className="flex flex-col gap-3 border-b border-orange-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
         <div>
-          <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-              <Activity size={19} />
+          <div className="mb-1.5 flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+              <Activity size={18} />
             </div>
 
-            <span className="text-xs font-semibold uppercase tracking-wider text-orange-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
               Store Management
             </span>
           </div>
 
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
             Activity Logs
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#b0b0b0]">
             Monitor billing operations, account changes, and store activity.
           </p>
         </div>
 
-        <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-orange-100 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-sm">
+        <div className="inline-flex w-fit items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 tabular-nums text-xs font-medium text-slate-700 dark:border-[#303030] dark:bg-[#1e1e1e] dark:text-[#d4d4d4]">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
           {activities.length} Total Events
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="rounded-xl border border-orange-100 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
         <div className="mb-3 flex items-center gap-2">
-          <Filter size={15} className="text-orange-500" />
+          <Filter size={15} className="text-orange-600 dark:text-orange-400" />
 
-          <h2 className="text-sm font-semibold text-slate-800">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
             Search & Filters
           </h2>
         </div>
@@ -149,7 +147,7 @@ export const ActivityPage = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 pr-9 text-sm text-slate-700 outline-none transition-colors hover:border-orange-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+              className="h-10 w-full appearance-none rounded-md border border-slate-300 bg-white px-3 pr-9 text-sm text-slate-800 outline-none transition-colors hover:border-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 dark:border-[#383838] dark:bg-[#242424] dark:text-[#f5f5f5]"
             >
               <option value="">All Event Types</option>
               <option value="bill_created">Bill Created</option>
@@ -163,16 +161,16 @@ export const ActivityPage = () => {
 
             <Filter
               size={15}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-orange-500"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-orange-600 dark:text-orange-400"
             />
           </div>
         </div>
 
         {(search || typeFilter) && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-            <p className="text-xs text-slate-500">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-[#303030]">
+            <p className="tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
               Showing{' '}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
                 {filteredActivities.length}
               </span>{' '}
               of {activities.length} events
@@ -184,7 +182,7 @@ export const ActivityPage = () => {
                 setSearch('');
                 setTypeFilter('');
               }}
-              className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700"
+              className="text-xs font-semibold text-orange-600 transition-colors hover:text-orange-700 dark:text-orange-400"
             >
               Clear filters
             </button>
@@ -192,21 +190,20 @@ export const ActivityPage = () => {
         )}
       </div>
 
-      {/* Activity Timeline */}
-      <div className="overflow-hidden rounded-xl border border-orange-100 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-5">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-5 dark:border-[#303030]">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
               Recent Activity
             </h2>
 
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-[#b0b0b0]">
               A record of your store's operations
             </p>
           </div>
 
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
-            <Activity size={17} />
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+            <Activity size={16} />
           </div>
         </div>
 
@@ -224,14 +221,12 @@ export const ActivityPage = () => {
               }
             />
           ) : (
-            <div className="relative ml-3 space-y-4 border-l-2 border-orange-100">
+            <div className="relative ml-3 space-y-3.5 border-l-2 border-slate-200 dark:border-[#303030]">
               {filteredActivities.map((act) => (
                 <div key={act._id} className="relative pl-5 sm:pl-6">
-                  {/* Timeline Dot */}
-                  <div className="absolute -left-[7px] top-5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-orange-500 bg-white ring-4 ring-orange-50" />
+                  <div className="absolute -left-[7px] top-5 flex h-3 w-3 items-center justify-center rounded-full border-2 border-orange-500 bg-white dark:bg-[#1e1e1e]" />
 
-                  {/* Activity Card */}
-                  <div className="group rounded-xl border border-slate-100 bg-[#FFFEFC] p-4 transition-colors hover:border-orange-200 hover:bg-orange-50/30">
+                  <div className="group rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-orange-300 hover:bg-slate-50 dark:border-[#303030] dark:bg-[#222222] dark:hover:bg-[#262626]">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -274,10 +269,9 @@ export const ActivityPage = () => {
           )}
         </div>
 
-        {/* Footer */}
         {!loading && filteredActivities.length > 0 && (
-          <div className="border-t border-slate-100 bg-[#FFFEFC] px-4 py-3 sm:px-5">
-            <p className="text-xs text-slate-500">
+          <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 dark:border-[#303030] dark:bg-[#242424]">
+            <p className="tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
               Displaying{' '}
               <span className="font-semibold text-slate-700">
                 {filteredActivities.length}

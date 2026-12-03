@@ -4,10 +4,6 @@ import http from "http";
 import path from "path";
 import { fileURLToPath } from "url";
 
-// ============================================================
-// FILE PATHS
-// ============================================================
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -23,10 +19,6 @@ const FONT_BOLD = path.join(
     "NotoSans-Bold.ttf"
 );
 
-// ============================================================
-// COLORS
-// ============================================================
-
 const COLORS = {
     primary: "#111827",
     secondary: "#6B7280",
@@ -36,10 +28,6 @@ const COLORS = {
     row: "#F9FAFB",
     white: "#FFFFFF",
 };
-
-// ============================================================
-// PAGE SETTINGS
-// ============================================================
 
 const PAGE = {
     left: 40,
@@ -70,10 +58,6 @@ const PAGE = {
     totalLeft: 480,
     totalWidth: 65,
 };
-
-// ============================================================
-// BASIC HELPERS
-// ============================================================
 
 const safeText = (value, fallback = "-") => {
     if (value === null || value === undefined) {
@@ -109,10 +93,6 @@ const formatDate = (value) => {
         year: "numeric",
     });
 };
-
-// ============================================================
-// DOWNLOAD LOGO
-// ============================================================
 
 const downloadImage = (
     url,
@@ -188,10 +168,6 @@ const downloadImage = (
         request.on("error", reject);
     });
 };
-
-// ============================================================
-// DRAW HEADER
-// ============================================================
 
 const drawHeader = (
     doc,
@@ -418,10 +394,6 @@ const drawHeader = (
         );
 };
 
-// ============================================================
-// DRAW TABLE HEADER
-// ============================================================
-
 const drawTableHeader = (
     doc,
     y
@@ -496,10 +468,6 @@ const drawTableHeader = (
     );
 };
 
-// ============================================================
-// DRAW PAGE TOP
-// ============================================================
-
 const drawPageTop = (
     doc,
     bill,
@@ -526,10 +494,6 @@ const drawPageTop = (
         10
     );
 };
-
-// ============================================================
-// MEASURE PRODUCT ROW
-// ============================================================
 
 const getProductRowHeight = (
     doc,
@@ -558,10 +522,6 @@ const getProductRowHeight = (
         productHeight + 12
     );
 };
-
-// ============================================================
-// DRAW PRODUCT ROW
-// ============================================================
 
 const drawProductRow = (
     doc,
@@ -649,10 +609,6 @@ const drawProductRow = (
         );
 };
 
-// ============================================================
-// DRAW TABLE BORDER
-// ============================================================
-
 const drawTableBottomBorder = (
     doc,
     y
@@ -664,10 +620,6 @@ const drawTableBottomBorder = (
         .strokeColor(COLORS.border)
         .stroke();
 };
-
-// ============================================================
-// TOTALS
-// ============================================================
 
 const getTotalsHeight = (bill) => {
     const hasDiscount =
@@ -787,10 +739,6 @@ const drawTotals = (
     return grandTotalY + 46;
 };
 
-// ============================================================
-// PAYMENT
-// ============================================================
-
 const drawPayment = (
     doc,
     bill,
@@ -845,10 +793,6 @@ const drawPayment = (
 
     return y + 52;
 };
-
-// ============================================================
-// NOTES
-// ============================================================
 
 const getNotesHeight = (
     doc,
@@ -920,10 +864,6 @@ const drawNotes = (
     );
 };
 
-// ============================================================
-// FOOTER
-// ============================================================
-
 const drawFooter = (
     doc,
     pageNumber,
@@ -935,7 +875,6 @@ const drawFooter = (
 
     doc.save();
 
-    // Reset PDFKit's flowing cursor.
     doc.x = PAGE.left;
     doc.y = footerY;
 
@@ -946,7 +885,6 @@ const drawFooter = (
         .strokeColor(COLORS.border)
         .stroke();
 
-    // Thank You
     doc
         .font("NotoBold")
         .fontSize(9)
@@ -968,7 +906,6 @@ const drawFooter = (
         }
     );
 
-    // Powered by
     doc
         .font("NotoRegular")
         .fontSize(7)
@@ -990,7 +927,6 @@ const drawFooter = (
         }
     );
 
-    // Page number
     doc.x = 440;
     doc.y = footerY + 29;
 
@@ -1010,10 +946,6 @@ const drawFooter = (
     doc.restore();
 };
 
-// ============================================================
-// MAIN FUNCTION
-// ============================================================
-
 const generateInvoicePDF = async (
     bill,
     shop,
@@ -1024,8 +956,6 @@ const generateInvoicePDF = async (
         size: "A4",
         margin: 40,
 
-        // Required because page count is known only
-        // after all content has been generated.
         bufferPages: true,
     });
 
@@ -1076,11 +1006,7 @@ const generateInvoicePDF = async (
         ? bill.items
         : [];
 
-    // --------------------------------------------------------
-    // FIRST PAGE
-    // --------------------------------------------------------
-
-    let tableY = drawPageTop(
+let tableY = drawPageTop(
         doc,
         bill,
         shop,
@@ -1093,11 +1019,7 @@ const generateInvoicePDF = async (
         PAGE.footerHeight -
         PAGE.footerGap;
 
-    // --------------------------------------------------------
-    // PRODUCTS
-    // --------------------------------------------------------
-
-    for (
+for (
         let index = 0;
         index < items.length;
         index++
@@ -1146,11 +1068,7 @@ const generateInvoicePDF = async (
         tableY
     );
 
-    // --------------------------------------------------------
-    // FINAL CONTENT MEASUREMENT
-    // --------------------------------------------------------
-
-    const totalsHeight =
+const totalsHeight =
         getTotalsHeight(bill);
 
     const paymentHeight = 52;
@@ -1173,11 +1091,7 @@ const generateInvoicePDF = async (
         tableY +
         finalContentHeight;
 
-    // --------------------------------------------------------
-    // MOVE FINAL CONTENT IF NECESSARY
-    // --------------------------------------------------------
-
-    if (
+if (
         finalContentBottom >
         productBottom
     ) {
@@ -1192,21 +1106,13 @@ const generateInvoicePDF = async (
         );
     }
 
-    // --------------------------------------------------------
-    // TOTALS
-    // --------------------------------------------------------
-
-    let bottomY = drawTotals(
+let bottomY = drawTotals(
         doc,
         bill,
         tableY + 20
     );
 
-    // --------------------------------------------------------
-    // PAYMENT
-    // --------------------------------------------------------
-
-    bottomY += 24;
+bottomY += 24;
 
     bottomY = drawPayment(
         doc,
@@ -1214,11 +1120,7 @@ const generateInvoicePDF = async (
         bottomY
     );
 
-    // --------------------------------------------------------
-    // NOTES
-    // --------------------------------------------------------
-
-    bottomY += 10;
+bottomY += 10;
 
     drawNotes(
         doc,
@@ -1226,11 +1128,7 @@ const generateInvoicePDF = async (
         bottomY
     );
 
-    // --------------------------------------------------------
-    // FOOTERS
-    // --------------------------------------------------------
-
-    const pageRange =
+const pageRange =
         doc.bufferedPageRange();
 
     const totalPages =
@@ -1256,7 +1154,6 @@ const generateInvoicePDF = async (
         );
     }
 
-    // Finish PDF.
     doc.end();
 };
 

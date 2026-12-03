@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Lock,
-  ShieldCheck,
-  KeyRound,
-  UserRound,
-  Info,
-} from 'lucide-react';
+import { Lock, ShieldCheck, KeyRound, UserRound, Info } from 'lucide-react';
 
 import Modal from '../common/Modal';
 import Input from '../common/Input';
@@ -148,7 +142,6 @@ export const ResetPasswordModal = ({
       }
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        {/* Account information */}
         <div className="flex items-start gap-3 rounded-xl border border-orange-100 bg-orange-50/70 p-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm ring-1 ring-orange-100">
             <UserRound size={19} />
@@ -175,7 +168,6 @@ export const ResetPasswordModal = ({
           </div>
         </div>
 
-        {/* Owner verification */}
         <section className="space-y-3">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
@@ -208,7 +200,6 @@ export const ResetPasswordModal = ({
           />
         </section>
 
-        {/* New password */}
         <section className="space-y-4">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 ring-1 ring-orange-100">
@@ -253,7 +244,6 @@ export const ResetPasswordModal = ({
           />
         </section>
 
-        {/* Security information */}
         <div className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
           <Info
             size={17}
@@ -273,7 +263,6 @@ export const ResetPasswordModal = ({
           </div>
         </div>
 
-        {/* Keyboard form submission */}
         <button
           type="submit"
           disabled={loading}

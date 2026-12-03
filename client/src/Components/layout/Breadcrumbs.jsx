@@ -25,19 +25,17 @@ export const Breadcrumbs = () => {
 
   return (
     <nav
-      className="hidden items-center space-x-1.5 text-xs text-slate-500 sm:flex"
+      className="hidden items-center space-x-1.5 text-xs text-slate-500 sm:flex dark:text-[#9ca3af]"
       aria-label="Breadcrumb"
     >
-      {/* Home Link */}
       <Link
         to={isOwner ? '/dashboard' : '/billing'}
-        className="flex items-center gap-1 transition-colors hover:text-slate-900"
+        className="flex items-center gap-1 transition-colors hover:text-slate-900 dark:hover:text-[#f5f5f5]"
         aria-label="Go to home"
       >
         <Home className="h-3.5 w-3.5" />
       </Link>
 
-      {/* Breadcrumb Items */}
       {pathnames.map((name, index) => {
         const routeTo = `/${pathnames.slice(0, index + 1).join('/')}`;
         const isLast = index === pathnames.length - 1;
@@ -48,11 +46,11 @@ export const Breadcrumbs = () => {
 
         return (
           <React.Fragment key={routeTo}>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-[#6b7280]" />
 
             {isLast ? (
               <span
-                className="truncate font-semibold text-slate-800"
+                className="truncate font-semibold text-slate-900 dark:text-[#f5f5f5]"
                 aria-current="page"
               >
                 {displayName}
@@ -60,7 +58,7 @@ export const Breadcrumbs = () => {
             ) : (
               <Link
                 to={routeTo}
-                className="transition-colors hover:text-slate-900"
+                className="font-medium transition-colors hover:text-slate-900 dark:hover:text-[#f5f5f5]"
               >
                 {displayName}
               </Link>

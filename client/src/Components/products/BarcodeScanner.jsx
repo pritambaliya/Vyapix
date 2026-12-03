@@ -37,7 +37,6 @@ const waitForVideoReady = (video, timeoutMs = 6000) =>
                     await video.play();
                 }
             } catch (playErr) {
-                // Ignore transient AbortError when stream/source is still settling
                 if (playErr?.name !== "AbortError") {
                     settled = true;
                     cleanup();
@@ -77,7 +76,6 @@ const waitForVideoReady = (video, timeoutMs = 6000) =>
         video.addEventListener("canplay", onReadyEvent);
         video.addEventListener("playing", onReadyEvent);
 
-        // Kick off play immediately if metadata is already available
         tryResolve();
     });
 
@@ -128,7 +126,6 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
     const [error, setError] = useState("");
     const [starting, setStarting] = useState(true);
 
-    // Keep callbacks updated without restarting the camera.
     useEffect(() => {
         callbacksRef.current = { onScan, onClose };
     }, [onScan, onClose]);
@@ -194,8 +191,6 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
 
                 acquiredStream = await acquireCameraStream();
 
-                // If React StrictMode or modal close unmounted this effect while awaiting getUserMedia,
-                // stop the stream immediately without touching videoRef.current.
                 if (!active || !videoRef.current) {
                     acquiredStream.getTracks().forEach((track) => track.stop());
                     return;
@@ -318,13 +313,12 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
                 className="w-full max-w-md space-y-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
-                {/* Header */}
                 <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                         <h3 className="text-base font-bold text-slate-900">
                             Scan Product Barcode
                         </h3>
-                        <span className="flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-semibold text-orange-600">
+                        <span className="flex items-center gap-1.5 rounded bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-700">
                             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-orange-500" />
                             Live
                         </span>
@@ -340,7 +334,6 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
                     </button>
                 </div>
 
-                {/* Camera Preview */}
                 <div className="relative h-64 w-full overflow-hidden rounded-xl bg-slate-950 sm:h-72">
                     <video
                         ref={videoRef}
@@ -368,14 +361,12 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
                     )}
                 </div>
 
-                {/* Instructions */}
                 {!error && (
                     <p className="text-xs text-slate-600">
                         Position the barcode inside the frame (EAN-13, EAN-8, UPC-A, UPC-E, CODE-128, CODE-39).
                     </p>
                 )}
 
-                {/* Error */}
                 {error && (
                     <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                         <p className="font-semibold">Scanner Error</p>
@@ -386,7 +377,6 @@ export default function BarcodeScanner({ isOpen = true, onScan, onClose }) {
                     </div>
                 )}
 
-                {/* Close */}
                 <button
                     type="button"
                     onClick={handleClose}

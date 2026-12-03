@@ -85,17 +85,16 @@ export const CartItem = ({
   return (
     <div
       onClick={onSelect}
-      className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 text-xs shadow-xs transition ${
+      className={`flex items-center justify-between gap-2.5 rounded-lg border p-2.5 text-xs transition-colors ${
         isUnavailable || isOutOfStock
           ? isSelected
-            ? 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-400'
+            ? 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-400/60'
             : 'border-rose-200 bg-rose-50/60'
           : isSelected
-            ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-400'
-            : 'border-orange-100 bg-white hover:border-orange-200'
+            ? 'border-orange-500 bg-orange-50/50 ring-2 ring-orange-400/60'
+            : 'border-slate-200 bg-white hover:border-orange-300 dark:border-[#303030] dark:bg-[#222222]'
       }`}
     >
-      {/* Product Name & Price */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <h4 className="truncate text-xs font-semibold text-slate-900 sm:text-sm">
@@ -137,12 +136,11 @@ export const CartItem = ({
         )}
       </div>
 
-      {/* Quantity Controls */}
-      <div className="flex shrink-0 items-center gap-1 rounded-lg border border-orange-100 bg-orange-50/60 p-0.5">
+      <div className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-slate-100 p-0.5 tabular-nums dark:border-[#383838] dark:bg-[#2a2a2a]">
         <button
           type="button"
           onClick={decreaseQuantity}
-          className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-slate-700 shadow-xs transition hover:bg-orange-100 hover:text-orange-700"
+          className="flex h-7 w-7 items-center justify-center rounded bg-white text-slate-700 transition-colors hover:bg-orange-100 hover:text-orange-700 dark:bg-[#1e1e1e] dark:text-[#e5e5e5]"
           aria-label="Decrease quantity"
         >
           <Minus className="h-3.5 w-3.5" />
@@ -164,30 +162,29 @@ export const CartItem = ({
             }
           }}
           aria-label={`Quantity for ${item.name}`}
-          className="h-7 w-11 rounded-md bg-white text-center text-xs font-bold text-slate-900 outline-none ring-1 ring-transparent focus:ring-orange-400 disabled:opacity-50"
+          className="h-7 w-11 rounded bg-white text-center text-xs font-semibold tabular-nums text-slate-900 outline-none ring-1 ring-transparent focus:ring-orange-500 disabled:opacity-50 dark:bg-[#1e1e1e] dark:text-[#f5f5f5]"
         />
 
         <button
           type="button"
           onClick={increaseQuantity}
           disabled={isUnavailable || isOutOfStock || isMaxStockReached}
-          className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-slate-700 shadow-xs transition hover:bg-orange-100 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-7 w-7 items-center justify-center rounded bg-white text-slate-700 transition-colors hover:bg-orange-100 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#1e1e1e] dark:text-[#e5e5e5]"
           aria-label="Increase quantity"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Line Total & Remove */}
-      <div className="min-w-[68px] shrink-0 text-right">
-        <p className="text-xs font-bold text-slate-900 sm:text-sm">
+      <div className="min-w-[70px] shrink-0 text-right tabular-nums">
+        <p className="text-xs font-semibold text-slate-900 sm:text-sm dark:text-[#f5f5f5]">
           {formatCurrency(itemTotal)}
         </p>
 
         <button
           type="button"
           onClick={() => onRemove(itemKey)}
-          className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-400 transition hover:text-rose-600"
+          className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition-colors hover:text-rose-600 dark:text-[#9ca3af]"
           aria-label={`Remove ${item.name} from cart`}
         >
           <Trash2 className="h-3 w-3" />

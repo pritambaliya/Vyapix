@@ -1,6 +1,3 @@
-/**
- * Format number into Indian Currency (₹)
- */
 export const formatCurrency = (amount) => {
   const num = Number(amount) || 0;
   return new Intl.NumberFormat('en-IN', {
@@ -11,9 +8,6 @@ export const formatCurrency = (amount) => {
   }).format(num);
 };
 
-/**
- * Format raw date string into human-readable date
- */
 export const formatDate = (dateString) => {
   if (!dateString) return '-';
   const date = new Date(dateString);
@@ -24,9 +18,6 @@ export const formatDate = (dateString) => {
   }).format(date);
 };
 
-/**
- * Format raw date string into date with time
- */
 export const formatDateTime = (dateString) => {
   if (!dateString) return '-';
   const date = new Date(dateString);
@@ -40,9 +31,6 @@ export const formatDateTime = (dateString) => {
   }).format(date);
 };
 
-/**
- * Format raw date into just time
- */
 export const formatTime = (dateString) => {
   if (!dateString) return '-';
   const date = new Date(dateString);
@@ -53,17 +41,11 @@ export const formatTime = (dateString) => {
   }).format(date);
 };
 
-/**
- * Capitalize string
- */
 export const capitalize = (str) => {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-/**
- * Truncate string with ellipsis
- */
 export const truncate = (str, max = 30) => {
   if (!str) return '';
   if (str.length <= max) return str;

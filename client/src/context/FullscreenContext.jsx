@@ -48,8 +48,6 @@ export const FullscreenProvider = ({ children }) => {
     });
   }, []);
 
-  // Push a history sentinel while fullscreen is active to block accidental Browser Back,
-  // and clean up cleanly via replaceState on exit without triggering navigation.
   useEffect(() => {
     if (isFullscreen) {
       if (!sentinelPushedRef.current) {
@@ -70,7 +68,6 @@ export const FullscreenProvider = ({ children }) => {
     }
   }, [isFullscreen]);
 
-  // Intercept Browser Back (popstate) and in-app link clicks while in Fullscreen Mode
   useEffect(() => {
     if (!isFullscreen) return;
 
@@ -108,7 +105,6 @@ export const FullscreenProvider = ({ children }) => {
       if (event.key !== 'Escape') return;
       if (event.defaultPrevented) return;
 
-      // Let open modals/dialogs close on Escape before exiting fullscreen
       const openDialog = document.querySelector(
         '[role="dialog"], [aria-modal="true"]'
       );

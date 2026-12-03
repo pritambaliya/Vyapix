@@ -135,7 +135,7 @@ export const ContactUsPage = () => {
               Contact Us
             </p>
 
-            <h1 className="hero-title mt-4 font-heading text-4xl font-bold text-slate-900 sm:text-5xl">
+            <h1 className="hero-title mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               How can we help you?
             </h1>
 
@@ -153,9 +153,9 @@ export const ContactUsPage = () => {
 
             <div className="space-y-5">
 
-              <div className="animate-card border border-slate-200 bg-white p-5">
+              <div className="animate-card rounded-lg border border-slate-200 bg-white p-5">
 
-                <h2 className="font-heading font-semibold">
+                <h2 className="font-semibold text-slate-900">
                   Email Support
                 </h2>
 
@@ -172,9 +172,9 @@ export const ContactUsPage = () => {
 
               </div>
 
-              <div className="animate-card border border-slate-200 bg-white p-5">
+              <div className="animate-card rounded-lg border border-slate-200 bg-white p-5">
 
-                <h2 className="font-heading font-semibold">
+                <h2 className="font-semibold text-slate-900">
                   Phone Support
                 </h2>
 
@@ -191,9 +191,9 @@ export const ContactUsPage = () => {
 
               </div>
 
-              <div className="animate-card border border-slate-200 bg-white p-5">
+              <div className="animate-card rounded-lg border border-slate-200 bg-white p-5">
 
-                <h2 className="font-heading font-semibold">
+                <h2 className="font-semibold text-slate-900">
                   Support Hours
                 </h2>
 
@@ -209,16 +209,16 @@ export const ContactUsPage = () => {
 
             </div>
 
-            <div className="animated-card border border-slate-200 bg-white p-5 sm:p-8 lg:col-span-2">
+            <div className="animated-card rounded-lg border border-slate-200 bg-white p-5 sm:p-8 lg:col-span-2">
 
               {submitted ? (
                 <div className="py-12 text-center">
 
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-50 text-3xl text-orange-600">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-orange-50 text-2xl font-bold text-orange-600">
                     ✓
                   </div>
 
-                  <h2 className="mt-5 font-heading text-2xl font-bold text-slate-900">
+                  <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
                     Thank you for contacting us!
                   </h2>
 
@@ -238,7 +238,7 @@ export const ContactUsPage = () => {
               ) : (
                 <>
 
-                  <h2 className="font-heading text-2xl font-bold text-slate-900">
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                     Send us a message
                   </h2>
 
@@ -332,7 +332,7 @@ export const ContactUsPage = () => {
                         value={form.message}
                         onChange={handleChange}
                         required
-                        className="w-full resize-none border border-gray-300 bg-white p-3 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                        className="w-full resize-none rounded-md border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                       />
                     </div>
 
@@ -341,7 +341,7 @@ export const ContactUsPage = () => {
                       variant="primary"
                       size="md"
                       loading={submitting}
-                      className="animate-button !rounded-none"
+                      className="animate-button"
                     >
                       Send Message
                     </Button>
@@ -365,7 +365,7 @@ export const ContactUsPage = () => {
                 Need Help?
               </p>
 
-              <h2 className="mt-3 font-heading text-3xl font-bold text-slate-900">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
                 Frequently Asked Questions
               </h2>
 

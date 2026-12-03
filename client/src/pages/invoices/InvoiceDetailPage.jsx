@@ -171,8 +171,7 @@ export const InvoiceDetailPage = () => {
         path="/invoices"
         noIndex={true}
       />
-      {/* Page heading */}
-      <header className="flex flex-col gap-4 border-b border-slate-200 pb-5  sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
         <div className="flex min-w-0 items-start gap-3">
           <Button
             variant="outline"
@@ -185,19 +184,19 @@ export const InvoiceDetailPage = () => {
 
           <div className="min-w-0">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600  ">
-                <ReceiptText size={19} />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+                <ReceiptText size={18} />
               </span>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-950  sm:text-2xl">
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
                 Invoice details
               </h1>
               <Badge variant={isRefunded ? 'danger' : 'success'} size="xs">
                 {isRefunded ? 'Refunded' : 'Completed'}
               </Badge>
             </div>
-            <p className="text-sm text-slate-500 ">
-              Invoice <span className="font-bold text-slate-700 ">#{bill.invoiceNumber}</span>
-              <span className="mx-2 text-slate-300 ">•</span>
+            <p className="tabular-nums text-sm text-slate-600 dark:text-[#b0b0b0]">
+              Invoice <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">#{bill.invoiceNumber}</span>
+              <span className="mx-2 text-slate-300 dark:text-[#444444]">•</span>
               Issued {formatDateTime(bill.createdAt)}
             </p>
           </div>
@@ -244,48 +243,45 @@ export const InvoiceDetailPage = () => {
         </div>
       </header>
 
-      {/* Invoice overview */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-white p-4   ">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm shadow-orange-500/20">
-            <CircleDollarSign size={21} />
+      <section className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
+        <div className="flex items-center gap-3 rounded-lg border border-orange-200 bg-orange-50/50 p-4 dark:border-orange-500/30 dark:bg-orange-500/10">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-orange-600 text-white">
+            <CircleDollarSign size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-slate-500 ">Grand total</p>
-            <p className="mt-0.5 truncate text-xl font-extrabold tracking-tight text-slate-950 ">
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Grand total</p>
+            <p className="mt-0.5 truncate text-xl font-bold tracking-tight text-slate-900 dark:text-[#f5f5f5]">
               {formatCurrency(bill.grandTotal)}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4  ">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600  ">
+        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-700 dark:bg-[#242424] dark:text-[#d4d4d4]">
             <Package size={20} />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 ">Items on invoice</p>
-            <p className="mt-0.5 text-xl font-extrabold text-slate-950 ">
-              {items.length} <span className="text-sm font-medium text-slate-500">products</span>
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Items on invoice</p>
+            <p className="mt-0.5 text-xl font-bold text-slate-900 dark:text-[#f5f5f5]">
+              {items.length} <span className="text-sm font-medium text-slate-600 dark:text-[#b0b0b0]">products</span>
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4  ">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600  ">
+        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
             <ShieldCheck size={20} />
           </div>
           <div>
-            <p className="text-xs font-semibold text-slate-500 ">Invoice status</p>
-            <p className={`mt-0.5 text-base font-extrabold ${isRefunded ? 'text-rose-600 ' : 'text-emerald-600 '}`}>
+            <p className="text-xs font-medium text-slate-600 dark:text-[#b0b0b0]">Invoice status</p>
+            <p className={`mt-0.5 text-base font-semibold ${isRefunded ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {isRefunded ? 'Refunded' : 'Payment recorded'}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Main invoice surface */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40   ">
-        <div className="h-1.5 bg-gradient-to-r from-orange-500 via-orange-400 to-amber-300" />
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
+        <div className="h-1 bg-orange-600" />
 
-        {/* Store and invoice metadata */}
         <div className="grid grid-cols-1 gap-6 border-b border-slate-100 p-5  sm:grid-cols-[1fr_auto] sm:p-7">
           <div className="flex gap-3">
             {shop?.logo?.url ? (
@@ -359,7 +355,6 @@ export const InvoiceDetailPage = () => {
           </div>
         </div>
 
-        {/* Customer details */}
         {(bill.customerName || bill.customerPhone || bill.notes) && (
           <div className="mx-5 mt-5 grid grid-cols-1 gap-4 rounded-xl border border-orange-100 bg-orange-50/70 p-4   sm:mx-7 sm:grid-cols-2">
             <div>
@@ -385,21 +380,20 @@ export const InvoiceDetailPage = () => {
           </div>
         )}
 
-        {/* Line items */}
         <div className="p-5 sm:p-7">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-extrabold text-slate-950 ">Items purchased</h3>
-              <p className="mt-0.5 text-xs text-slate-500 ">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">Items purchased</h3>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-[#b0b0b0]">
                 Product-wise price and GST breakdown
               </p>
             </div>
-            <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700  ">
+            <span className="rounded-md bg-orange-100 px-2.5 py-1 tabular-nums text-xs font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
               {items.length} {items.length === 1 ? 'item' : 'items'}
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 ">
+          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-[#303030]">
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead>
                 <tr className="bg-slate-50 text-[10px] font-extrabold uppercase tracking-[0.1em] text-slate-500  ">
@@ -447,7 +441,6 @@ export const InvoiceDetailPage = () => {
             </table>
           </div>
 
-          {/* Totals and footer */}
           <div className="mt-6 flex flex-col-reverse gap-6 border-t border-slate-100 pt-5  sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-sm text-sm text-slate-500 ">
               <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600  ">

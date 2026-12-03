@@ -56,10 +56,10 @@ export const ConfirmModal = ({
         </>
       }
     >
-      <div className="flex items-start gap-3 rounded-lg border border-slate-300 bg-slate-200/60 p-4">
+      <div className="flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-3.5 dark:border-[#303030] dark:bg-[#242424]">
         {icons[variant] || icons.danger}
 
-        <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
+        <p className="text-xs leading-relaxed text-slate-700 sm:text-sm dark:text-[#d4d4d4]">
           {message}
         </p>
       </div>

@@ -10,10 +10,8 @@ import {
 
 const router = express.Router();
 
-// Authenticated users (Owner or Billing Cashier) can query Vyapix AI Assistant
 router.post("/chat", flexAuthMiddleware, chatWithAssistant);
 
-// Store Owners can inspect shop daily AI quota and generate AI product packaging images
 router.get("/usage", authMiddleware, getPackagingUsageStatus);
 router.get("/usage/overview", authMiddleware, getAdminAiUsageOverview);
 router.post("/generate-packaging", authMiddleware, generatePackagingImages);

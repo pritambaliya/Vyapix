@@ -1,17 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import {
-  Sparkles,
-  X,
-  Minus,
-  Send,
-  Copy,
-  Check,
-  RotateCcw,
-  AlertCircle,
-  MessageSquare,
-} from 'lucide-react';
+import { Sparkles, X, Minus, Send, Copy, Check, RotateCcw, AlertCircle, MessageSquare } from 'lucide-react';
 import aiService from '../../services/aiService';
 import MarkdownMessage from './MarkdownMessage';
 
@@ -40,14 +30,12 @@ export const VyapixAssistant = () => {
 
   const isBillingRoute = location.pathname.startsWith('/billing');
 
-  // Auto-scroll to latest message or typing state
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, loading, isOpen]);
 
-  // Focus input slightly after opening chat window
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
@@ -128,7 +116,6 @@ export const VyapixAssistant = () => {
       setCopiedId(msg.id);
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
-      // Ignore clipboard failures
     }
   };
 
@@ -147,14 +134,12 @@ export const VyapixAssistant = () => {
 
   return createPortal(
     <>
-      {/* Floating Launcher Button */}
       {!isOpen && (
         <div
           className={`group fixed right-4 z-[150] sm:right-5 ${
             isBillingRoute ? 'bottom-24' : 'bottom-5'
           }`}
         >
-          {/* Tooltip */}
           <span className="pointer-events-none absolute right-full top-1/2 mr-2.5 hidden -translate-y-1/2 whitespace-nowrap rounded-lg border border-orange-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 opacity-0 shadow-md transition-opacity group-hover:opacity-100 dark:border-[#383838] dark:bg-[#222222] dark:text-[#F5F5F5] sm:block">
             Ask Vyapix AI
           </span>
@@ -174,13 +159,11 @@ export const VyapixAssistant = () => {
         </div>
       )}
 
-      {/* ChatGPT-inspired Floating Assistant Panel */}
       {isOpen && (
         <aside
           aria-label="Vyapix AI Assistant"
           className="fixed bottom-3 right-3 z-[150] flex h-[min(600px,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-2xl dark:border-[#303030] dark:bg-[#1A1A1A] dark:shadow-[0_0_32px_rgba(255,140,0,0.12)] sm:bottom-5 sm:right-5 sm:w-[400px]"
         >
-          {/* Header */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-orange-100 bg-orange-50/70 px-4 py-3 dark:border-[#303030] dark:bg-[#222222]">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white shadow-xs dark:shadow-[0_0_16px_rgba(255,140,0,0.35)]">
@@ -233,7 +216,6 @@ export const VyapixAssistant = () => {
             </div>
           </div>
 
-          {/* Scrollable Messages Area */}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {messages.length === 0 ? (
               <div className="space-y-4 py-2">
@@ -316,7 +298,6 @@ export const VyapixAssistant = () => {
               })
             )}
 
-            {/* Loading / Typing Bubble */}
             {loading && (
               <div className="flex justify-start">
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 dark:border-[#303030] dark:bg-[#242424] dark:text-[#B0B0B0]">
@@ -330,7 +311,6 @@ export const VyapixAssistant = () => {
               </div>
             )}
 
-            {/* Error Banner */}
             {errorMsg && (
               <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -341,7 +321,6 @@ export const VyapixAssistant = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Fixed Bottom Input */}
           <div className="shrink-0 border-t border-slate-200 bg-white p-3 dark:border-[#303030] dark:bg-[#1E1E1E]">
             <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-500/15 dark:border-[#383838] dark:bg-[#262626]">
               <textarea

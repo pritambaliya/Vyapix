@@ -1,10 +1,6 @@
 import api from './api';
 
 export const authService = {
-  /**
-   * Register a new Owner along with Shop details and optional Logo
-   * Uses multipart/form-data
-   */
   async registerOwner(formData) {
     const response = await api.post('/auth/register', formData, {
       headers: {
@@ -14,49 +10,66 @@ export const authService = {
     return response.data;
   },
 
-  /**
-   * Log in as Store Owner with email, password, and Turnstile CAPTCHA token
-   */
-  async loginOwner(email, password, turnstileToken) {
+  async getLoginCaptcha(previousCaptchaId) {
+    const params = previousCaptchaId ? { previousCaptchaId } : undefined;
+    const response = await api.get('/auth/captcha', { params });
+    return response.data;
+  },
+
+  async loginOwner(email, password, { captchaId, captchaInput } = {}) {
     const response = await api.post('/auth/login', {
       email,
       password,
-      turnstileToken,
+      captchaId,
+      captchaInput,
     });
     return response.data;
   },
 
-  /**
-   * Get current authenticated Store Owner profile
-   */
   async getOwnerProfile() {
     const response = await api.get('/auth/me');
     return response.data;
   },
 
-  /**
-   * Log in as Sub-Account / Billing Operator with billingCode, password, and Turnstile CAPTCHA token
-   */
-  async loginBilling(billingCode, password, turnstileToken) {
+  async loginBilling(billingCode, password, { captchaId, captchaInput } = {}) {
     const response = await api.post('/billing-accounts/login', {
       billingCode,
       password,
-      turnstileToken,
+      captchaId,
+      captchaInput,
     });
     return response.data;
   },
 
-  /**
-   * Get current authenticated Billing Operator profile
-   */
   async getBillingProfile() {
     const response = await api.get('/billing-accounts/me');
     return response.data;
   },
 
-  /**
-   * Log out (clears both owner and billing cookies)
-   */
+  async requestPasswordResetOtp(email) {
+    const response = await api.post('/auth/forgot-password/request-otp', {
+      email,
+    });
+    return response.data;
+  },
+
+  async verifyPasswordResetOtp(email, otp) {
+    const response = await api.post('/auth/forgot-password/verify-otp', {
+      email,
+      otp,
+    });
+    return response.data;
+  },
+
+  async resetOwnerPassword({ resetToken, newPassword, confirmPassword }) {
+    const response = await api.post('/auth/forgot-password/reset-password', {
+      resetToken,
+      newPassword,
+      confirmPassword,
+    });
+    return response.data;
+  },
+
   async logout() {
     const response = await api.post('/auth/logout');
     return response.data;

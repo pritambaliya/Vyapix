@@ -249,7 +249,6 @@ export const updateBrandProduct = async (req, res) => {
 
         const { mainProductId, brandName, name } = req.body;
 
-        // Validate new main product if supplied
         if (mainProductId !== undefined) {
             if (!mongoose.Types.ObjectId.isValid(mainProductId)) {
                 return res.status(400).json({
@@ -277,7 +276,6 @@ export const updateBrandProduct = async (req, res) => {
             brandProduct.mainProductId = mainProductId;
         }
 
-        // Update product name
         if (name !== undefined) {
             if (!name.trim()) {
                 return res.status(400).json({
@@ -289,12 +287,10 @@ export const updateBrandProduct = async (req, res) => {
             brandProduct.name = name.trim();
         }
 
-        // Update brand name
         if (brandName !== undefined) {
             brandProduct.brandName = brandName.trim() || "Unbranded";
         }
 
-        // Upload new image to Cloudinary
         if (req.file) {
             try {
                 const result = await uploadToCloudinary(

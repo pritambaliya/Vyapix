@@ -1,17 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Sparkles,
-  X,
-  Download,
-  RefreshCw,
-  Check,
-  AlertCircle,
-  Loader2,
-  Image as ImageIcon,
-  Gauge,
-  Clock,
-} from 'lucide-react';
+import { Sparkles, X, Download, RefreshCw, Check, AlertCircle, Loader2, Image as ImageIcon, Gauge, Clock} from 'lucide-react';
 import Button from '../common/Button';
 import aiService from '../../services/aiService';
 import { useToast } from '../../context/ToastContext';
@@ -39,7 +28,6 @@ const dataUrlToUploadFile = async (dataUrl, baseName) => {
     });
   }
 
-  // Re-encode to WEBP/JPEG via canvas so file stays comfortably below server 2MB upload limit
   const bitmapUrl = URL.createObjectURL(rawBlob);
   try {
     const img = await new Promise((resolve, reject) => {
@@ -103,7 +91,6 @@ export const PackagingGeneratorModal = ({
         setUsage(res.data.usage);
       }
     } catch {
-      // Non-blocking: generation endpoint still enforces authoritative quotas server-side
     } finally {
       setUsageLoading(false);
     }
@@ -264,7 +251,6 @@ export const PackagingGeneratorModal = ({
         className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl dark:border-[#303030] dark:bg-[#1E1E1E]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-orange-100 bg-orange-50/60 px-5 py-4 dark:border-[#303030] dark:bg-[#222222]">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white shadow-xs">
@@ -291,9 +277,7 @@ export const PackagingGeneratorModal = ({
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
-          {/* Shop Daily Quota Banner */}
           <div className="rounded-xl border border-orange-100 bg-orange-50/40 px-4 py-3 dark:border-[#303030] dark:bg-[#252525]">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-[#F5F5F5]">
@@ -348,7 +332,6 @@ export const PackagingGeneratorModal = ({
             </div>
           )}
 
-          {/* Prompt Inputs */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-[#D4D4D4]">
@@ -415,7 +398,6 @@ export const PackagingGeneratorModal = ({
             </Button>
           </div>
 
-          {/* Error Banner */}
           {errorMsg && (
             <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -423,7 +405,6 @@ export const PackagingGeneratorModal = ({
             </div>
           )}
 
-          {/* Single Image Preview */}
           {loading ? (
             <div className="mx-auto flex aspect-square w-full max-w-[300px] animate-pulse flex-col items-center justify-center rounded-2xl border border-orange-100 bg-orange-50/50 dark:border-[#303030] dark:bg-[#262626]">
               <Loader2 className="h-7 w-7 animate-spin text-orange-500" />
@@ -467,7 +448,6 @@ export const PackagingGeneratorModal = ({
             </div>
           )}
 
-          {/* Replace Existing Image Confirmation */}
           {confirmOverwrite && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
               <span className="font-medium">
@@ -497,7 +477,6 @@ export const PackagingGeneratorModal = ({
           )}
         </div>
 
-        {/* Footer */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-3.5 dark:border-[#303030] dark:bg-[#222222]">
           <Button
             type="button"

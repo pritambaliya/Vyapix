@@ -87,32 +87,28 @@ useEffect(() => {
 
   return (
 <header
-  className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+  className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
     scrolled
-      ? 'border-transparent bg-transparent backdrop-blur-sm'
-      : 'border-slate-100 bg-white shadow-s'
+      ? 'border-slate-200 bg-white/95 backdrop-blur-sm shadow-xs'
+      : 'border-slate-200/80 bg-white'
   }`}
 >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
 
-        {/* Header */}
         <div className="flex h-[85px] items-center justify-between">
 
-          {/* Logo */}
           <Link
             to="/"
-            className="shrink-0"
+            className="inline-flex shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
             onClick={closeMobileMenu}
           >
             <BrandLogo
-              to="/"
               size="md"
               showBadge
               badgeText="Retail ERP"
             />
           </Link>
 
-          {/* Desktop Navigation */}
           <nav className="ml-8 hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => {
               if (link.dropdown) {
@@ -127,7 +123,7 @@ useEffect(() => {
                   >
                     <button
                       type="button"
-                      className={`flex items-center gap-1 rounded-lg px-3 py-2.5 font-sans text-[14px] font-medium transition-colors ${
+                      className={`flex items-center gap-1 rounded-md px-3 py-2 text-[14px] font-medium transition-colors ${
                         isDropdownActive
                           ? 'text-orange-600'
                           : 'text-slate-700 hover:text-orange-600'
@@ -142,9 +138,8 @@ useEffect(() => {
                       />
                     </button>
 
-                    {/* Desktop Dropdown */}
                     <div className="invisible absolute left-0 top-full z-50 translate-y-2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-                      <div className="w-60 rounded-xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/50">
+                      <div className="w-60 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
                         {link.items.map((item) => {
                           const active = isLinkActive(item.path);
 
@@ -152,10 +147,10 @@ useEffect(() => {
                             <Link
                               key={item.path}
                               to={item.path}
-                              className={`block rounded-lg px-3.5 py-2.5 font-sans text-[14px] transition-colors ${
+                              className={`block rounded-md px-3 py-2 text-[14px] transition-colors ${
                                 active
                                   ? 'bg-orange-50 font-semibold text-orange-600'
-                                  : 'text-slate-600 hover:bg-orange-50 hover:text-orange-600'
+                                  : 'font-medium text-slate-700 hover:bg-orange-50 hover:text-orange-600'
                               }`}
                             >
                               {item.name}
@@ -176,7 +171,7 @@ useEffect(() => {
                   to={link.path}
                   onClick={closeMobileMenu}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`rounded-lg px-3 py-2.5 font-sans text-[14px] font-medium transition-colors ${
+                  className={`rounded-md px-3 py-2 text-[14px] font-medium transition-colors ${
                     isActive
                       ? 'text-orange-600'
                       : 'text-slate-700 hover:text-orange-600'
@@ -188,13 +183,12 @@ useEffect(() => {
             })}
           </nav>
 
-          {/* Desktop Actions */}
           <div className="ml-auto hidden items-center gap-3 lg:flex">
 
             {!isAuthenticated && (
               <Link
                 to="/login"
-                className="px-2 font-sans text-[14px] font-semibold text-slate-700 transition-colors hover:text-orange-600"
+                className="px-2.5 py-1.5 text-[14px] font-semibold text-slate-700 transition-colors hover:text-orange-600"
               >
                 Login
               </Link>
@@ -214,7 +208,7 @@ useEffect(() => {
             ) : (
               <Link
                 to="/register"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-orange-500 px-5 font-sans text-[14px] font-semibold text-white shadow-sm transition-all hover:bg-orange-600 hover:shadow-md"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-orange-600 px-4 text-[14px] font-semibold text-white transition-colors hover:bg-orange-700"
               >
                 Start Free
               </Link>
@@ -222,11 +216,10 @@ useEffect(() => {
 
           </div>
 
-          {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -239,7 +232,6 @@ useEffect(() => {
 
         </div>
 
-        {/* Mobile Navigation */}
         {mobileMenuOpen && (
           <div className="border-t border-slate-100 py-4 lg:hidden">
             <nav className="flex flex-col">
@@ -254,7 +246,6 @@ useEffect(() => {
                   return (
                     <div key={link.name}>
 
-                      {/* Mobile Dropdown Header */}
                       <button
                         type="button"
                         onClick={() =>
@@ -277,7 +268,6 @@ useEffect(() => {
                         />
                       </button>
 
-                      {/* Mobile Dropdown Items */}
                       {isOpen && (
                         <div className="ml-3 border-l border-orange-100 pl-3">
                           {link.items.map((item) => {
@@ -324,7 +314,6 @@ useEffect(() => {
                 );
               })}
 
-              {/* Mobile Actions */}
               <div className="mt-3 border-t border-slate-100 pt-3">
 
                 {!isAuthenticated && (
@@ -341,7 +330,7 @@ useEffect(() => {
                   <Link
                     to={isOwner ? '/dashboard' : '/billing'}
                     onClick={closeMobileMenu}
-                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 font-sans text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                    className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md bg-orange-600 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
                   >
                     {isOwner ? 'Dashboard' : 'Open POS'}
                     <ArrowRight size={17} />
@@ -350,7 +339,7 @@ useEffect(() => {
                   <Link
                     to="/register"
                     onClick={closeMobileMenu}
-                    className="mt-2 flex h-11 w-full items-center justify-center rounded-lg bg-orange-500 font-sans text-sm font-semibold text-white transition-colors hover:bg-orange-600"
+                    className="mt-2 flex h-10 w-full items-center justify-center rounded-md bg-orange-600 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
                   >
                     Start Free
                   </Link>

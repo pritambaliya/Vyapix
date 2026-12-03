@@ -17,7 +17,6 @@ const boldFont = path.join(
     "../fonts/NotoSans-Bold.ttf"
 );
 
-
 const downloadImage = (url) => {
     return new Promise((resolve, reject) => {
 
@@ -51,7 +50,6 @@ const downloadImage = (url) => {
         }).on("error", reject);
     });
 };
-
 
 const generateThermalInvoice = async (
     bill,
@@ -100,8 +98,7 @@ const generateThermalInvoice = async (
         ).toFixed(2)}`;
     };
 
-
-    const center = (
+const center = (
         text,
         size = 9,
         bold = false
@@ -126,8 +123,7 @@ const generateThermalInvoice = async (
             );
     };
 
-
-    const divider = () => {
+const divider = () => {
         doc
             .moveDown(0.5)
             .moveTo(
@@ -159,7 +155,6 @@ const generateThermalInvoice = async (
             )
             .fillColor("#000000");
 
-        // Label
         doc.text(
             label,
             LEFT,
@@ -169,7 +164,6 @@ const generateThermalInvoice = async (
             }
         );
 
-        // Amount
         doc.text(
             value,
             120,
@@ -241,8 +235,7 @@ const generateThermalInvoice = async (
         );
     }
 
-
-    divider();
+divider();
 
     center(
         "TAX INVOICE",
@@ -264,8 +257,7 @@ const generateThermalInvoice = async (
         ).toLocaleString("en-IN")
     );
 
-
-    if (billingAccount) {
+if (billingAccount) {
 
         row(
             "Counter",
@@ -278,8 +270,7 @@ const generateThermalInvoice = async (
         );
     }
 
-
-    if (bill.customerName) {
+if (bill.customerName) {
 
         row(
             "Customer",
@@ -287,8 +278,7 @@ const generateThermalInvoice = async (
         );
     }
 
-
-    if (bill.customerPhone) {
+if (bill.customerPhone) {
 
         row(
             "Phone",
@@ -296,18 +286,15 @@ const generateThermalInvoice = async (
         );
     }
 
-
-    divider();
+divider();
 
     const headerY = doc.y;
 
-
-    doc
+doc
         .font("Noto-Bold")
         .fontSize(8.5);
 
-
-    doc.text(
+doc.text(
         "ITEM",
         LEFT,
         headerY,
@@ -316,8 +303,7 @@ const generateThermalInvoice = async (
         }
     );
 
-
-    doc.text(
+doc.text(
         "QTY",
         127,
         headerY,
@@ -327,8 +313,7 @@ const generateThermalInvoice = async (
         }
     );
 
-
-    doc.text(
+doc.text(
         "AMOUNT",
         157,
         headerY,
@@ -338,12 +323,10 @@ const generateThermalInvoice = async (
         }
     );
 
-
-    doc.y =
+doc.y =
         headerY + 16;
 
-
-    divider();
+divider();
 
     bill.items.forEach((item) => {
 
@@ -362,8 +345,7 @@ const generateThermalInvoice = async (
         const gstRate =
             Number(item.gstRate || 0);
 
-
-        const itemY = doc.y;
+const itemY = doc.y;
 
         doc
             .font("Noto-Bold")
@@ -404,8 +386,7 @@ const generateThermalInvoice = async (
                 }
             );
 
-
-        const nameHeight =
+const nameHeight =
             doc.heightOfString(
                 name,
                 {
@@ -413,8 +394,7 @@ const generateThermalInvoice = async (
                 }
             );
 
-
-        doc.y =
+doc.y =
             itemY +
             nameHeight +
             2;
@@ -432,8 +412,7 @@ const generateThermalInvoice = async (
                 }
             );
 
-
-        doc.text(
+doc.text(
             `GST ${gstRate}%`,
             127,
             doc.y,
@@ -443,16 +422,14 @@ const generateThermalInvoice = async (
             }
         );
 
-
-        doc.y += 15;
+doc.y += 15;
 
         doc.fillColor("#000000");
     });
 
     divider();
 
-
-    row(
+row(
         "Subtotal",
         money(bill.subtotal)
     );
@@ -467,14 +444,11 @@ const generateThermalInvoice = async (
         money(bill.discount)
     );
 
+doc.moveDown(0.3);
 
-    doc.moveDown(0.3);
+const totalY = doc.y;
 
-
-    const totalY = doc.y;
-
-
-    doc
+doc
         .roundedRect(
             LEFT,
             totalY,
@@ -485,8 +459,7 @@ const generateThermalInvoice = async (
         .fillColor("#111111")
         .fill();
 
-
-    doc
+doc
         .font("Noto-Bold")
         .fontSize(11)
         .fillColor("#FFFFFF")
@@ -499,8 +472,7 @@ const generateThermalInvoice = async (
             }
         );
 
-
-    doc.text(
+doc.text(
         money(bill.grandTotal),
         105,
         totalY + 9,
@@ -510,12 +482,10 @@ const generateThermalInvoice = async (
         }
     );
 
-
-    doc.y =
+doc.y =
         totalY + 48;
 
-
-    center(
+center(
         `Payment: ${
             bill.paymentMethod
                 ? bill.paymentMethod.toUpperCase()
@@ -534,8 +504,7 @@ const generateThermalInvoice = async (
         8
     );
 
-
-    if (bill.notes) {
+if (bill.notes) {
 
         divider();
 
@@ -584,9 +553,7 @@ const generateThermalInvoice = async (
         true
     );
 
-
-    doc.end();
+doc.end();
 };
-
 
 export default generateThermalInvoice;

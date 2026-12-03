@@ -139,54 +139,53 @@ export const ProfilePage = () => {
   };
 
   const sectionHeading =
-    'text-sm font-bold text-slate-900';
+    'text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]';
 
   const sectionDescription =
-    'mt-1 text-xs leading-relaxed text-slate-500';
+    'mt-1 text-xs leading-relaxed text-slate-600 dark:text-[#b0b0b0]';
 
   const detailCard =
-    'rounded-xl border border-orange-100 bg-[#FFFEFC] p-4 transition-colors hover:border-orange-200';
+    'rounded-md border border-slate-200 bg-slate-50 p-4 transition-colors hover:border-slate-300 dark:border-[#303030] dark:bg-[#242424] dark:hover:border-[#404040]';
 
   const detailLabel =
-    'text-[10px] font-semibold uppercase tracking-wider text-slate-400';
+    'text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-[#9ca3af]';
 
   const detailValue =
-    'mt-1 break-words text-sm font-semibold text-slate-800';
+    'mt-1 break-words text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]';
 
   return (
-    <div className="mx-auto min-h-full max-w-4xl space-y-6 bg-[#FFFDF9] pb-6">
+    <div className="mx-auto min-h-full max-w-4xl space-y-5 pb-6 text-slate-900 dark:text-[#f5f5f5]">
       <SEO
         title="Shop Profile | Vyapix"
         description="Manage your shop profile, logo, contact details, and GST information."
         path="/profile"
         noIndex={true}
       />
-      {/* Page Header */}
-      <div className="flex flex-col gap-3 border-b border-orange-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
         <div>
-          <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-              <Store size={19} />
+          <div className="mb-1.5 flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+              <Store size={18} />
             </div>
 
-            <span className="text-xs font-semibold uppercase tracking-wider text-orange-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
               Store Management
             </span>
           </div>
 
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
             Store Settings
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600 dark:text-[#b0b0b0]">
             Manage your business profile, store branding, and account details.
           </p>
         </div>
 
-        <div className="flex w-fit items-center gap-2 rounded-lg border border-orange-100 bg-white px-3 py-2 shadow-sm">
+        <div className="flex w-fit items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 dark:border-[#303030] dark:bg-[#1e1e1e]">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
 
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-medium text-slate-700 dark:text-[#d4d4d4]">
             {isOwner ? 'Owner Access' : 'Cashier Access'}
           </span>
         </div>
@@ -194,25 +193,24 @@ export const ProfilePage = () => {
 
       {isOwner ? (
         <div className="space-y-5">
-          {/* Business Information */}
           <Card
             title="Business Information"
             subtitle="Manage the details displayed on your store invoices."
             icon={Store}
           >
             <form onSubmit={handleSaveShop} className="space-y-5">
-              <div className="rounded-xl border border-orange-100 bg-orange-50/50 p-4">
+              <div className="rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#242424]">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-orange-600 shadow-sm">
-                    <Building size={17} />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-orange-600 dark:border-[#383838] dark:bg-[#1e1e1e] dark:text-orange-400">
+                    <Building size={16} />
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className={sectionHeading}>
                       Your business identity
                     </h3>
 
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    <p className={sectionDescription}>
                       Keep your store details accurate for customer bills and
                       business records.
                     </p>
@@ -282,15 +280,14 @@ export const ProfilePage = () => {
             </form>
           </Card>
 
-          {/* Store Logo */}
           <Card
             title="Store Branding"
             subtitle="Customize your business identity on printable invoices."
             icon={Building}
           >
             <div className="space-y-5">
-              <div className="flex flex-col gap-5 rounded-xl border border-orange-100 bg-[#FFFEFC] p-4 sm:flex-row sm:items-center">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-100 bg-orange-50">
+              <div className="flex flex-col gap-5 rounded-md border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center dark:border-[#303030] dark:bg-[#242424]">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white dark:border-[#383838] dark:bg-[#1e1e1e]">
                   {logoPreview ? (
                     <img
                       src={logoPreview}
@@ -298,9 +295,9 @@ export const ProfilePage = () => {
                       className="h-full w-full object-contain p-2"
                     />
                   ) : (
-                    <div className="flex flex-col items-center gap-1 text-orange-400">
-                      <Store size={30} />
-                      <span className="text-[9px] font-semibold uppercase tracking-wider">
+                    <div className="flex flex-col items-center gap-1 text-orange-500">
+                      <Store size={28} />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider">
                         No Logo
                       </span>
                     </div>
@@ -308,7 +305,7 @@ export const ProfilePage = () => {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-slate-800">
+                  <h3 className={sectionHeading}>
                     Business Logo
                   </h3>
 
@@ -319,7 +316,7 @@ export const ProfilePage = () => {
 
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <label
-                      className={`inline-flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-orange-600 ${
+                      className={`inline-flex h-8 cursor-pointer items-center gap-2 rounded-md bg-orange-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-orange-700 ${
                         logoLoading
                           ? 'pointer-events-none cursor-not-allowed opacity-60'
                           : ''
@@ -365,23 +362,22 @@ export const ProfilePage = () => {
             </div>
           </Card>
 
-          {/* Owner Account */}
           <Card
             title="Owner Account"
             subtitle="View the identity and role associated with your account."
             icon={ShieldCheck}
           >
-            <div className="mb-4 flex items-start gap-3 rounded-xl border border-orange-100 bg-orange-50/50 p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
-                <ShieldCheck size={19} />
+            <div className="mb-4 flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#242424]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-orange-600 dark:border-[#383838] dark:bg-[#1e1e1e] dark:text-orange-400">
+                <ShieldCheck size={18} />
               </div>
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-semibold text-slate-800">
+                <h3 className={sectionHeading}>
                   Administrator Account
                 </h3>
 
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                <p className={sectionDescription}>
                   Your owner account manages the store and its business
                   configuration.
                 </p>
@@ -426,23 +422,22 @@ export const ProfilePage = () => {
           </Card>
         </div>
       ) : (
-        /* Cashier Profile */
         <Card
           title="Cashier Account"
           subtitle="View your counter identity and assigned billing credentials."
           icon={User}
         >
-          <div className="mb-4 flex items-start gap-3 rounded-xl border border-orange-100 bg-orange-50/50 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
-              <User size={19} />
+          <div className="mb-4 flex items-start gap-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#242424]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-orange-600 dark:border-[#383838] dark:bg-[#1e1e1e] dark:text-orange-400">
+              <User size={18} />
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-slate-800">
+              <h3 className={sectionHeading}>
                 Cashier Profile
               </h3>
 
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <p className={sectionDescription}>
                 Your account information and assigned billing identification.
               </p>
             </div>
@@ -465,7 +460,7 @@ export const ProfilePage = () => {
 
             <div className={detailCard}>
               <span className={detailLabel}>Billing Code</span>
-              <p className="mt-1 break-words font-mono text-sm font-bold text-orange-600">
+              <p className="mt-1 break-words tabular-nums text-sm font-bold text-orange-600 dark:text-orange-400">
                 {user?.billingCode || 'Not assigned'}
               </p>
             </div>
@@ -480,7 +475,6 @@ export const ProfilePage = () => {
         </Card>
       )}
 
-      {/* Footer */}
       <div className="flex items-center justify-center gap-2 py-2 text-center">
         <ShieldCheck size={14} className="text-orange-400" />
 

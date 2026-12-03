@@ -5,13 +5,6 @@ import MainProduct from "../models/ProductModel/mainProduct.model.js";
 import BrandProduct from "../models/ProductModel/brandProduct.model.js";
 import Product from "../models/ProductModel/product.model.js";
 
-
-// ======================================================
-// HELPERS
-// ======================================================
-
-// Change this helper if your authMiddleware attaches
-// the owner to a different property.
 const getOwnerId = (req) => {
     return (
         req.owner?._id ||
@@ -22,7 +15,6 @@ const getOwnerId = (req) => {
     );
 };
 
-
 const sendError = (res, error, message = "Something went wrong") => {
     console.error(message, error);
 
@@ -32,20 +24,13 @@ const sendError = (res, error, message = "Something went wrong") => {
     });
 };
 
-
 const isValidId = (id) => {
     return mongoose.Types.ObjectId.isValid(id);
 };
 
-
 const getIdParam = (req) => {
     return req.params.id;
 };
-
-
-// ======================================================
-// 1. ARCHIVE CATEGORY
-// ======================================================
 
 export const archiveCategory = async (req, res) => {
     try {
@@ -90,16 +75,13 @@ export const archiveCategory = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Archive category
                 category.isActive = false;
                 category.deactivatedBy = "SELF";
                 category.deactivatedAt = new Date();
 
                 await category.save({ session });
 
-
-                // Find all main products
-                const mainProducts = await MainProduct.find({
+const mainProducts = await MainProduct.find({
                     categoryId: category._id,
                     ownerId,
                     isActive: true,
@@ -109,9 +91,7 @@ export const archiveCategory = async (req, res) => {
                     (item) => item._id
                 );
 
-
-                // Archive active main products
-                await MainProduct.updateMany(
+await MainProduct.updateMany(
                     {
                         _id: { $in: mainProductIds },
                         ownerId,
@@ -127,9 +107,7 @@ export const archiveCategory = async (req, res) => {
                     { session }
                 );
 
-
-                // Find all brand products under this category
-                const brandProducts = await BrandProduct.find({
+const brandProducts = await BrandProduct.find({
                     ownerId,
                     isActive: true,
                     mainProductId: { $in: mainProductIds },
@@ -139,9 +117,7 @@ export const archiveCategory = async (req, res) => {
                     (item) => item._id
                 );
 
-
-                // Archive active brand products
-                await BrandProduct.updateMany(
+await BrandProduct.updateMany(
                     {
                         _id: { $in: brandProductIds },
                         ownerId,
@@ -157,9 +133,7 @@ export const archiveCategory = async (req, res) => {
                     { session }
                 );
 
-
-                // Archive active inventory products
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         isActive: true,
@@ -190,11 +164,6 @@ export const archiveCategory = async (req, res) => {
         return sendError(res, error, "Failed to archive category");
     }
 };
-
-
-// ======================================================
-// 2. ARCHIVE MAIN PRODUCT
-// ======================================================
 
 export const archiveMainProduct = async (req, res) => {
     try {
@@ -252,16 +221,13 @@ export const archiveMainProduct = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Archive main product
                 mainProduct.isActive = false;
                 mainProduct.deactivatedBy = "SELF";
                 mainProduct.deactivatedAt = new Date();
 
                 await mainProduct.save({ session });
 
-
-                // Find active brand products
-                const brandProducts = await BrandProduct.find({
+const brandProducts = await BrandProduct.find({
                     mainProductId: mainProduct._id,
                     ownerId,
                     isActive: true,
@@ -271,9 +237,7 @@ export const archiveMainProduct = async (req, res) => {
                     (item) => item._id
                 );
 
-
-                // Archive brand products
-                await BrandProduct.updateMany(
+await BrandProduct.updateMany(
                     {
                         _id: { $in: brandProductIds },
                         ownerId,
@@ -289,9 +253,7 @@ export const archiveMainProduct = async (req, res) => {
                     { session }
                 );
 
-
-                // Archive inventory products
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         mainProductId: mainProduct._id,
@@ -322,11 +284,6 @@ export const archiveMainProduct = async (req, res) => {
         return sendError(res, error, "Failed to archive main product");
     }
 };
-
-
-// ======================================================
-// 3. ARCHIVE BRAND PRODUCT
-// ======================================================
 
 export const archiveBrandProduct = async (req, res) => {
     try {
@@ -384,16 +341,13 @@ export const archiveBrandProduct = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Archive brand product
                 brandProduct.isActive = false;
                 brandProduct.deactivatedBy = "SELF";
                 brandProduct.deactivatedAt = new Date();
 
                 await brandProduct.save({ session });
 
-
-                // Archive related inventory products
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         brandProductId: brandProduct._id,
@@ -424,11 +378,6 @@ export const archiveBrandProduct = async (req, res) => {
         return sendError(res, error, "Failed to archive brand product");
     }
 };
-
-
-// ======================================================
-// 4. ARCHIVE PRODUCT
-// ======================================================
 
 export const archiveProduct = async (req, res) => {
     try {
@@ -468,7 +417,6 @@ export const archiveProduct = async (req, res) => {
             });
         }
 
-        // Verify that all parents are active
         const [category, mainProduct, brandProduct] = await Promise.all([
             Category.findOne({
                 _id: product.categoryId,
@@ -511,11 +459,6 @@ export const archiveProduct = async (req, res) => {
         return sendError(res, error, "Failed to archive product");
     }
 };
-
-
-// ======================================================
-// 5. RESTORE CATEGORY
-// ======================================================
 
 export const restoreCategory = async (req, res) => {
     try {
@@ -560,16 +503,13 @@ export const restoreCategory = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Restore category
                 category.isActive = true;
                 category.deactivatedBy = null;
                 category.deactivatedAt = null;
 
                 await category.save({ session });
 
-
-                // Find main products under this category (to scope brand product restore)
-                const categoryMainProducts = await MainProduct.find({
+const categoryMainProducts = await MainProduct.find({
                     categoryId: category._id,
                     $or: [{ ownerId: null }, { ownerId }],
                 })
@@ -579,7 +519,6 @@ export const restoreCategory = async (req, res) => {
                     (item) => item._id
                 );
 
-                // Restore only main products archived by this category
                 await MainProduct.updateMany(
                     {
                         categoryId: category._id,
@@ -597,9 +536,7 @@ export const restoreCategory = async (req, res) => {
                     { session }
                 );
 
-
-                // Restore only brand products archived by this category
-                await BrandProduct.updateMany(
+await BrandProduct.updateMany(
                     {
                         ownerId,
                         mainProductId: { $in: categoryMainProductIds },
@@ -616,9 +553,7 @@ export const restoreCategory = async (req, res) => {
                     { session }
                 );
 
-
-                // Restore only inventory products archived by this category
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         categoryId: category._id,
@@ -650,11 +585,6 @@ export const restoreCategory = async (req, res) => {
         return sendError(res, error, "Failed to restore category");
     }
 };
-
-
-// ======================================================
-// 6. RESTORE MAIN PRODUCT
-// ======================================================
 
 export const restoreMainProduct = async (req, res) => {
     try {
@@ -719,16 +649,13 @@ export const restoreMainProduct = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Restore main product
                 mainProduct.isActive = true;
                 mainProduct.deactivatedBy = null;
                 mainProduct.deactivatedAt = null;
 
                 await mainProduct.save({ session });
 
-
-                // Find child brand products archived by this main product
-                const brandProducts = await BrandProduct.find({
+const brandProducts = await BrandProduct.find({
                     mainProductId: mainProduct._id,
                     ownerId,
                     isActive: false,
@@ -739,9 +666,7 @@ export const restoreMainProduct = async (req, res) => {
                     (item) => item._id
                 );
 
-
-                // Restore those brand products
-                await BrandProduct.updateMany(
+await BrandProduct.updateMany(
                     {
                         _id: { $in: brandProductIds },
                         ownerId,
@@ -758,9 +683,7 @@ export const restoreMainProduct = async (req, res) => {
                     { session }
                 );
 
-
-                // Restore products archived by this main product
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         mainProductId: mainProduct._id,
@@ -792,11 +715,6 @@ export const restoreMainProduct = async (req, res) => {
         return sendError(res, error, "Failed to restore main product");
     }
 };
-
-
-// ======================================================
-// 7. RESTORE BRAND PRODUCT
-// ======================================================
 
 export const restoreBrandProduct = async (req, res) => {
     try {
@@ -861,16 +779,13 @@ export const restoreBrandProduct = async (req, res) => {
         try {
             await session.withTransaction(async () => {
 
-                // Restore brand product
                 brandProduct.isActive = true;
                 brandProduct.deactivatedBy = null;
                 brandProduct.deactivatedAt = null;
 
                 await brandProduct.save({ session });
 
-
-                // Restore only products archived by this brand product
-                await Product.updateMany(
+await Product.updateMany(
                     {
                         ownerId,
                         brandProductId: brandProduct._id,
@@ -902,11 +817,6 @@ export const restoreBrandProduct = async (req, res) => {
         return sendError(res, error, "Failed to restore brand product");
     }
 };
-
-
-// ======================================================
-// 8. RESTORE PRODUCT
-// ======================================================
 
 export const restoreProduct = async (req, res) => {
     try {
@@ -953,7 +863,6 @@ export const restoreProduct = async (req, res) => {
             });
         }
 
-        // Verify all parent records are active
         const [category, mainProduct, brandProduct] = await Promise.all([
             Category.findOne({
                 _id: product.categoryId,
@@ -996,11 +905,6 @@ export const restoreProduct = async (req, res) => {
         return sendError(res, error, "Failed to restore product");
     }
 };
-
-
-// ======================================================
-// 9. PERMANENT DELETE CATEGORY
-// ======================================================
 
 export const permanentDeleteCategory = async (req, res) => {
     const session = await mongoose.startSession();
@@ -1055,9 +959,7 @@ export const permanentDeleteCategory = async (req, res) => {
                 (item) => item._id
             );
 
-
-            // Delete inventory products
-            await Product.deleteMany(
+await Product.deleteMany(
                 {
                     ownerId,
                     categoryId: category._id,
@@ -1065,9 +967,7 @@ export const permanentDeleteCategory = async (req, res) => {
                 { session }
             );
 
-
-            // Delete brand products
-            await BrandProduct.deleteMany(
+await BrandProduct.deleteMany(
                 {
                     _id: { $in: brandProductIds },
                     ownerId,
@@ -1075,9 +975,7 @@ export const permanentDeleteCategory = async (req, res) => {
                 { session }
             );
 
-
-            // Delete main products
-            await MainProduct.deleteMany(
+await MainProduct.deleteMany(
                 {
                     _id: { $in: mainProductIds },
                     ownerId,
@@ -1085,9 +983,7 @@ export const permanentDeleteCategory = async (req, res) => {
                 { session }
             );
 
-
-            // Delete category
-            await Category.deleteOne(
+await Category.deleteOne(
                 {
                     _id: category._id,
                     ownerId,
@@ -1108,11 +1004,6 @@ export const permanentDeleteCategory = async (req, res) => {
         await session.endSession();
     }
 };
-
-
-// ======================================================
-// 10. PERMANENT DELETE MAIN PRODUCT
-// ======================================================
 
 export const permanentDeleteMainProduct = async (req, res) => {
     const session = await mongoose.startSession();
@@ -1158,9 +1049,7 @@ export const permanentDeleteMainProduct = async (req, res) => {
                 (item) => item._id
             );
 
-
-            // Delete inventory products
-            await Product.deleteMany(
+await Product.deleteMany(
                 {
                     ownerId,
                     mainProductId: mainProduct._id,
@@ -1168,9 +1057,7 @@ export const permanentDeleteMainProduct = async (req, res) => {
                 { session }
             );
 
-
-            // Delete brand products
-            await BrandProduct.deleteMany(
+await BrandProduct.deleteMany(
                 {
                     _id: { $in: brandProductIds },
                     ownerId,
@@ -1178,9 +1065,7 @@ export const permanentDeleteMainProduct = async (req, res) => {
                 { session }
             );
 
-
-            // Delete main product
-            await MainProduct.deleteOne(
+await MainProduct.deleteOne(
                 {
                     _id: mainProduct._id,
                     ownerId,
@@ -1201,11 +1086,6 @@ export const permanentDeleteMainProduct = async (req, res) => {
         await session.endSession();
     }
 };
-
-
-// ======================================================
-// 11. PERMANENT DELETE BRAND PRODUCT
-// ======================================================
 
 export const permanentDeleteBrandProduct = async (req, res) => {
     const session = await mongoose.startSession();
@@ -1242,7 +1122,6 @@ export const permanentDeleteBrandProduct = async (req, res) => {
 
         await session.withTransaction(async () => {
 
-            // Delete related inventory products
             await Product.deleteMany(
                 {
                     ownerId,
@@ -1251,9 +1130,7 @@ export const permanentDeleteBrandProduct = async (req, res) => {
                 { session }
             );
 
-
-            // Delete brand product
-            await BrandProduct.deleteOne(
+await BrandProduct.deleteOne(
                 {
                     _id: brandProduct._id,
                     ownerId,
@@ -1274,11 +1151,6 @@ export const permanentDeleteBrandProduct = async (req, res) => {
         await session.endSession();
     }
 };
-
-
-// ======================================================
-// 12. PERMANENT DELETE PRODUCT
-// ======================================================
 
 export const permanentDeleteProduct = async (req, res) => {
     try {
@@ -1325,11 +1197,6 @@ export const permanentDeleteProduct = async (req, res) => {
         return sendError(res, error, "Failed to permanently delete product");
     }
 };
-
-
-// ======================================================
-// 13. GET ARCHIVED ITEMS (ALL LEVELS)
-// ======================================================
 
 export const getArchivedItems = async (req, res) => {
     try {
@@ -1415,11 +1282,6 @@ export const getArchivedItems = async (req, res) => {
     }
 };
 
-
-// ======================================================
-// 14. ARCHIVE / RESTORE / PERMANENT DELETE VARIANT
-// ======================================================
-
 export const archiveVariant = async (req, res) => {
     try {
         const ownerId = getOwnerId(req);
@@ -1487,7 +1349,6 @@ export const archiveVariant = async (req, res) => {
     }
 };
 
-
 export const restoreVariant = async (req, res) => {
     try {
         const ownerId = getOwnerId(req);
@@ -1554,7 +1415,6 @@ export const restoreVariant = async (req, res) => {
         return sendError(res, error, "Failed to restore variant");
     }
 };
-
 
 export const permanentDeleteVariant = async (req, res) => {
     try {

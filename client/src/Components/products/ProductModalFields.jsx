@@ -44,21 +44,20 @@ const ProductModalFields = ({
   const renderVariant = (variant, index) => (
     <div
       key={variant._id || variant._tempId || `variant-${index}`}
-      className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+      className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-[#303030] dark:bg-[#242424]"
     >
       <div className="mb-4 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h5 className="text-sm font-semibold text-slate-800">
+            <h5 className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
               Variant {index + 1}
             </h5>
             {isEdit && (
               <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  variant._id
+                className={`rounded px-2 py-0.5 text-[11px] font-medium ${variant._id
                     ? 'bg-slate-200 text-slate-700'
                     : 'bg-orange-100 text-orange-700'
-                }`}
+                  }`}
               >
                 {variant._id ? 'Saved Variant' : 'New Variant'}
               </span>
@@ -440,7 +439,6 @@ const ProductModalFields = ({
 
   return (
     <div className="space-y-6">
-      {/* IMMUTABLE CATALOGUE INFORMATION (EDIT MODE) */}
       {isEdit && (
         <section>
           <SectionHeading
@@ -486,7 +484,6 @@ const ProductModalFields = ({
         </section>
       )}
 
-      {/* SELLING CONFIGURATION */}
       {isEdit ? (
         <section>
           <SectionHeading

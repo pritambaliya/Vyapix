@@ -30,23 +30,23 @@ const SalesOverviewChart = ({ salesAnalytics }) => {
         : dailyTrend;
 
   return (
-    <section className="rounded-2xl border border-orange-100 bg-white p-4 shadow-xs sm:p-5">
+    <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 dark:border-[#303030] dark:bg-[#1e1e1e]">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
             <TrendingUp className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
               Sales Overview
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
               Period total: {formatCurrency(comparison.currentRevenue)}
             </p>
           </div>
         </div>
 
-        <div className="inline-flex w-fit rounded-xl border border-orange-100 bg-orange-50/50 p-1">
+        <div className="inline-flex w-fit rounded-md border border-slate-200 bg-slate-100 p-0.5 dark:border-[#303030] dark:bg-[#242424]">
           {[
             { id: 'daily', label: 'Daily' },
             { id: 'weekly', label: 'Weekly' },
@@ -56,10 +56,10 @@ const SalesOverviewChart = ({ salesAnalytics }) => {
               key={tab.id}
               type="button"
               onClick={() => setTrendMode(tab.id)}
-              className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
                 trendMode === tab.id
-                  ? 'bg-white text-orange-600 shadow-xs'
-                  : 'text-slate-600 hover:text-orange-700'
+                  ? 'bg-white font-semibold text-orange-600 shadow-xs dark:bg-[#181818] dark:text-orange-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#b0b0b0] dark:hover:text-white'
               }`}
             >
               {tab.label}

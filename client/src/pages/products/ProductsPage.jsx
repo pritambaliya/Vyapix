@@ -41,10 +41,6 @@ import {
 
 import SEO from '../../Components/common/SEO';
 
-// --------------------------------------------------
-// HELPERS
-// --------------------------------------------------
-
 const getErrorMessage = (err, fallback) =>
   err?.response?.data?.message ||
   err?.message ||
@@ -69,10 +65,6 @@ const getProductResponse = (response) => {
   };
 };
 
-// --------------------------------------------------
-// PRODUCTS PAGE
-// --------------------------------------------------
-
 export const ProductsPage = () => {
   const navigate = useNavigate();
 
@@ -81,11 +73,7 @@ export const ProductsPage = () => {
 
   const [searchParams] = useSearchParams();
 
-  // --------------------------------------------------
-  // PRODUCTS
-  // --------------------------------------------------
-
-  const [products, setProducts] = useState([]);
+const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [categories, setCategories] = useState([]);
@@ -98,11 +86,7 @@ export const ProductsPage = () => {
     totalPages: 1,
   });
 
-  // --------------------------------------------------
-  // FILTERS
-  // --------------------------------------------------
-
-  const [search, setSearch] = useState('');
+const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
 
   const [lowStockOnly, setLowStockOnly] = useState(
@@ -111,40 +95,22 @@ export const ProductsPage = () => {
 
   const debouncedSearch = useDebounce(search, 300);
 
-  // --------------------------------------------------
-  // EDIT PRODUCT MODAL
-  // --------------------------------------------------
-
-  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [modalLoading, setModalLoading] = useState(false);
 
-  // --------------------------------------------------
-  // STOCK MODAL
-  // --------------------------------------------------
-
-  const [isStockModalOpen, setIsStockModalOpen] = useState(false);
+const [isStockModalOpen, setIsStockModalOpen] = useState(false);
 
   const [stockProduct, setStockProduct] = useState(null);
 
-  // null = main product stock
-  // object = selected variant stock
   const [stockVariant, setStockVariant] = useState(null);
 
   const [stockLoading, setStockLoading] = useState(false);
 
-  // --------------------------------------------------
-  // INVENTORY HISTORY
-  // --------------------------------------------------
-
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [historyProductId, setHistoryProductId] = useState(null);
 
-  // --------------------------------------------------
-  // FETCH CATEGORIES
-  // --------------------------------------------------
-
-  const fetchCategories = useCallback(async () => {
+const fetchCategories = useCallback(async () => {
     if (!isOwner) {
       setCategories([]);
       return;
@@ -173,11 +139,7 @@ export const ProductsPage = () => {
     fetchCategories();
   }, [fetchCategories]);
 
-  // --------------------------------------------------
-  // FETCH PRODUCTS
-  // --------------------------------------------------
-
-  const fetchProducts = useCallback(async () => {
+const fetchProducts = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -229,11 +191,7 @@ export const ProductsPage = () => {
     fetchProducts();
   }, [fetchProducts]);
 
-  // --------------------------------------------------
-  // RESET FILTERS
-  // --------------------------------------------------
-
-  const resetFilters = () => {
+const resetFilters = () => {
     setSearch('');
     setCategoryId('');
     setLowStockOnly(false);
@@ -244,11 +202,7 @@ export const ProductsPage = () => {
     }));
   };
 
-  // --------------------------------------------------
-  // FILTER HANDLERS
-  // --------------------------------------------------
-
-  const handleSearchChange = (value) => {
+const handleSearchChange = (value) => {
     setSearch(value);
 
     setPagination((previous) => ({
@@ -275,21 +229,13 @@ export const ProductsPage = () => {
     }));
   };
 
-  // --------------------------------------------------
-  // ADD PRODUCT
-  // --------------------------------------------------
-
-  const openAddProductModal = () => {
+const openAddProductModal = () => {
     if (!isOwner) return;
 
     navigate('/product/create');
   };
 
-  // --------------------------------------------------
-  // EDIT PRODUCT
-  // --------------------------------------------------
-
-  const openEditProductModal = (product) => {
+const openEditProductModal = (product) => {
     if (!product) return;
 
     setSelectedProduct(product);
@@ -303,11 +249,7 @@ export const ProductsPage = () => {
     setSelectedProduct(null);
   };
 
-  // --------------------------------------------------
-  // SAVE PRODUCT
-  // --------------------------------------------------
-
-  const handleSaveProduct = async (payload, id) => {
+const handleSaveProduct = async (payload, id) => {
     setModalLoading(true);
 
     try {
@@ -347,12 +289,7 @@ export const ProductsPage = () => {
     }
   };
 
-  // --------------------------------------------------
-  // STOCK ADJUSTMENT
-  // --------------------------------------------------
-
-  // Main product stock adjustment
-  const openStockModal = (product) => {
+const openStockModal = (product) => {
     if (!product) return;
 
     setStockProduct(product);
@@ -361,7 +298,6 @@ export const ProductsPage = () => {
     setIsStockModalOpen(true);
   };
 
-  // Individual variant stock adjustment
   const openVariantStockModal = (product, variant) => {
     if (!product || !variant) return;
 
@@ -379,7 +315,6 @@ export const ProductsPage = () => {
     setStockVariant(null);
   };
 
-  // Save stock adjustment
   const handleStockAdjust = async (payload) => {
     if (!stockProduct) {
       error('Please select a product');
@@ -454,11 +389,7 @@ export const ProductsPage = () => {
     }
   };
 
-  // --------------------------------------------------
-  // INVENTORY HISTORY
-  // --------------------------------------------------
-
-  const openHistory = (product) => {
+const openHistory = (product) => {
     const productId = product?._id || product?.id;
 
     if (!productId) return;
@@ -472,11 +403,7 @@ export const ProductsPage = () => {
     setHistoryProductId(null);
   };
 
-  // --------------------------------------------------
-  // HIDE / ARCHIVE MODAL (ALL 5 LEVELS)
-  // --------------------------------------------------
-
-  const [hideTarget, setHideTarget] = useState(null);
+const [hideTarget, setHideTarget] = useState(null);
   const [hideLoading, setHideLoading] = useState(false);
 
   const [editNameTarget, setEditNameTarget] = useState(null);
@@ -662,12 +589,8 @@ export const ProductsPage = () => {
     }
   };
 
-  // --------------------------------------------------
-  // RENDER
-  // --------------------------------------------------
-
-  return (
-    <div className="min-h-full space-y-6 bg-[#fffaf5] p-1 sm:p-2">
+return (
+    <div className="min-h-full space-y-5 text-slate-900 dark:text-[#f5f5f5]">
 
       <SEO
         title="Products & Inventory | Vyapix"
@@ -676,22 +599,20 @@ export const ProductsPage = () => {
         noIndex={true}
       />
 
-      {/* PAGE HEADER */}
-
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
         <div className="flex items-center gap-3">
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
             <Boxes className="h-5 w-5" />
           </div>
 
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
               Products & Inventory
             </h1>
 
-            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm dark:text-[#b0b0b0]">
               Manage categories, brands, products, variants, pricing, GST, and stock.
             </p>
           </div>
@@ -722,13 +643,9 @@ export const ProductsPage = () => {
 
       </div>
 
-      {/* PRODUCT STATS */}
+<ProductStats products={products} />
 
-      <ProductStats products={products} />
-
-      {/* FILTERS */}
-
-      <ProductFilters
+<ProductFilters
         search={search}
         setSearch={handleSearchChange}
         categoryId={categoryId}
@@ -739,32 +656,28 @@ export const ProductsPage = () => {
         onReset={resetFilters}
       />
 
-      {/* PRODUCT TABLE */}
+<div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
 
-      <div className="overflow-hidden rounded-xl border border-orange-100 bg-white shadow-sm">
-
-        <div className="flex flex-col gap-2 border-b border-orange-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-b border-slate-200 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-[#303030]">
 
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">
               Product Catalog
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-0.5 tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
               {pagination.total} products in your catalog
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-start rounded-lg bg-orange-50 px-3 py-2 text-xs font-medium text-orange-700 sm:self-auto">
+          <div className="flex items-center gap-2 self-start rounded-md bg-orange-50 px-3 py-1.5 text-xs font-medium text-orange-700 sm:self-auto dark:bg-orange-500/15 dark:text-orange-400">
             <Package className="h-4 w-4" />
             Inventory Management
           </div>
 
         </div>
 
-        {/* TABLE CONTENT */}
-
-        {loading ? (
+{loading ? (
           <div className="p-4">
             <TableSkeleton
               rows={8}
@@ -776,10 +689,8 @@ export const ProductsPage = () => {
             products={products}
             isOwner={isOwner}
 
-            // Main product stock
             onAdjustStock={openStockModal}
 
-            // Individual variant stock
             onAdjustVariantStock={openVariantStockModal}
 
             onViewHistory={openHistory}
@@ -798,9 +709,7 @@ export const ProductsPage = () => {
           />
         )}
 
-        {/* PAGINATION */}
-
-        <div className="border-t border-orange-100 bg-white px-4 py-2">
+<div className="border-t border-orange-100 bg-white px-4 py-2">
 
           <Pagination
             currentPage={pagination.page}
@@ -819,9 +728,7 @@ export const ProductsPage = () => {
 
       </div>
 
-      {/* EDIT PRODUCT MODAL */}
-
-      {isProductModalOpen && selectedProduct && (
+{isProductModalOpen && selectedProduct && (
         <ProductModal
           isOpen={isProductModalOpen}
           onClose={closeProductModal}
@@ -831,9 +738,7 @@ export const ProductsPage = () => {
         />
       )}
 
-      {/* STOCK ADJUSTMENT MODAL */}
-
-      <StockAdjustModal
+<StockAdjustModal
         isOpen={isStockModalOpen}
         onClose={closeStockModal}
         onAdjust={handleStockAdjust}
@@ -842,17 +747,13 @@ export const ProductsPage = () => {
         loading={stockLoading}
       />
 
-      {/* INVENTORY HISTORY */}
-
-      <InventoryHistoryDrawer
+<InventoryHistoryDrawer
         isOpen={isHistoryOpen}
         onClose={closeHistory}
         productId={historyProductId}
       />
 
-      {/* HIDE / DELETE CONFIRMATION */}
-
-      <ConfirmModal
+<ConfirmModal
         isOpen={Boolean(hideTarget)}
         onClose={closeHideModal}
         onConfirm={handleConfirmHide}
@@ -863,9 +764,7 @@ export const ProductsPage = () => {
         loading={hideLoading}
       />
 
-      {/* EDIT CATEGORY / MAIN PRODUCT NAME MODAL */}
-
-      {editNameTarget && (
+{editNameTarget && (
         <div
           className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
@@ -874,16 +773,16 @@ export const ProductsPage = () => {
         >
           <form
             onSubmit={handleSaveEditName}
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-[#303030] dark:bg-[#1e1e1e]"
           >
-            <div className="flex items-center justify-between border-b border-orange-100 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-5 py-4 dark:border-[#303030] dark:bg-[#242424]">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
                   {editNameTarget.type === 'category'
                     ? 'Edit Category Name'
                     : 'Edit Main Product Name'}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-[#b0b0b0]">
                   Update the display name in your product catalog
                 </p>
               </div>
@@ -891,7 +790,7 @@ export const ProductsPage = () => {
                 type="button"
                 onClick={closeEditNameModal}
                 disabled={editNameLoading}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
+                className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 disabled:opacity-50 dark:text-[#9ca3af] dark:hover:bg-[#333333] dark:hover:text-white"
                 aria-label="Close edit modal"
               >
                 <X className="h-4 w-4" />

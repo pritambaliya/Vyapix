@@ -63,7 +63,6 @@ export const BrandLogo = ({
             strokeWidth="1.5"
           />
 
-          {/* Stylized V */}
           <path
             d="M10 12L19.8 31C20.5 32.4 22.5 32.4 23.2 31L34 12"
             stroke="#F97316"
@@ -72,7 +71,6 @@ export const BrandLogo = ({
             strokeLinejoin="round"
           />
 
-          {/* Business growth line */}
           <path
             d="M12 27C17 31.5 23 33 31.5 23"
             stroke="#EA580C"
@@ -80,7 +78,6 @@ export const BrandLogo = ({
             strokeLinecap="round"
           />
 
-          {/* Arrow */}
           <path
             d="M29 22L32.5 23L31.5 26.5"
             stroke="#EA580C"
@@ -89,7 +86,6 @@ export const BrandLogo = ({
             strokeLinejoin="round"
           />
 
-          {/* Accent dot */}
           <circle
             cx="20.5"
             cy="22"
@@ -99,7 +95,6 @@ export const BrandLogo = ({
         </svg>
       </div>
 
-      {/* Brand Name */}
       {showText && (
         <div className="flex items-center gap-2.5">
           <div className="flex flex-col justify-center">
@@ -115,7 +110,6 @@ export const BrandLogo = ({
               <span className="text-orange-600">x</span>
             </span>
 
-            {/* Small growth underline */}
             <svg
               className="w-full h-1.5 mt-1 overflow-visible"
               viewBox="0 0 60 8"
@@ -139,7 +133,6 @@ export const BrandLogo = ({
             </svg>
           </div>
 
-          {/* Badge */}
           {showBadge && (
             <span
               className={`

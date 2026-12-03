@@ -1,8 +1,5 @@
 import { useEffect } from 'react';
 
-/**
- * Custom hook to register keyboard shortcuts
- */
 export function useKeyboardShortcut(key, callback, options = {}) {
   const { ctrl = false, alt = false, shift = false, preventDefault = true } = options;
 

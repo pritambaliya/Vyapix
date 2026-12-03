@@ -1,16 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-    X,
-    History,
-    ArrowUpRight,
-    ArrowDownLeft,
-    RotateCcw,
-    AlertCircle,
-    RefreshCw,
-    Package,
-} from 'lucide-react';
-
-import Badge from '../common/Badge';
+import { X, History, ArrowUpRight, ArrowDownLeft, RotateCcw, AlertCircle, RefreshCw, Package,} from 'lucide-react';
 import { TableSkeleton } from '../common/Skeleton';
 import EmptyState from '../common/EmptyState';
 import productService from '../../services/productService';
@@ -27,10 +16,6 @@ export const InventoryHistoryDrawer = ({
     const [error, setError] = useState('');
     const [productName, setProductName] = useState('');
     const [retryCount, setRetryCount] = useState(0);
-
-    // ==========================================
-    // FETCH INVENTORY HISTORY
-    // ==========================================
 
     useEffect(() => {
         if (!isOpen || !productId) return;
@@ -101,11 +86,7 @@ export const InventoryHistoryDrawer = ({
         };
     }, [isOpen, productId, variantId, retryCount]);
 
-    // ==========================================
-    // ESCAPE KEY & BODY SCROLL
-    // ==========================================
-
-    useEffect(() => {
+useEffect(() => {
         if (!isOpen) return;
 
         const handleEscape = (event) => {
@@ -126,10 +107,6 @@ export const InventoryHistoryDrawer = ({
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
-
-    // ==========================================
-    // STOCK MOVEMENT TYPE DETAILS
-    // ==========================================
 
     const getTypeDetails = (type) => {
         switch (type) {
@@ -172,10 +149,6 @@ export const InventoryHistoryDrawer = ({
         }
     };
 
-    // ==========================================
-    // HELPERS
-    // ==========================================
-
     const handleRetry = () => {
         setRetryCount((count) => count + 1);
     };
@@ -210,14 +183,9 @@ export const InventoryHistoryDrawer = ({
         );
     };
 
-    // ==========================================
-    // RENDER
-    // ==========================================
-
     return (
         <div className="fixed inset-0 z-50 overflow-hidden">
 
-            {/* Backdrop */}
             <button
                 type="button"
                 className="fixed inset-0 bg-slate-950/40 backdrop-blur-[2px] transition-opacity"
@@ -225,7 +193,6 @@ export const InventoryHistoryDrawer = ({
                 aria-label="Close inventory history"
             />
 
-            {/* Drawer */}
             <div className="fixed inset-y-0 right-0 flex w-full max-w-full sm:pl-10">
 
                 <div
@@ -235,7 +202,6 @@ export const InventoryHistoryDrawer = ({
                     className="ml-auto flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl"
                 >
 
-                    {/* Header */}
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
 
                         <div className="flex min-w-0 items-center gap-3">
@@ -278,7 +244,6 @@ export const InventoryHistoryDrawer = ({
 
                     </div>
 
-                    {/* Summary */}
                     {!loading && !error && history.length > 0 && (
                         <div className="border-b border-slate-100 bg-orange-50/50 px-5 py-3">
 
@@ -288,7 +253,7 @@ export const InventoryHistoryDrawer = ({
                                     Total stock movements
                                 </span>
 
-                                <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700">
+                                <span className="rounded bg-orange-100 px-2.5 py-0.5 tabular-nums text-xs font-semibold text-orange-700">
                                     {history.length} records
                                 </span>
 
@@ -297,7 +262,6 @@ export const InventoryHistoryDrawer = ({
                         </div>
                     )}
 
-                    {/* Audit List */}
                     <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/50 p-4 sm:p-5">
 
                         {loading ? (
@@ -306,9 +270,9 @@ export const InventoryHistoryDrawer = ({
 
                         ) : error ? (
 
-                            <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-red-100 bg-white p-6 text-center">
+                            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-red-100 bg-white p-6 text-center">
 
-                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
+                                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-red-50 text-red-500">
                                     <AlertCircle className="h-6 w-6" />
                                 </div>
 
@@ -361,7 +325,6 @@ export const InventoryHistoryDrawer = ({
                                         className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-orange-200 hover:shadow-md"
                                     >
 
-                                        {/* Record Header */}
                                         <div className="flex items-start justify-between gap-3">
 
                                             <div
@@ -379,7 +342,6 @@ export const InventoryHistoryDrawer = ({
 
                                         </div>
 
-                                        {/* Variant Information */}
                                         {variantName && (
 
                                             <div className="mt-3 flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-2">
@@ -402,7 +364,6 @@ export const InventoryHistoryDrawer = ({
 
                                         )}
 
-                                        {/* Quantity Change */}
                                         <div className="mt-4 flex items-center justify-between">
 
                                             <span className="text-xs font-medium text-slate-500">
@@ -424,7 +385,6 @@ export const InventoryHistoryDrawer = ({
 
                                         </div>
 
-                                        {/* Resulting Stock */}
                                         <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
 
                                             <span className="text-xs text-slate-500">
@@ -437,7 +397,6 @@ export const InventoryHistoryDrawer = ({
 
                                         </div>
 
-                                        {/* Reason */}
                                         {record.reason && (
 
                                             <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2">
@@ -464,7 +423,6 @@ export const InventoryHistoryDrawer = ({
 
                     </div>
 
-                    {/* Footer */}
                     <div className="border-t border-slate-100 bg-white px-5 py-3">
 
                         <p className="text-center text-[11px] text-slate-400">

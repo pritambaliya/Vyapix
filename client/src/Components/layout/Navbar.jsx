@@ -24,14 +24,13 @@ export const Navbar = ({ onOpenSidebar }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white dark:border-[#303030] dark:bg-[#181818]">
       <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: Mobile Sidebar Toggle & Breadcrumbs */}
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={onOpenSidebar}
-            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+            className="rounded-md p-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-[#b0b0b0] dark:hover:bg-[#242424] dark:hover:text-white lg:hidden"
             aria-label="Open navigation menu"
           >
             <Menu className="h-5 w-5" />
@@ -40,15 +39,12 @@ export const Navbar = ({ onOpenSidebar }) => {
           <Breadcrumbs />
         </div>
 
-        {/* Right: Live Clock & POS Terminal */}
-        <div className="flex shrink-0 items-center gap-3">
-          {/* Live Store Clock */}
-          <div className="hidden items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 sm:flex">
-            <Clock className="h-3.5 w-3.5 text-slate-400" />
+        <div className="flex shrink-0 items-center gap-2.5">
+          <div className="hidden items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium tabular-nums text-slate-700 sm:flex dark:border-[#303030] dark:bg-[#242424] dark:text-[#d4d4d4]">
+            <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-[#9ca3af]" />
             <span>{formatTime(currentTime)}</span>
           </div>
 
-          {/* POS Terminal Button */}
           <Button
             variant="primary"
             size="sm"
@@ -59,11 +55,10 @@ export const Navbar = ({ onOpenSidebar }) => {
             <span className="sm:hidden">POS</span>
           </Button>
 
-          {/* Theme Toggle (Light / Dark) */}
           <div
             role="group"
             aria-label="Theme mode"
-            className="flex h-9 items-center gap-0.5 rounded-xl border border-orange-200 bg-orange-50/60 p-0.5 dark:border-[#383838] dark:bg-[#292929]"
+            className="flex h-8.5 items-center gap-0.5 rounded-md border border-slate-300 bg-slate-100 p-0.5 dark:border-[#383838] dark:bg-[#242424]"
           >
             <button
               type="button"
@@ -71,10 +66,10 @@ export const Navbar = ({ onOpenSidebar }) => {
               title="Light Mode"
               aria-label="Light Mode"
               aria-pressed={theme === 'light'}
-              className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg transition-all ${
+              className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
                 theme === 'light'
-                  ? 'bg-orange-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-[#B0B0B0] dark:hover:text-white'
+                  ? 'bg-orange-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#b0b0b0] dark:hover:text-white'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
@@ -85,23 +80,22 @@ export const Navbar = ({ onOpenSidebar }) => {
               title="Dark Mode"
               aria-label="Dark Mode"
               aria-pressed={theme === 'dark'}
-              className={`flex h-7.5 w-7.5 items-center justify-center rounded-lg transition-all ${
+              className={`flex h-7 w-7 items-center justify-center rounded transition-colors ${
                 theme === 'dark'
-                  ? 'bg-orange-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-[#B0B0B0] dark:hover:text-white'
+                  ? 'bg-orange-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-[#b0b0b0] dark:hover:text-white'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          {/* Fullscreen Mode Toggle */}
           <button
             type="button"
             onClick={enterFullscreen}
             title="Enter Fullscreen Mode"
             aria-label="Enter Fullscreen Mode"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-orange-200 bg-white text-slate-600 shadow-xs transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+            className="flex h-8.5 w-8.5 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition-colors hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700 dark:border-[#383838] dark:bg-[#242424] dark:text-[#d4d4d4] dark:hover:border-orange-500/60 dark:hover:bg-orange-500/15 dark:hover:text-orange-400"
           >
             <Maximize2 className="h-4 w-4" />
           </button>

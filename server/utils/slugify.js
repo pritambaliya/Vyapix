@@ -8,10 +8,6 @@ export const slugify = (value = "") => {
     return base || "item";
 };
 
-/**
- * Generates a unique readable slug (e.g. "amul", "amul-2") within the given
- * scope filter without appending MongoDB ObjectIds.
- */
 export const generateUniqueSlug = async (
     Model,
     rawName,
@@ -46,10 +42,6 @@ export const generateUniqueSlug = async (
     return `${base}-${counter}`;
 };
 
-/**
- * Ensures every returned document has a deterministic unique `slug` field
- * even for legacy records created before `slug` was persisted.
- */
 export const attachDeterministicSlugs = (docs = []) => {
     const ordered = [...docs].sort((a, b) => {
         const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;

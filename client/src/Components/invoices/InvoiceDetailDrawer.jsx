@@ -83,7 +83,6 @@ export const InvoiceDetailDrawer = ({
           setBill(res.data.bill);
         }
       } catch {
-        // Keep initialBill if detail fetch fails silently
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -154,15 +153,14 @@ export const InvoiceDetailDrawer = ({
         className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-orange-100 bg-[#FFF7ED] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-[#303030] dark:bg-[#242424]">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm">
-              <ReceiptText size={20} />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-orange-600 text-white">
+              <ReceiptText size={18} />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-base font-extrabold text-slate-950">
+                <h2 className="truncate tabular-nums text-base font-semibold text-slate-900 dark:text-[#f5f5f5]">
                   Invoice #{bill?.invoiceNumber || '...'}
                 </h2>
                 {bill && (
@@ -197,24 +195,22 @@ export const InvoiceDetailDrawer = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-orange-100 hover:text-slate-900"
+            className="rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-900 dark:text-[#9ca3af] dark:hover:bg-[#333333] dark:hover:text-white"
             aria-label="Close invoice drawer"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Drawer Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
+        <div className="flex-1 space-y-5 overflow-y-auto p-5 dark:bg-[#1e1e1e]">
           {loading && !bill ? (
             <div className="space-y-3">
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-48 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-48 w-full rounded-lg" />
             </div>
           ) : bill ? (
             <>
-              {/* Metadata Grid */}
-              <div className="grid grid-cols-1 gap-3 rounded-2xl border border-orange-100 bg-orange-50/40 p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 dark:border-[#303030] dark:bg-[#242424]">
                 <div className="flex items-start gap-2.5">
                   <Monitor size={16} className="mt-0.5 shrink-0 text-orange-600" />
                   <div>
@@ -299,7 +295,6 @@ export const InvoiceDetailDrawer = ({
                 </div>
               )}
 
-              {/* Items Table */}
               <div className="overflow-hidden rounded-2xl border border-slate-200">
                 <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-600">
                   Items Purchased ({items.length})
@@ -345,7 +340,6 @@ export const InvoiceDetailDrawer = ({
                 </div>
               </div>
 
-              {/* Totals Summary */}
               <div className="ml-auto w-full space-y-2 rounded-2xl border border-orange-100 bg-orange-50/40 p-4 sm:max-w-xs">
                 <div className="flex justify-between text-xs text-slate-600">
                   <span>Subtotal</span>
@@ -353,23 +347,23 @@ export const InvoiceDetailDrawer = ({
                     {formatCurrency(bill.subtotal)}
                   </span>
                 </div>
-                <div className="flex justify-between text-xs text-slate-600">
+                <div className="flex justify-between tabular-nums text-xs text-slate-600 dark:text-[#b0b0b0]">
                   <span>Total GST</span>
-                  <span className="font-bold text-slate-900">
+                  <span className="font-semibold text-slate-900 dark:text-[#f5f5f5]">
                     +{formatCurrency(bill.gstTotal)}
                   </span>
                 </div>
                 {Number(bill.discount) > 0 && (
-                  <div className="flex justify-between text-xs text-emerald-700">
+                  <div className="flex justify-between tabular-nums text-xs text-emerald-700 dark:text-emerald-400">
                     <span>Discount</span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       -{formatCurrency(bill.discount)}
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-dashed border-orange-200 pt-2 text-sm font-black text-slate-950">
+                <div className="flex justify-between border-t border-dashed border-slate-300 pt-2 tabular-nums text-sm font-bold text-slate-900 dark:border-[#383838] dark:text-[#f5f5f5]">
                   <span>Grand Total</span>
-                  <span className="text-orange-600">
+                  <span className="text-orange-600 dark:text-orange-400">
                     {formatCurrency(bill.grandTotal)}
                   </span>
                 </div>
@@ -378,9 +372,8 @@ export const InvoiceDetailDrawer = ({
           ) : null}
         </div>
 
-        {/* Drawer Footer Actions */}
         {bill && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-[#303030] dark:bg-[#242424]">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="primary"

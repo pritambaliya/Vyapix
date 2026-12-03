@@ -63,9 +63,9 @@ export const KeyboardShortcutsModal = ({ isOpen, onClose }) => {
         {SHORTCUT_GROUPS.map((group) => (
           <div
             key={group.title}
-            className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-xs"
+            className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[#303030] dark:bg-[#242424]"
           >
-            <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-700">
+            <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-orange-700 dark:text-orange-400">
               <Keyboard className="h-3.5 w-3.5" />
               {group.title}
             </h4>
@@ -76,7 +76,7 @@ export const KeyboardShortcutsModal = ({ isOpen, onClose }) => {
                   key={item.desc}
                   className="flex items-center justify-between gap-2 text-xs"
                 >
-                  <span className="text-slate-600">{item.desc}</span>
+                  <span className="text-slate-700 dark:text-[#d4d4d4]">{item.desc}</span>
                   <div className="flex shrink-0 items-center gap-1">
                     {item.keys.map((k, idx) =>
                       k === '–' ? (
@@ -86,7 +86,7 @@ export const KeyboardShortcutsModal = ({ isOpen, onClose }) => {
                       ) : (
                         <kbd
                           key={`${k}-${idx}`}
-                          className="rounded-md border border-orange-200 bg-orange-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-orange-800"
+                          className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-800 dark:border-[#404040] dark:bg-[#181818] dark:text-[#f5f5f5]"
                         >
                           {k}
                         </kbd>

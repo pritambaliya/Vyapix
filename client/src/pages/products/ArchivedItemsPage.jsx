@@ -220,7 +220,7 @@ export const ArchivedItemsPage = () => {
     filtered[level].length > 0;
 
   return (
-    <div className="min-h-full space-y-6 bg-[#fffaf5] p-1 sm:p-2">
+    <div className="min-h-full space-y-5 text-slate-900 dark:text-[#f5f5f5]">
       <SEO
         title="Archived Items | Vyapix"
         description="View, restore, or permanently delete archived categories, products, and variants."
@@ -228,7 +228,6 @@ export const ArchivedItemsPage = () => {
         noIndex={true}
       />
 
-      {/* HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button
@@ -240,23 +239,22 @@ export const ArchivedItemsPage = () => {
             Back
           </Button>
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
             <Archive className="h-5 w-5" />
           </div>
 
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-[#f5f5f5]">
               Archived Items
             </h1>
-            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            <p className="mt-0.5 text-xs text-slate-600 sm:text-sm dark:text-[#b0b0b0]">
               Restore hidden items back to your active catalog or permanently delete them. Historical invoices remain safe.
             </p>
           </div>
         </div>
       </div>
 
-      {/* SEARCH & LEVEL TABS */}
-      <div className="space-y-3 rounded-xl border border-orange-100 bg-white p-4 shadow-sm">
+      <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
         <SearchInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -264,24 +262,24 @@ export const ArchivedItemsPage = () => {
           placeholder="Search archived categories, main products, brands, products, variants, SKU..."
         />
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {LEVEL_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveLevel(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeLevel === tab.id
-                  ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-orange-50 hover:text-orange-700'
+                  ? 'border-orange-600 bg-orange-600 text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700 dark:border-[#383838] dark:bg-[#242424] dark:text-[#d4d4d4]'
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                className={`rounded px-1.5 py-0.5 tabular-nums text-[11px] ${
                   activeLevel === tab.id
                     ? 'bg-white/20 text-white'
-                    : 'bg-white text-slate-500'
+                    : 'bg-slate-100 text-slate-600 dark:bg-[#333333] dark:text-[#b0b0b0]'
                 }`}
               >
                 {counts[tab.id]}
@@ -291,13 +289,12 @@ export const ArchivedItemsPage = () => {
         </div>
       </div>
 
-      {/* CONTENT */}
       {loading ? (
-        <div className="rounded-xl border border-orange-100 bg-white p-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#303030] dark:bg-[#1e1e1e]">
           <TableSkeleton rows={6} cols={4} />
         </div>
       ) : counts[activeLevel] === 0 ? (
-        <div className="rounded-xl border border-orange-100 bg-white p-8">
+        <div className="rounded-lg border border-slate-200 bg-white p-8 dark:border-[#303030] dark:bg-[#1e1e1e]">
           <EmptyState
             icon={Archive}
             title="No archived items found"
@@ -310,7 +307,6 @@ export const ArchivedItemsPage = () => {
         </div>
       ) : (
         <div className="space-y-5">
-          {/* CATEGORIES */}
           {showSection('categories') && (
             <ArchiveSection
               title="Categories"
@@ -338,7 +334,6 @@ export const ArchivedItemsPage = () => {
             </ArchiveSection>
           )}
 
-          {/* MAIN PRODUCTS */}
           {showSection('mainProducts') && (
             <ArchiveSection
               title="Main Products"
@@ -366,7 +361,6 @@ export const ArchivedItemsPage = () => {
             </ArchiveSection>
           )}
 
-          {/* BRAND PRODUCTS */}
           {showSection('brandProducts') && (
             <ArchiveSection
               title="Brand Products"
@@ -394,7 +388,6 @@ export const ArchivedItemsPage = () => {
             </ArchiveSection>
           )}
 
-          {/* PRODUCTS */}
           {showSection('products') && (
             <ArchiveSection
               title="Products"
@@ -425,7 +418,6 @@ export const ArchivedItemsPage = () => {
             </ArchiveSection>
           )}
 
-          {/* VARIANTS */}
           {showSection('variants') && (
             <ArchiveSection
               title="Variants"
@@ -463,7 +455,6 @@ export const ArchivedItemsPage = () => {
         </div>
       )}
 
-      {/* PERMANENT DELETE CONFIRMATION */}
       <ConfirmModal
         isOpen={Boolean(deleteTarget)}
         onClose={() => !deleteLoading && setDeleteTarget(null)}
@@ -479,17 +470,17 @@ export const ArchivedItemsPage = () => {
 };
 
 const ArchiveSection = ({ title, icon: Icon, count, children }) => (
-  <section className="overflow-hidden rounded-xl border border-orange-100 bg-white shadow-sm">
-    <div className="flex items-center justify-between border-b border-orange-100 bg-orange-50/60 px-4 py-3">
+  <section className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#303030] dark:bg-[#1e1e1e]">
+    <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-[#303030] dark:bg-[#242424]">
       <div className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-orange-600" />
-        <h2 className="text-sm font-bold text-slate-800">{title}</h2>
+        <Icon className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-[#f5f5f5]">{title}</h2>
       </div>
-      <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-orange-700">
+      <span className="rounded bg-orange-100 px-2 py-0.5 tabular-nums text-xs font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
         {count}
       </span>
     </div>
-    <div className="divide-y divide-slate-100">{children}</div>
+    <div className="divide-y divide-slate-100 dark:divide-[#2c2c2c]">{children}</div>
   </section>
 );
 

@@ -26,7 +26,7 @@ export const Select = forwardRef(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-medium text-slate-700"
+            className="block text-xs font-medium text-slate-700 dark:text-[#d4d4d4]"
           >
             {label}
             {required && (
@@ -54,18 +54,19 @@ export const Select = forwardRef(
                   : undefined
             }
             className={`
-              h-10 w-full appearance-none rounded-lg border
+              h-10 w-full appearance-none rounded-md border
               bg-white pl-3 pr-9 text-sm text-slate-900
-              transition-all duration-150
+              dark:bg-[#242424] dark:text-[#f5f5f5]
+              transition-colors duration-150
               focus:outline-none focus:ring-2
               ${
                 error
-                  ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-100'
-                  : 'border-slate-300 focus:border-orange-500 focus:ring-orange-100'
+                  ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
+                  : 'border-slate-300 hover:border-slate-400 focus:border-orange-500 focus:ring-orange-500/20 dark:border-[#383838] dark:hover:border-[#4b4b4b]'
               }
               ${
                 disabled
-                  ? 'cursor-not-allowed bg-slate-100 text-slate-500 opacity-80'
+                  ? 'cursor-not-allowed bg-slate-100 text-slate-500 opacity-80 dark:bg-[#1a1a1a]'
                   : 'cursor-pointer'
               }
               ${className}
@@ -99,7 +100,7 @@ export const Select = forwardRef(
 
           <ChevronDown
             className={`pointer-events-none absolute right-3 h-4 w-4 ${
-              disabled ? 'text-slate-300' : 'text-slate-400'
+              disabled ? 'text-slate-400' : 'text-slate-500 dark:text-[#9ca3af]'
             }`}
             aria-hidden="true"
           />
@@ -108,7 +109,7 @@ export const Select = forwardRef(
         {error && (
           <p
             id={`${selectId}-error`}
-            className="text-xs font-medium text-rose-500"
+            className="text-xs font-medium text-rose-600 dark:text-rose-400"
             role="alert"
           >
             {error}
@@ -118,7 +119,7 @@ export const Select = forwardRef(
         {!error && helperText && (
           <p
             id={`${selectId}-helper`}
-            className="text-xs text-slate-500"
+            className="text-xs text-slate-600 dark:text-[#9ca3af]"
           >
             {helperText}
           </p>
