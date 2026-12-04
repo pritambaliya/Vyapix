@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="doJCePj5BQdoUT-gR1C70pFrT8XQudSA9X1ovjMmxeI" />
+
     <title>Vyapix – Billing & Inventory Management Software</title>
+
     <script>
       (function () {
         try {
@@ -19,10 +22,13 @@
             '/invoices',
             '/profile'
           ];
+
           var isAppRoute = appPrefixes.some(function (prefix) {
             return p === prefix || p.indexOf(prefix + '/') === 0;
           });
+
           var t = localStorage.getItem('vyapix_theme');
+
           if (isAppRoute && t === 'dark') {
             document.documentElement.classList.add('dark');
             document.documentElement.setAttribute('data-theme', 'dark');
@@ -36,6 +42,7 @@
       })();
     </script>
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
