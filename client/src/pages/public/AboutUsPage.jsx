@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Button from '../../Components/common/Button';
 import { useEffect } from "react";
 import SEO from '../../Components/common/SEO';
+import PublicAdSlot from '../../Components/common/PublicAdSlot';
 
 function useScrollAnimation() {
   useEffect(() => {
@@ -330,6 +331,8 @@ export const AboutUsPage = () => {
             </div>
           </div>
         </section>
+
+        <PublicAdSlot placement="in_content" />
 
       </div>
     </>

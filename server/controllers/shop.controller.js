@@ -53,19 +53,43 @@ export const updateShop = async (req, res) => {
         }
 
         if (shopName !== undefined) {
+            if (typeof shopName !== "string" || !shopName.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Shop name cannot be empty",
+                });
+            }
             shop.shopName = shopName.trim();
         }
 
         if (phone !== undefined) {
+            if (typeof phone !== "string" || !phone.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Shop phone cannot be empty",
+                });
+            }
             shop.phone = phone.trim();
         }
 
         if (address !== undefined) {
+            if (typeof address !== "string" || !address.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Shop address cannot be empty",
+                });
+            }
             shop.address = address.trim();
         }
 
         if (gstNumber !== undefined) {
-            shop.gstNumber = gstNumber.trim();
+            if (gstNumber !== null && typeof gstNumber !== "string") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid GST number",
+                });
+            }
+            shop.gstNumber = typeof gstNumber === "string" ? gstNumber.trim().toUpperCase() : "";
         }
 
         await shop.save();

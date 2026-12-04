@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FileText, Package, ShoppingCart, BarChart3, Receipt, Users, Zap, ShieldCheck, TrendingUp } from 'lucide-react';
 import SEO from '../../Components/common/SEO';
+import PublicAdSlot from '../../Components/common/PublicAdSlot';
 
 const features = [
     {
@@ -165,6 +166,8 @@ const HomePage = () => {
 
                 </section>
 
+                <PublicAdSlot placement="home_top" />
+
                 <section
                     aria-labelledby="benefits-heading"
                     className="border-y border-slate-100 bg-white"
@@ -207,6 +210,8 @@ const HomePage = () => {
 
                     </div>
                 </section>
+
+                <PublicAdSlot placement="in_content" />
 
                 <section
                     aria-labelledby="features-heading"
@@ -298,6 +303,8 @@ const HomePage = () => {
 
                     </div>
                 </section>
+
+                <PublicAdSlot placement="home_mid" />
 
             </div>
         </>

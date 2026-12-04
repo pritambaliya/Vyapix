@@ -248,6 +248,14 @@ export const loginOwner = async (req, res) => {
 
         const token = generateToken(owner._id, owner.tokenVersion ?? 0);
 
+        res.clearCookie("billingToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production"
+                ? "none"
+                : "lax",
+        });
+
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import BrandLogo from '../../Components/common/BrandLogo';
 import SEO from '../../Components/common/SEO';
+import PublicAdSlot from '../../Components/common/PublicAdSlot';
 
 const features = {
   billing: {
@@ -94,6 +95,8 @@ const FeatureDetails = () => {
           </div>
         </header>
 
+        <PublicAdSlot placement="top_banner" />
+
         <section className="relative overflow-hidden">
           <div
             className="absolute inset-0 bg-cover bg-center"
@@ -165,6 +168,9 @@ const FeatureDetails = () => {
             </div>
           </div>
         </section>
+
+        <PublicAdSlot placement="features_banner" />
+        <PublicAdSlot placement="public_footer" />
 
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">

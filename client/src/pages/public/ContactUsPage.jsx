@@ -3,6 +3,7 @@ import Button from '../../Components/common/Button';
 import Input from '../../Components/common/Input';
 import { useToast } from '../../context/ToastContext';
 import SEO from '../../Components/common/SEO';
+import AdvertisementBanner from '../../Components/ads/AdvertisementBanner';
 
 function useScrollAnimation() {
   useEffect(() => {
@@ -206,6 +207,8 @@ export const ContactUsPage = () => {
                 </p>
 
               </div>
+
+              <AdvertisementBanner placement="sidebar_banner" />
 
             </div>
 

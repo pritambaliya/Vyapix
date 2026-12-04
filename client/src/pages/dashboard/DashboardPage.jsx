@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -33,11 +33,13 @@ export const DashboardPage = () => {
   const [error, setError] = useState('');
   const [overview, setOverview] = useState(null);
   const [showMore, setShowMore] = useState(false);
+  const requestSeqRef = useRef(0);
 
   const fetchOverview = useCallback(
     async (activeRange = range, start = customStart, end = customEnd) => {
       if (!isOwner) return;
 
+      const requestId = ++requestSeqRef.current;
       setLoading(true);
       setError('');
 
@@ -49,15 +51,21 @@ export const DashboardPage = () => {
         }
 
         const res = await dashboardService.getOverview(params);
-        setOverview(res?.data || null);
+        if (requestId === requestSeqRef.current) {
+          setOverview(res?.data || null);
+        }
       } catch (err) {
         console.error('Failed to load dashboard overview:', err);
-        setError(
-          err?.response?.data?.message ||
-            'Unable to load dashboard analytics. Please try again.'
-        );
+        if (requestId === requestSeqRef.current) {
+          setError(
+            err?.response?.data?.message ||
+              'Unable to load dashboard analytics. Please try again.'
+          );
+        }
       } finally {
-        setLoading(false);
+        if (requestId === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [isOwner, range, customStart, customEnd]
@@ -136,7 +144,10 @@ export const DashboardPage = () => {
           <div className="space-y-5">
             <KpiCards kpis={overview.kpis} />
 
-            <SalesOverviewChart salesAnalytics={overview.salesAnalytics} />
+            <SalesOverviewChart
+              salesAnalytics={overview.salesAnalytics}
+              dateRange={overview.dateRange}
+            />
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <section className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5 dark:border-[#303030] dark:bg-[#1e1e1e]">

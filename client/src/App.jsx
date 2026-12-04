@@ -9,6 +9,7 @@ import AppRoutes from './routes/AppRoutes';
 
 import CookieConsent from './Components/common/CookieConsent';
 import ScrollToTop from './Components/common/ScrollToTop';
+import AdvertisementBanner from './Components/ads/AdvertisementBanner';
 
 import ConfirmDialog from './Components/common/ConfirmDialog';
 import ToastContainer from './Components/common/ToastContainer';
@@ -25,6 +26,7 @@ function App() {
               <FullscreenProvider>
                 <ScrollToTop />
                 <AppRoutes />
+                <AdvertisementBanner placement="bottom_sticky" />
                 <CookieConsent />
               </FullscreenProvider>
               <ToastContainer />

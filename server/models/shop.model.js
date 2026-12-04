@@ -45,7 +45,22 @@ const shopSchema = new mongoose.Schema(
                 enum: ["upload", "generated"],
                 default: "generated",
             },
-        }
+        },
+
+        adsEnabled: {
+            type: Boolean,
+            default: true,
+            index: true,
+        },
+        adsUpdatedAt: {
+            type: Date,
+            default: null,
+        },
+        adsUpdatedBy: {
+            type: String,
+            trim: true,
+            default: "",
+        },
     },
     {
         timestamps: true,

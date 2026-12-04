@@ -16,6 +16,12 @@ import brandProductRoutes from "./routes/ProductRoutes/brandProduct.routes.js";
 import archiveRoutes from "./routes/archive.routes.js";
 import dashboardRoutes from "./routes/dashboard.route.js";
 import aiRoutes from "./routes/ai.route.js";
+import adminAuthRoutes from "./routes/admin/adminAuth.routes.js";
+import adminAdsRoutes from "./routes/admin/adminAds.routes.js";
+import adminAdSenseRoutes from "./routes/admin/adminAdSense.routes.js";
+import adminInsightsRoutes from "./routes/admin/adminInsights.routes.js";
+import adminPlatformRoutes from "./routes/admin/adminPlatform.routes.js";
+import publicAdsRoutes from "./routes/publicAds.route.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,13 +29,30 @@ dotenv.config({ path: path.resolve(__dirname, ".env"), quiet: true });
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({
-    origin: [
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+const extraCorsOrigins = String(process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+const allowedOrigins = Array.from(
+    new Set([
         process.env.CLIENT_URL || "http://localhost:5173",
+        process.env.ADMIN_CLIENT_URL || "http://localhost:5174",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "http://localhost:3000"
-    ],
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:3000",
+        ...extraCorsOrigins,
+    ])
+);
+
+app.use(cors({
+    origin: allowedOrigins,
     credentials: true,
 }));
 
@@ -56,6 +79,12 @@ app.use("/api/bills", billRoutes);
 app.use("/api/archive", archiveRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/public/ads", publicAdsRoutes);
+app.use("/api/admin/auth", adminAuthRoutes);
+app.use("/api/admin/ads", adminAdsRoutes);
+app.use("/api/admin/adsense", adminAdSenseRoutes);
+app.use("/api/admin", adminInsightsRoutes);
+app.use("/api/admin", adminPlatformRoutes);
 app.use((req, res) => {
     res.status(404).json({
         success: false,

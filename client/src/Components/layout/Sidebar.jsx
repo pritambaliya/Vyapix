@@ -172,7 +172,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                 const active = isActive || isProductSubRoute;
                 return `group flex items-center gap-3 rounded-md px-3 py-2 text-[13px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 dark:focus-visible:ring-emerald-500 dark:focus-visible:ring-offset-[#181818] ${
                   active
-                    ? 'bg-emerald-700 font-semibold text-white hover:bg-emerald-700 dark:!bg-emerald-600 dark:!text-white dark:hover:!bg-emerald-600'
+                    ? 'bg-emerald-50 font-semibold text-emerald-700 dark:!bg-emerald-500/15 dark:!text-emerald-400'
                     : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#d4d4d4] dark:hover:bg-[#242424] dark:hover:text-white'
                 }`;
               }}
@@ -184,21 +184,21 @@ export const Sidebar = ({ isOpen, onClose }) => {
                     <Icon
                       className={`h-[17px] w-[17px] shrink-0 transition-colors ${
                         active
-                          ? 'text-white dark:!text-white'
+                          ? 'text-emerald-600 dark:!text-emerald-400'
                           : 'text-slate-500 group-hover:text-slate-800 dark:text-[#9ca3af] dark:group-hover:text-white'
                       }`}
                     />
 
                     <span
                       className={`truncate ${
-                        active ? 'text-white dark:!text-white' : ''
+                        active ? 'text-emerald-700 dark:!text-emerald-400' : ''
                       }`}
                     >
                       {item.name}
                     </span>
 
                     {active && (
-                      <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white/90 dark:!bg-white/90" />
+                      <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-6   00 dark:!bg-emerald-400" />
                     )}
                   </>
                 );

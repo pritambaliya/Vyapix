@@ -661,6 +661,7 @@ export const getBillingBillById = async (req, res) => {
         const bill = await Bill.findOne({
             _id: id,
             shopId: req.billingAccount.shopId,
+            billingAccountId: req.billingAccount._id,
         })
             .populate("billingAccountId", "accountNumber name employeeName billingCode")
             .populate("items.productId", "name sku barcode");

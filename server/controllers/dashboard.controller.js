@@ -7,22 +7,66 @@ import "../models/ProductModel/brandProduct.model.js";
 import BillingAccount from "../models/billingAccount.model.js";
 import InventoryActivity from "../models/inventoryActivity.model.js";
 
-const startOfDay = (date) => {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    return d;
+const IST_OFFSET_MS = 330 * 60 * 1000;
+
+const getIstCalendarParts = (date = new Date()) => {
+    const shifted = new Date(new Date(date).getTime() + IST_OFFSET_MS);
+    return {
+        year: shifted.getUTCFullYear(),
+        month: shifted.getUTCMonth(),
+        day: shifted.getUTCDate(),
+        hour: shifted.getUTCHours(),
+        dayOfWeek: shifted.getUTCDay(),
+    };
 };
 
-const endOfDay = (date) => {
-    const d = new Date(date);
-    d.setHours(23, 59, 59, 999);
-    return d;
+const makeIstDate = (year, month, day, hours = 0, minutes = 0, seconds = 0, ms = 0) => {
+    return new Date(Date.UTC(year, month, day, hours, minutes, seconds, ms) - IST_OFFSET_MS);
+};
+
+const startOfIstDay = (date = new Date()) => {
+    const { year, month, day } = getIstCalendarParts(date);
+    return makeIstDate(year, month, day, 0, 0, 0, 0);
+};
+
+const endOfIstDay = (date = new Date()) => {
+    const { year, month, day } = getIstCalendarParts(date);
+    return makeIstDate(year, month, day, 23, 59, 59, 999);
+};
+
+const addIstDays = (date, deltaDays) => {
+    const { year, month, day } = getIstCalendarParts(date);
+    return makeIstDate(year, month, day + deltaDays, 0, 0, 0, 0);
+};
+
+const getIstDateKey = (date) => {
+    const { year, month, day } = getIstCalendarParts(date);
+    return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+const formatIstHourLabel = (hour) => {
+    if (hour === 0) return "12 AM";
+    if (hour < 12) return `${hour} AM`;
+    if (hour === 12) return "12 PM";
+    return `${hour - 12} PM`;
+};
+
+const parseCustomIstDate = (value) => {
+    if (!value) return null;
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+        const [year, month, day] = value.trim().split("-").map(Number);
+        const dt = makeIstDate(year, month - 1, day, 0, 0, 0, 0);
+        return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 const resolveDateRanges = (range = "last7", startDateParam, endDateParam) => {
     const now = new Date();
-    const todayStart = startOfDay(now);
-    const todayEnd = endOfDay(now);
+    const istNow = getIstCalendarParts(now);
+    const todayStart = makeIstDate(istNow.year, istNow.month, istNow.day, 0, 0, 0, 0);
+    const todayEnd = makeIstDate(istNow.year, istNow.month, istNow.day, 23, 59, 59, 999);
 
     let currentStart = todayStart;
     let currentEnd = todayEnd;
@@ -34,81 +78,71 @@ const resolveDateRanges = (range = "last7", startDateParam, endDateParam) => {
         case "today": {
             currentStart = todayStart;
             currentEnd = todayEnd;
-            prevStart = new Date(todayStart);
-            prevStart.setDate(prevStart.getDate() - 1);
-            prevEnd = endOfDay(prevStart);
+            prevStart = addIstDays(todayStart, -1);
+            prevEnd = endOfIstDay(prevStart);
             label = "Today";
             break;
         }
         case "yesterday": {
-            currentStart = new Date(todayStart);
-            currentStart.setDate(currentStart.getDate() - 1);
-            currentEnd = endOfDay(currentStart);
-            prevStart = new Date(currentStart);
-            prevStart.setDate(prevStart.getDate() - 1);
-            prevEnd = endOfDay(prevStart);
+            currentStart = addIstDays(todayStart, -1);
+            currentEnd = endOfIstDay(currentStart);
+            prevStart = addIstDays(currentStart, -1);
+            prevEnd = endOfIstDay(prevStart);
             label = "Yesterday";
             break;
         }
         case "last30": {
-            currentStart = new Date(todayStart);
-            currentStart.setDate(currentStart.getDate() - 29);
+            currentStart = addIstDays(todayStart, -29);
             currentEnd = todayEnd;
-            prevEnd = new Date(currentStart.getTime() - 1);
-            prevStart = startOfDay(new Date(prevEnd.getTime() - 29 * 86400000));
+            prevStart = addIstDays(currentStart, -30);
+            prevEnd = endOfIstDay(addIstDays(currentStart, -1));
             label = "Last 30 Days";
             break;
         }
         case "thisMonth": {
-            currentStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+            currentStart = makeIstDate(istNow.year, istNow.month, 1, 0, 0, 0, 0);
             currentEnd = todayEnd;
-            prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-            prevEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+            prevStart = makeIstDate(istNow.year, istNow.month - 1, 1, 0, 0, 0, 0);
+            prevEnd = makeIstDate(istNow.year, istNow.month, 0, 23, 59, 59, 999);
             label = "This Month";
             break;
         }
         case "lastMonth": {
-            currentStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-            currentEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
-            prevStart = new Date(now.getFullYear(), now.getMonth() - 2, 1, 0, 0, 0, 0);
-            prevEnd = new Date(now.getFullYear(), now.getMonth() - 1, 0, 23, 59, 59, 999);
+            currentStart = makeIstDate(istNow.year, istNow.month - 1, 1, 0, 0, 0, 0);
+            currentEnd = makeIstDate(istNow.year, istNow.month, 0, 23, 59, 59, 999);
+            prevStart = makeIstDate(istNow.year, istNow.month - 2, 1, 0, 0, 0, 0);
+            prevEnd = makeIstDate(istNow.year, istNow.month - 1, 0, 23, 59, 59, 999);
             label = "Last Month";
             break;
         }
         case "custom": {
-            const parsedStart = startDateParam ? new Date(startDateParam) : null;
-            const parsedEnd = endDateParam ? new Date(endDateParam) : null;
-            if (
-                parsedStart &&
-                parsedEnd &&
-                !Number.isNaN(parsedStart.getTime()) &&
-                !Number.isNaN(parsedEnd.getTime())
-            ) {
+            const parsedStart = parseCustomIstDate(startDateParam);
+            const parsedEnd = parseCustomIstDate(endDateParam);
+            if (parsedStart && parsedEnd) {
                 const orderedStart = parsedStart <= parsedEnd ? parsedStart : parsedEnd;
                 const orderedEnd = parsedStart <= parsedEnd ? parsedEnd : parsedStart;
-                currentStart = startOfDay(orderedStart);
-                currentEnd = endOfDay(orderedEnd);
-                const durationMs = currentEnd.getTime() - currentStart.getTime();
-                prevEnd = new Date(currentStart.getTime() - 1);
-                prevStart = startOfDay(new Date(prevEnd.getTime() - durationMs));
-                label = `${currentStart.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} - ${currentEnd.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`;
+                currentStart = startOfIstDay(orderedStart);
+                currentEnd = endOfIstDay(orderedEnd);
+                const spanDays =
+                    Math.round((startOfIstDay(orderedEnd).getTime() - currentStart.getTime()) / 86400000) + 1;
+                prevStart = addIstDays(currentStart, -spanDays);
+                prevEnd = endOfIstDay(addIstDays(currentStart, -1));
+                label = `${currentStart.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })} - ${currentEnd.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}`;
                 break;
             }
-            currentStart = new Date(todayStart);
-            currentStart.setDate(currentStart.getDate() - 6);
+            currentStart = addIstDays(todayStart, -6);
             currentEnd = todayEnd;
-            prevEnd = new Date(currentStart.getTime() - 1);
-            prevStart = startOfDay(new Date(prevEnd.getTime() - 6 * 86400000));
+            prevStart = addIstDays(currentStart, -7);
+            prevEnd = endOfIstDay(addIstDays(currentStart, -1));
             label = "Last 7 Days";
             break;
         }
         case "last7":
         default: {
-            currentStart = new Date(todayStart);
-            currentStart.setDate(currentStart.getDate() - 6);
+            currentStart = addIstDays(todayStart, -6);
             currentEnd = todayEnd;
-            prevEnd = new Date(currentStart.getTime() - 1);
-            prevStart = startOfDay(new Date(prevEnd.getTime() - 6 * 86400000));
+            prevStart = addIstDays(currentStart, -7);
+            prevEnd = endOfIstDay(addIstDays(currentStart, -1));
             label = "Last 7 Days";
             break;
         }
@@ -123,6 +157,7 @@ const resolveDateRanges = (range = "last7", startDateParam, endDateParam) => {
         prevEnd,
         todayStart,
         todayEnd,
+        istNow,
     };
 };
 
@@ -160,14 +195,10 @@ export const getDashboardOverview = async (req, res) => {
         const { range = "last7", startDate, endDate } = req.query;
         const dates = resolveDateRanges(range, startDate, endDate);
 
-        const yesterdayStart = new Date(dates.todayStart);
-        yesterdayStart.setDate(yesterdayStart.getDate() - 1);
-        const yesterdayEnd = endOfDay(yesterdayStart);
+        const yesterdayStart = addIstDays(dates.todayStart, -1);
+        const yesterdayEnd = endOfIstDay(yesterdayStart);
 
-        const sixMonthsAgo = new Date();
-        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
-        sixMonthsAgo.setDate(1);
-        sixMonthsAgo.setHours(0, 0, 0, 0);
+        const sixMonthsAgo = makeIstDate(dates.istNow.year, dates.istNow.month - 5, 1, 0, 0, 0, 0);
 
         const [
             currentBills,
@@ -430,27 +461,57 @@ export const getDashboardOverview = async (req, res) => {
         let matchedCostItemsCount = 0;
         let totalSoldItemsCount = 0;
 
-        const dailyMap = new Map();
-        const cursor = new Date(dates.currentStart);
-        while (cursor <= dates.currentEnd) {
-            const isoKey = cursor.toISOString().slice(0, 10);
-            dailyMap.set(isoKey, {
-                iso: isoKey,
-                date: cursor.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-                sales: 0,
-                previousSales: 0,
-                bills: 0,
-            });
-            cursor.setDate(cursor.getDate() + 1);
-        }
+        const isSingleDay =
+            getIstDateKey(dates.currentStart) === getIstDateKey(dates.currentEnd);
 
-        const prevDurationOffsetMs = dates.currentStart.getTime() - dates.prevStart.getTime();
-        for (const prevBill of previousBills) {
-            const alignedDate = new Date(new Date(prevBill.createdAt).getTime() + prevDurationOffsetMs);
-            const isoKey = alignedDate.toISOString().slice(0, 10);
-            const bucket = dailyMap.get(isoKey);
-            if (bucket) {
-                bucket.previousSales += Number(prevBill.grandTotal || 0);
+        const dailyMap = new Map();
+        if (isSingleDay) {
+            for (let hour = 0; hour < 24; hour++) {
+                const key = String(hour).padStart(2, "0");
+                dailyMap.set(key, {
+                    iso: `${getIstDateKey(dates.currentStart)}T${key}:00+05:30`,
+                    date: formatIstHourLabel(hour),
+                    sales: 0,
+                    previousSales: 0,
+                    bills: 0,
+                });
+            }
+
+            for (const prevBill of previousBills) {
+                const hourKey = String(getIstCalendarParts(prevBill.createdAt).hour).padStart(2, "0");
+                const bucket = dailyMap.get(hourKey);
+                if (bucket) {
+                    bucket.previousSales += Number(prevBill.grandTotal || 0);
+                }
+            }
+        } else {
+            let cursor = startOfIstDay(dates.currentStart);
+            while (cursor <= dates.currentEnd) {
+                const istKey = getIstDateKey(cursor);
+                dailyMap.set(istKey, {
+                    iso: istKey,
+                    date: cursor.toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        timeZone: "Asia/Kolkata",
+                    }),
+                    sales: 0,
+                    previousSales: 0,
+                    bills: 0,
+                });
+                cursor = addIstDays(cursor, 1);
+            }
+
+            const spanDays = Math.round(
+                (dates.currentStart.getTime() - dates.prevStart.getTime()) / 86400000
+            );
+            for (const prevBill of previousBills) {
+                const alignedDate = addIstDays(prevBill.createdAt, spanDays);
+                const istKey = getIstDateKey(alignedDate);
+                const bucket = dailyMap.get(istKey);
+                if (bucket) {
+                    bucket.previousSales += Number(prevBill.grandTotal || 0);
+                }
             }
         }
 
@@ -487,8 +548,10 @@ export const getDashboardOverview = async (req, res) => {
                 ownerDirectBucket.billCount += 1;
             }
 
-            const isoKey = new Date(bill.createdAt).toISOString().slice(0, 10);
-            const dayBucket = dailyMap.get(isoKey);
+            const bucketKey = isSingleDay
+                ? String(getIstCalendarParts(bill.createdAt).hour).padStart(2, "0")
+                : getIstDateKey(bill.createdAt);
+            const dayBucket = dailyMap.get(bucketKey);
             if (dayBucket) {
                 dayBucket.sales += amount;
                 dayBucket.bills += 1;
@@ -524,34 +587,41 @@ export const getDashboardOverview = async (req, res) => {
         const weeklyMap = new Map();
         const monthlyMap = new Map();
         for (let i = 5; i >= 0; i--) {
-            const mDate = new Date();
-            mDate.setMonth(mDate.getMonth() - i);
-            const mKey = `${mDate.getFullYear()}-${String(mDate.getMonth() + 1).padStart(2, "0")}`;
+            const mDate = makeIstDate(dates.istNow.year, dates.istNow.month - i, 1);
+            const mParts = getIstCalendarParts(mDate);
+            const mKey = `${mParts.year}-${String(mParts.month + 1).padStart(2, "0")}`;
             monthlyMap.set(mKey, {
-                date: mDate.toLocaleDateString("en-IN", { month: "short", year: "2-digit" }),
+                date: mDate.toLocaleDateString("en-IN", {
+                    month: "short",
+                    year: "2-digit",
+                    timeZone: "Asia/Kolkata",
+                }),
                 sales: 0,
                 bills: 0,
             });
         }
 
         for (const b of sixMonthBills) {
-            const d = new Date(b.createdAt);
+            const dParts = getIstCalendarParts(b.createdAt);
             const amt = Number(b.grandTotal || 0);
 
-            const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+            const mKey = `${dParts.year}-${String(dParts.month + 1).padStart(2, "0")}`;
             if (monthlyMap.has(mKey)) {
                 monthlyMap.get(mKey).sales += amt;
                 monthlyMap.get(mKey).bills += 1;
             }
 
-            const day = d.getDay();
-            const diffToMon = (day === 0 ? -6 : 1) - day;
-            const weekStart = startOfDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon));
-            const wKey = weekStart.toISOString().slice(0, 10);
+            const diffToMon = (dParts.dayOfWeek === 0 ? -6 : 1) - dParts.dayOfWeek;
+            const weekStart = makeIstDate(dParts.year, dParts.month, dParts.day + diffToMon);
+            const wKey = getIstDateKey(weekStart);
             if (!weeklyMap.has(wKey)) {
                 weeklyMap.set(wKey, {
                     iso: wKey,
-                    date: weekStart.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+                    date: weekStart.toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        timeZone: "Asia/Kolkata",
+                    }),
                     sales: 0,
                     bills: 0,
                 });
@@ -751,6 +821,7 @@ export const getDashboardOverview = async (req, res) => {
                 },
                 cashiers: formattedCounters,
                 salesAnalytics: {
+                    granularity: isSingleDay ? "hourly" : "daily",
                     dailyTrend,
                     weeklyTrend,
                     monthlyTrend,

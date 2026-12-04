@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ArrowRight } from 'lucide-react';
 import BrandLogo from '../../Components/common/BrandLogo';
 import SEO from '../../Components/common/SEO';
+import PublicAdSlot from '../../Components/common/PublicAdSlot';
 
 const plans = [
   {
@@ -76,6 +77,8 @@ const PricingPage = () => {
             </div>
           </div>
         </header>
+
+        <PublicAdSlot placement="top_banner" />
 
         <section className="relative overflow-hidden border-b border-slate-100">
           <div
@@ -183,6 +186,9 @@ const PricingPage = () => {
             </Link>
           </p>
         </section>
+
+        <PublicAdSlot placement="pricing_banner" />
+        <PublicAdSlot placement="public_footer" />
 
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">

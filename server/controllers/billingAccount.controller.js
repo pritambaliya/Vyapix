@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import Owner from "../models/owner.model.js";
 import Shop from "../models/shop.model.js";
 import BillingAccount from "../models/billingAccount.model.js";
@@ -15,7 +16,7 @@ export const createBillingAccount = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message:
-                    "Name, billing password and owner password are required",
+                    "Name and billing password are required",
             });
         }
 
@@ -207,6 +208,15 @@ export const loginBillingAccount = async (req, res) => {
             userAgent: req.get("user-agent"),
         });
 
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite:
+                process.env.NODE_ENV === "production"
+                    ? "none"
+                    : "lax",
+        });
+
         res.cookie("billingToken", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -278,6 +288,13 @@ export const updateBillingAccountStatus = async (req, res) => {
     try {
         const { id } = req.params;
         const { status } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid billing account ID",
+            });
+        }
 
         if (!["active", "disabled"].includes(status)) {
             return res.status(400).json({
@@ -352,6 +369,16 @@ export const getBillingAccountActivity = async (req, res) => {
         const { id } = req.params;
         const { page = 1, limit = 50 } = req.query;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid billing account ID",
+            });
+        }
+
+        const safePage = Math.max(1, Number(page) || 1);
+        const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+
         const account = await BillingAccount.findOne({
             _id: id,
             ownerId: req.owner._id,
@@ -364,7 +391,7 @@ export const getBillingAccountActivity = async (req, res) => {
             });
         }
 
-        const skip = (Number(page) - 1) * Number(limit);
+        const skip = (safePage - 1) * safeLimit;
 
         const total = await BillingActivity.countDocuments({
             ownerId: req.owner._id,
@@ -378,7 +405,7 @@ export const getBillingAccountActivity = async (req, res) => {
             })
                 .sort({ createdAt: -1 })
                 .skip(skip)
-                .limit(Number(limit));
+                .limit(safeLimit);
 
         return res.status(200).json({
             success: true,
@@ -396,10 +423,10 @@ export const getBillingAccountActivity = async (req, res) => {
                 activities,
 
                 pagination: {
-                    page: Number(page),
-                    limit: Number(limit),
+                    page: safePage,
+                    limit: safeLimit,
                     total,
-                    totalPages: Math.ceil(total / Number(limit)),
+                    totalPages: Math.max(1, Math.ceil(total / safeLimit)),
                 },
             },
         });
@@ -420,6 +447,13 @@ export const getBillingAccountActivity = async (req, res) => {
 export const resetBillingPassword = async (req, res) => {
     try {
         const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid billing account ID",
+            });
+        }
 
         const {ownerPassword, newPassword, confirmPassword } = req.body;
 
@@ -547,7 +581,9 @@ export const getBillingAccounts = async (req, res) => {
 export const getAllBillingActivities = async (req, res) => {
     try {
         const { page = 1, limit = 50 } = req.query;
-        const skip = (Number(page) - 1) * Number(limit);
+        const safePage = Math.max(1, Number(page) || 1);
+        const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+        const skip = (safePage - 1) * safeLimit;
 
         const total = await BillingActivity.countDocuments({
             ownerId: req.owner._id,
@@ -559,17 +595,17 @@ export const getAllBillingActivities = async (req, res) => {
         .populate("billingAccountId", "accountNumber name employeeName")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(Number(limit));
+        .limit(safeLimit);
 
         return res.status(200).json({
             success: true,
             data: {
                 activities,
                 pagination: {
-                    page: Number(page),
-                    limit: Number(limit),
+                    page: safePage,
+                    limit: safeLimit,
                     total,
-                    totalPages: Math.ceil(total / Number(limit)),
+                    totalPages: Math.max(1, Math.ceil(total / safeLimit)),
                 },
             },
         });

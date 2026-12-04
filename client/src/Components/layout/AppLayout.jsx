@@ -5,6 +5,7 @@ import { Minimize2 } from 'lucide-react';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import VyapixAssistant from '../ai/VyapixAssistant';
+import AdvertisementBanner from '../ads/AdvertisementBanner';
 import { useFullscreen } from '../../context/FullscreenContext';
 
 export const AppLayout = () => {
@@ -62,7 +63,9 @@ export const AppLayout = () => {
               : 'mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8'
           }`}
         >
+          {!isFullscreen && <AdvertisementBanner placement="top_banner" />}
           <Outlet />
+          {!isFullscreen && <AdvertisementBanner placement="in_content" />}
         </main>
       </div>
 

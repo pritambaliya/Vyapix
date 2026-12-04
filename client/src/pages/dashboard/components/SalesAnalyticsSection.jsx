@@ -34,12 +34,26 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
     revenueChangePct: null,
   };
 
-  const chartData =
+  const rawData =
     trendMode === 'weekly'
       ? weeklyTrend
       : trendMode === 'monthly'
         ? monthlyTrend
         : dailyTrend;
+
+  const chartData = rawData.map((point) => ({
+    ...point,
+    date: String(point?.date || ''),
+    sales: Number.isFinite(Number(point?.sales)) ? Number(point.sales) : 0,
+    previousSales: Number.isFinite(Number(point?.previousSales))
+      ? Number(point.previousSales)
+      : 0,
+    bills: Number.isFinite(Number(point?.bills)) ? Number(point.bills) : 0,
+  }));
+
+  const hasSalesActivity = chartData.some(
+    (point) => point.sales > 0 || point.bills > 0
+  );
 
   const totalPayments = paymentBreakdown.reduce((sum, p) => sum + Number(p.value || 0), 0);
 
@@ -83,9 +97,9 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
           </div>
         </div>
 
-        <div className="h-72 w-full">
-          {chartData.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
+        <div className="h-72 min-h-[288px] w-full min-w-0">
+          {hasSalesActivity ? (
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={240}>
               <AreaChart
                 data={chartData}
                 margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
@@ -99,12 +113,15 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--vy-chart-grid)" strokeOpacity={0.5} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  tick={{ fontSize: 11, fill: 'var(--vy-chart-axis)' }}
                   axisLine={false}
                   tickLine={false}
+                  interval="preserveStartEnd"
+                  minTickGap={18}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748B' }}
+                  allowDecimals={false}
+                  tick={{ fontSize: 11, fill: 'var(--vy-chart-axis)' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `₹${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
@@ -113,7 +130,7 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                   contentStyle={{
                     backgroundColor: 'var(--vy-card-bg)',
                     color: 'var(--vy-text)',
-                    borderRadius: '12px',
+                    borderRadius: '8px',
                     border: '1px solid var(--vy-border)',
                     fontSize: '12px',
                   }}
@@ -130,6 +147,8 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                     strokeWidth={1.5}
                     strokeDasharray="4 4"
                     fill="none"
+                    dot={false}
+                    isAnimationActive={false}
                   />
                 )}
                 <Area
@@ -138,11 +157,17 @@ const SalesAnalyticsSection = ({ salesAnalytics }) => {
                   stroke="#EA580C"
                   strokeWidth={2.5}
                   fill="url(#vyapixSalesGrad)"
+                  dot={
+                    chartData.length <= 2
+                      ? { r: 4, fill: '#EA580C', stroke: '#FFFFFF', strokeWidth: 1.5 }
+                      : { r: 2, fill: '#EA580C', strokeWidth: 0 }
+                  }
+                  isAnimationActive={false}
                 />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-slate-400">
+            <div className="flex h-full items-center justify-center text-sm text-slate-500 dark:text-[#9ca3af]">
               No sales trend data for this period.
             </div>
           )}

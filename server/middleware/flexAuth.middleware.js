@@ -16,11 +16,17 @@ const flexAuthMiddleware = async (req, res, next) => {
                     "-password"
                 );
 
-                if (owner) {
-                    req.owner = owner;
-                    req.shop = await Shop.findOne({ ownerId: owner._id });
-                    req.user = { id: owner._id, role: "owner" };
-                    return next();
+                if (
+                    owner &&
+                    (decoded.tokenVersion ?? 0) === (owner.tokenVersion ?? 0)
+                ) {
+                    const shop = await Shop.findOne({ ownerId: owner._id });
+                    if (shop) {
+                        req.owner = owner;
+                        req.shop = shop;
+                        req.user = { id: owner._id, role: "owner" };
+                        return next();
+                    }
                 }
             } catch (_) {
             }
