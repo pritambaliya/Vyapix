@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import validator from "validator";
-import Advertisement from "../../models/admin/advertisement.model.js";
+import Advertisement, { AD_TYPES } from "../../models/admin/advertisement.model.js";
 import AdDailyStat from "../../models/admin/adDailyStat.model.js";
 import Shop from "../../models/shop.model.js";
 import cloudinary from "../../config/clodanary.js";
@@ -32,6 +32,11 @@ const enrichAdvertisement = (ad, now = new Date()) => {
     const ctr = impressions > 0 ? Number(((clicks / impressions) * 100).toFixed(2)) : 0;
     return {
         ...ad,
+        adType: ad.adType === "fullscreen" ? "fullscreen" : "banner",
+        description: ad.description || "",
+        ctaText: ad.ctaText || "Learn More",
+        closeDelaySeconds: Math.min(30, Math.max(0, Number(ad.closeDelaySeconds ?? 5))),
+        fullscreenCooldownMinutes: Math.min(1440, Math.max(1, Number(ad.fullscreenCooldownMinutes ?? 60))),
         impressionsCount: impressions,
         clicksCount: clicks,
         ctr,
@@ -42,6 +47,13 @@ const enrichAdvertisement = (ad, now = new Date()) => {
 const validateAdvertisementInput = ({ body, isCreate = false, hasFile = false, existingAd = null }) => {
     const errors = {};
     const title = sanitizePlainText(body?.title ?? existingAd?.title ?? "", 160);
+    const description = sanitizePlainText(body?.description ?? existingAd?.description ?? "", 400);
+    const ctaText = sanitizePlainText(body?.ctaText ?? existingAd?.ctaText ?? "Learn More", 40) || "Learn More";
+    const rawAdType = body?.adType !== undefined
+        ? String(body.adType).trim()
+        : (existingAd?.adType || "banner");
+    const adType = AD_TYPES.includes(rawAdType) ? rawAdType : "banner";
+
     const advertiserName = sanitizePlainText(body?.advertiserName ?? existingAd?.advertiserName ?? "", 120);
     const advertiserEmail = typeof body?.advertiserEmail === "string"
         ? body.advertiserEmail.trim().toLowerCase()
@@ -50,7 +62,12 @@ const validateAdvertisementInput = ({ body, isCreate = false, hasFile = false, e
     const redirectUrl = validateHttpUrl(body?.redirectUrl ?? existingAd?.redirectUrl ?? "");
 
     const rawPlacements = body?.placements !== undefined ? body.placements : existingAd?.placements;
-    const placements = normalizePlacementsInput(rawPlacements);
+    let placements = normalizePlacementsInput(rawPlacements);
+    if (adType === "fullscreen") {
+        placements = ["fullscreen_interstitial"];
+    } else {
+        placements = placements.filter((p) => p !== "fullscreen_interstitial");
+    }
 
     const startDate = body?.startDate !== undefined
         ? parseStartDate(body.startDate)
@@ -66,6 +83,24 @@ const validateAdvertisementInput = ({ body, isCreate = false, hasFile = false, e
     const allowDismiss = body?.allowDismiss !== undefined
         ? parseBooleanInput(body.allowDismiss, existingAd?.allowDismiss ?? true)
         : (existingAd?.allowDismiss ?? true);
+
+    const rawDelay = body?.closeDelaySeconds !== undefined
+        ? Number(body.closeDelaySeconds)
+        : Number(existingAd?.closeDelaySeconds ?? 5);
+    if (!Number.isFinite(rawDelay) || rawDelay < 0 || rawDelay > 30) {
+        errors.closeDelaySeconds = "Close button delay must be between 0 and 30 seconds";
+    }
+    const closeDelaySeconds = Number.isFinite(rawDelay) ? Math.min(30, Math.max(0, Math.round(rawDelay))) : 5;
+
+    const rawCooldown = body?.fullscreenCooldownMinutes !== undefined
+        ? Number(body.fullscreenCooldownMinutes)
+        : Number(existingAd?.fullscreenCooldownMinutes ?? 60);
+    if (!Number.isFinite(rawCooldown) || rawCooldown < 1 || rawCooldown > 1440) {
+        errors.fullscreenCooldownMinutes = "Full-screen frequency cooldown must be between 1 and 1440 minutes";
+    }
+    const fullscreenCooldownMinutes = Number.isFinite(rawCooldown)
+        ? Math.min(1440, Math.max(1, Math.round(rawCooldown)))
+        : 60;
 
     const rawMode = body?.shopTargetingMode !== undefined
         ? String(body.shopTargetingMode).trim()
@@ -122,6 +157,9 @@ const validateAdvertisementInput = ({ body, isCreate = false, hasFile = false, e
         errors,
         payload: {
             title,
+            description,
+            ctaText,
+            adType,
             advertiserName,
             advertiserEmail,
             advertiserPhone,
@@ -131,6 +169,8 @@ const validateAdvertisementInput = ({ body, isCreate = false, hasFile = false, e
             expiryDate,
             isActive,
             allowDismiss,
+            closeDelaySeconds,
+            fullscreenCooldownMinutes,
             shopTargetingMode,
             targetShopIds: shopTargetingMode === "selected" ? targetShopIds : [],
         },
@@ -145,6 +185,7 @@ export const listAdvertisements = async (req, res) => {
             search = "",
             status = "all",
             placement = "",
+            adType = "",
             advertiser = "",
             sortBy = "createdAt",
             sortOrder = "desc",
@@ -171,6 +212,9 @@ export const listAdvertisements = async (req, res) => {
 
         if (typeof placement === "string" && placement.trim()) {
             query.placements = placement.trim();
+        }
+        if (adType && AD_TYPES.includes(String(adType).trim())) {
+            query.adType = String(adType).trim() === "fullscreen" ? "fullscreen" : { $ne: "fullscreen" };
         }
 
         switch (status) {

@@ -155,14 +155,14 @@ export const OverviewPage = () => {
             <StatCard
               title="Total Impressions"
               value={formatNumber(kpis.totalImpressions)}
-              subtitle="Verified public renders"
+              subtitle={`Banner: ${formatNumber(kpis.bannerImpressions)} · Full-Screen: ${formatNumber(kpis.fullscreenImpressions)}`}
               icon={Eye}
               accent="sky"
             />
             <StatCard
               title="Total Clicks"
               value={formatNumber(kpis.totalClicks)}
-              subtitle="Tracked ad interactions"
+              subtitle={`Banner: ${formatNumber(kpis.bannerClicks)} · Full-Screen: ${formatNumber(kpis.fullscreenClicks)}`}
               icon={MousePointerClick}
               accent="orange"
             />

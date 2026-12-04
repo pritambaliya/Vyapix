@@ -1,14 +1,24 @@
+export const AD_TYPES = [
+  { value: 'banner', label: 'Banner Advertisement' },
+  { value: 'fullscreen', label: 'Full-Screen Advertisement (Interstitial)' },
+];
+
 export const AD_PLACEMENTS = [
   { value: 'bottom_sticky', label: 'Bottom Sticky Banner (Default)' },
   { value: 'top_banner', label: 'Top Banner' },
   { value: 'in_content', label: 'In-Content Banner' },
   { value: 'sidebar_banner', label: 'Sidebar Banner' },
+  { value: 'fullscreen_interstitial', label: 'Full-Screen Interstitial Overlay' },
   { value: 'home_top', label: 'Home Top Banner' },
   { value: 'home_mid', label: 'Home Mid Showcase' },
   { value: 'features_banner', label: 'Features Page Banner' },
   { value: 'pricing_banner', label: 'Pricing Page Banner' },
   { value: 'public_footer', label: 'Public Footer Strip' },
 ];
+
+export const BANNER_PLACEMENTS = AD_PLACEMENTS.filter(
+  (p) => p.value !== 'fullscreen_interstitial'
+);
 
 export const getPlacementLabel = (value) =>
   AD_PLACEMENTS.find((p) => p.value === value)?.label || value;

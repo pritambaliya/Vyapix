@@ -17,12 +17,15 @@ import FilterDropdown from '../components/FilterDropdown';
 import DataTable from '../components/DataTable';
 import FormModal from '../components/FormModal';
 import ConfirmationModal from '../components/ConfirmationModal';
+import AdPreviewFrame from '../components/AdPreviewFrame';
 import useDebounce from '../hooks/useDebounce';
 import { useToast } from '../context/ToastContext';
 import adminAdsService from '../services/adminAdsService';
 import adminPlatformService from '../services/adminPlatformService';
 import {
   AD_PLACEMENTS,
+  AD_TYPES,
+  BANNER_PLACEMENTS,
   formatDate,
   formatNumber,
   formatPercent,
@@ -39,6 +42,9 @@ const STATUS_STYLES = {
 
 const EMPTY_FORM = {
   title: '',
+  description: '',
+  ctaText: 'Learn More',
+  adType: 'banner',
   advertiserName: '',
   advertiserEmail: '',
   advertiserPhone: '',
@@ -47,6 +53,8 @@ const EMPTY_FORM = {
   shopTargetingMode: 'all',
   targetShopIds: [],
   allowDismiss: true,
+  closeDelaySeconds: 5,
+  fullscreenCooldownMinutes: 60,
   startDate: '',
   expiryDate: '',
   isActive: true,
@@ -59,6 +67,7 @@ export const AdvertisementsPage = () => {
   const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const debouncedSearch = useDebounce(search, 300);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [adTypeFilter, setAdTypeFilter] = useState('');
   const [placementFilter, setPlacementFilter] = useState('');
   const [page, setPage] = useState(1);
 
@@ -106,6 +115,7 @@ export const AdvertisementsPage = () => {
         limit: 10,
         search: debouncedSearch || undefined,
         status: statusFilter !== 'all' ? statusFilter : undefined,
+        adType: adTypeFilter || undefined,
         placement: placementFilter || undefined,
       });
       if (res?.success) {
@@ -117,7 +127,7 @@ export const AdvertisementsPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, statusFilter, placementFilter]);
+  }, [page, debouncedSearch, statusFilter, adTypeFilter, placementFilter]);
 
   useEffect(() => {
     fetchAds();
@@ -125,7 +135,7 @@ export const AdvertisementsPage = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, statusFilter, placementFilter]);
+  }, [debouncedSearch, statusFilter, adTypeFilter, placementFilter]);
 
   useEffect(() => {
     const paramSearch = searchParams.get('search') || '';
@@ -152,17 +162,28 @@ export const AdvertisementsPage = () => {
   };
 
   const openEditModal = (ad) => {
+    const resolvedType = ad.adType === 'fullscreen' ? 'fullscreen' : 'banner';
+    const defaultPlacements =
+      resolvedType === 'fullscreen' ? ['fullscreen_interstitial'] : ['bottom_sticky'];
     setEditingAd(ad);
     setForm({
       title: ad.title || '',
+      description: ad.description || '',
+      ctaText: ad.ctaText || 'Learn More',
+      adType: resolvedType,
       advertiserName: ad.advertiserName || '',
       advertiserEmail: ad.advertiserEmail || '',
       advertiserPhone: ad.advertiserPhone || '',
       redirectUrl: ad.redirectUrl || '',
-      placements: Array.isArray(ad.placements) && ad.placements.length ? ad.placements : ['bottom_sticky'],
+      placements:
+        Array.isArray(ad.placements) && ad.placements.length ? ad.placements : defaultPlacements,
       shopTargetingMode: ad.shopTargetingMode || 'all',
       targetShopIds: Array.isArray(ad.targetShopIds) ? ad.targetShopIds.map((id) => String(id)) : [],
       allowDismiss: ad.allowDismiss !== false,
+      closeDelaySeconds:
+        typeof ad.closeDelaySeconds === 'number' ? ad.closeDelaySeconds : 5,
+      fullscreenCooldownMinutes:
+        typeof ad.fullscreenCooldownMinutes === 'number' ? ad.fullscreenCooldownMinutes : 60,
       startDate: toIstDateInput(ad.startDate),
       expiryDate: toIstDateInput(ad.expiryDate),
       isActive: Boolean(ad.isActive),
@@ -198,6 +219,26 @@ export const AdvertisementsPage = () => {
     setFormErrors((prev) => ({ ...prev, placements: '' }));
   };
 
+  const handleAdTypeChange = (nextType) => {
+    setForm((prev) => {
+      const sanitizedPlacements =
+        nextType === 'fullscreen'
+          ? ['fullscreen_interstitial']
+          : prev.placements.filter((p) => p !== 'fullscreen_interstitial');
+      return {
+        ...prev,
+        adType: nextType,
+        placements:
+          nextType === 'fullscreen'
+            ? sanitizedPlacements
+            : sanitizedPlacements.length
+              ? sanitizedPlacements
+              : ['bottom_sticky'],
+      };
+    });
+    setFormErrors((prev) => ({ ...prev, placements: '' }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
@@ -213,6 +254,17 @@ export const AdvertisementsPage = () => {
     if (!form.expiryDate) errs.expiryDate = 'Expiry date is required';
     if (form.startDate && form.expiryDate && form.expiryDate < form.startDate) {
       errs.expiryDate = 'Expiry date must be on or after start date';
+    }
+    const closeDelay = Number(form.closeDelaySeconds);
+    if (!Number.isFinite(closeDelay) || closeDelay < 0 || closeDelay > 30) {
+      errs.closeDelaySeconds = 'Close delay must be between 0 and 30 seconds';
+    }
+    const cooldownMins = Number(form.fullscreenCooldownMinutes);
+    if (
+      form.adType === 'fullscreen' &&
+      (!Number.isFinite(cooldownMins) || cooldownMins < 1 || cooldownMins > 1440)
+    ) {
+      errs.fullscreenCooldownMinutes = 'Frequency cap must be between 1 and 1440 minutes';
     }
     if (!editingAd && !bannerFile) {
       errs.banner = 'Please upload a banner image';
@@ -230,14 +282,25 @@ export const AdvertisementsPage = () => {
     try {
       const fd = new FormData();
       fd.append('title', form.title.trim());
+      fd.append('description', form.description.trim());
+      fd.append('ctaText', form.ctaText.trim() || 'Learn More');
+      fd.append('adType', form.adType);
       fd.append('advertiserName', form.advertiserName.trim());
       fd.append('advertiserEmail', form.advertiserEmail.trim());
       fd.append('advertiserPhone', form.advertiserPhone.trim());
       fd.append('redirectUrl', form.redirectUrl.trim());
-      fd.append('placements', JSON.stringify(form.placements));
+      fd.append(
+        'placements',
+        JSON.stringify(form.adType === 'fullscreen' ? ['fullscreen_interstitial'] : form.placements)
+      );
       fd.append('shopTargetingMode', form.shopTargetingMode);
       fd.append('targetShopIds', JSON.stringify(form.targetShopIds));
       fd.append('allowDismiss', String(form.allowDismiss));
+      fd.append('closeDelaySeconds', String(Math.round(closeDelay)));
+      fd.append(
+        'fullscreenCooldownMinutes',
+        String(Math.round(Number.isFinite(cooldownMins) ? cooldownMins : 60))
+      );
       fd.append('startDate', form.startDate);
       fd.append('expiryDate', form.expiryDate);
       fd.append('isActive', String(form.isActive));
@@ -302,7 +365,18 @@ export const AdvertisementsPage = () => {
             className="h-11 w-18 shrink-0 rounded border border-slate-200 bg-slate-100 object-cover dark:border-[#334155] dark:bg-[#1c2434]"
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-slate-900 dark:text-slate-100">{ad.title}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="truncate font-semibold text-slate-900 dark:text-slate-100">{ad.title}</p>
+              <span
+                className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
+                  ad.adType === 'fullscreen'
+                    ? 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300'
+                    : 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
+                }`}
+              >
+                {ad.adType === 'fullscreen' ? 'Full-Screen' : 'Banner'}
+              </span>
+            </div>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
               {ad.advertiserName}
             </p>
@@ -453,6 +527,13 @@ export const AdvertisementsPage = () => {
         />
 
         <FilterDropdown
+          label="Format"
+          value={adTypeFilter}
+          onChange={setAdTypeFilter}
+          options={[{ value: '', label: 'All Formats' }, ...AD_TYPES]}
+        />
+
+        <FilterDropdown
           label="Placement"
           value={placementFilter}
           onChange={setPlacementFilter}
@@ -513,6 +594,36 @@ export const AdvertisementsPage = () => {
         }
       >
         <form id="ad-crud-form" onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div>
+            <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-300">
+              Advertisement Format *
+            </span>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {AD_TYPES.map((typeOption) => {
+                const selected = form.adType === typeOption.value;
+                return (
+                  <button
+                    key={typeOption.value}
+                    type="button"
+                    onClick={() => handleAdTypeChange(typeOption.value)}
+                    className={`flex items-center justify-between rounded-md border px-3 py-2 text-left transition-colors ${
+                      selected
+                        ? 'border-orange-500 bg-orange-50 text-orange-800 dark:border-orange-500 dark:bg-orange-500/15 dark:text-orange-200'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#334155] dark:bg-[#1c2434] dark:text-slate-200'
+                    }`}
+                  >
+                    <span className="font-semibold">{typeOption.label}</span>
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full ${
+                        selected ? 'bg-orange-600' : 'bg-slate-300 dark:bg-slate-600'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
@@ -578,22 +689,54 @@ export const AdvertisementsPage = () => {
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
-              Destination Redirect URL *
-            </label>
-            <input
-              type="url"
-              name="redirectUrl"
-              value={form.redirectUrl}
-              onChange={(e) => setForm((p) => ({ ...p, redirectUrl: e.target.value }))}
-              placeholder="https://example.com/offer"
-              className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#1c2434] dark:text-slate-100"
-            />
-            {formErrors.redirectUrl && (
-              <p className="mt-1 text-rose-600">{formErrors.redirectUrl}</p>
-            )}
-          </div>
+            <div>
+              <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                Destination Redirect URL *
+              </label>
+              <input
+                type="url"
+                name="redirectUrl"
+                value={form.redirectUrl}
+                onChange={(e) => setForm((p) => ({ ...p, redirectUrl: e.target.value }))}
+                placeholder="https://example.com/offer"
+                className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#1c2434] dark:text-slate-100"
+              />
+              {formErrors.redirectUrl && (
+                <p className="mt-1 text-rose-600">{formErrors.redirectUrl}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                  Short Promotional Copy (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="description"
+                  maxLength={400}
+                  value={form.description}
+                  onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                  placeholder="Optional subtitle shown in banners and interstitials"
+                  className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#1c2434] dark:text-slate-100"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                  CTA Button Text
+                </label>
+                <input
+                  type="text"
+                  name="ctaText"
+                  maxLength={40}
+                  value={form.ctaText}
+                  onChange={(e) => setForm((p) => ({ ...p, ctaText: e.target.value }))}
+                  placeholder="Learn More"
+                  className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#1c2434] dark:text-slate-100"
+                />
+              </div>
+            </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
@@ -631,22 +774,28 @@ export const AdvertisementsPage = () => {
             <span className="mb-1.5 block font-medium text-slate-700 dark:text-slate-300">
               Placements *
             </span>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {AD_PLACEMENTS.map((p) => (
-                <label
-                  key={p.value}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-3 py-2 hover:bg-slate-50 dark:border-[#334155] dark:hover:bg-[#1c2434]"
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.placements.includes(p.value)}
-                    onChange={() => handlePlacementToggle(p.value)}
-                    className="h-3.5 w-3.5 accent-orange-600"
-                  />
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{p.label}</span>
-                </label>
-              ))}
-            </div>
+            {form.adType === 'fullscreen' ? (
+              <div className="rounded-md border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800 dark:border-purple-500/30 dark:bg-purple-500/10 dark:text-purple-200">
+                Full-Screen Interstitial Overlay (automatically scheduled across eligible Vyapix routes respecting the hourly frequency cap).
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {BANNER_PLACEMENTS.map((p) => (
+                  <label
+                    key={p.value}
+                    className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 px-3 py-2 hover:bg-slate-50 dark:border-[#334155] dark:hover:bg-[#1c2434]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.placements.includes(p.value)}
+                      onChange={() => handlePlacementToggle(p.value)}
+                      className="h-3.5 w-3.5 accent-orange-600"
+                    />
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{p.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
             {formErrors.placements && (
               <p className="mt-1 text-rose-600">{formErrors.placements}</p>
             )}
@@ -817,64 +966,86 @@ export const AdvertisementsPage = () => {
                     </button>
                   </div>
 
-                  <div
-                    className={`mx-auto rounded-lg border border-slate-200 bg-white p-3 dark:border-[#334155] dark:bg-[#131926] ${
-                      previewViewport === 'mobile' ? 'max-w-[340px]' : 'w-full'
-                    }`}
-                  >
-                    <div className="mb-2 flex items-center justify-between text-[10px] text-slate-400">
-                      <span className="font-semibold uppercase">
-                        Sponsored · {form.advertiserName || 'Advertiser'}
-                      </span>
-                      <span>
-                        {form.placements.map((p) => getPlacementLabel(p)).join(', ') || 'Placement'}
-                      </span>
-                    </div>
-                    {form.placements.includes('bottom_sticky') ? (
-                      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-[#252f42] dark:bg-[#1c2434]">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <img
-                            src={bannerPreview}
-                            alt="Sticky banner preview"
-                            className="h-11 w-20 shrink-0 rounded object-cover"
-                          />
-                          <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900 dark:text-slate-100">
-                              {form.title || 'Advertisement Title'}
-                            </p>
-                            <p className="truncate text-[10px] text-slate-500">
-                              {form.advertiserName || 'Advertiser'}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded bg-orange-600 px-2.5 py-1 text-[10px] font-semibold text-white">
-                          Explore
-                        </span>
-                      </div>
-                    ) : (
-                      <img
-                        src={bannerPreview}
-                        alt="Inline banner preview"
-                        className="max-h-40 w-full rounded object-cover"
-                      />
-                    )}
-                  </div>
+                  <AdPreviewFrame
+                    viewport={previewViewport}
+                    ad={{
+                      title: form.title,
+                      description: form.description,
+                      ctaText: form.ctaText,
+                      adType: form.adType,
+                      advertiserName: form.advertiserName,
+                      placements: form.placements,
+                      allowDismiss: form.allowDismiss,
+                      closeDelaySeconds: form.closeDelaySeconds,
+                      fullscreenCooldownMinutes: form.fullscreenCooldownMinutes,
+                      imageUrl: bannerPreview,
+                    }}
+                  />
                 </div>
               )}
             </div>
           )}
 
-          <label className="flex cursor-pointer items-center gap-2 pt-1">
-            <input
-              type="checkbox"
-              checked={form.allowDismiss}
-              onChange={(e) => setForm((p) => ({ ...p, allowDismiss: e.target.checked }))}
-              className="h-4 w-4 accent-orange-600"
-            />
-            <span className="font-medium text-slate-800 dark:text-slate-200">
-              Allow visitors to close this advertisement
-            </span>
-          </label>
+          <div className="grid grid-cols-1 gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-[#252f42] dark:bg-[#1c2434] sm:grid-cols-2">
+            <div>
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.allowDismiss}
+                  onChange={(e) => setForm((p) => ({ ...p, allowDismiss: e.target.checked }))}
+                  className="h-4 w-4 accent-orange-600"
+                />
+                <span className="font-medium text-slate-800 dark:text-slate-200">
+                  Allow visitors to close this advertisement
+                </span>
+              </label>
+
+              {form.allowDismiss && (
+                <div className="mt-2.5">
+                  <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                    Close Button Delay (seconds, 0–30)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={30}
+                    name="closeDelaySeconds"
+                    value={form.closeDelaySeconds}
+                    onChange={(e) => setForm((p) => ({ ...p, closeDelaySeconds: e.target.value }))}
+                    className="h-8 w-28 rounded border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                  />
+                  {formErrors.closeDelaySeconds && (
+                    <p className="mt-1 text-rose-600">{formErrors.closeDelaySeconds}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {form.adType === 'fullscreen' && (
+              <div>
+                <label className="mb-1 block font-medium text-slate-700 dark:text-slate-300">
+                  Full-Screen Display Cooldown (minutes)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={1440}
+                  name="fullscreenCooldownMinutes"
+                  value={form.fullscreenCooldownMinutes}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, fullscreenCooldownMinutes: e.target.value }))
+                  }
+                  className="h-8 w-32 rounded border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-orange-500 focus:outline-none dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                />
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Default is 60 minutes (max 1 full-screen ad per hour per visitor).
+                </p>
+                {formErrors.fullscreenCooldownMinutes && (
+                  <p className="mt-1 text-rose-600">{formErrors.fullscreenCooldownMinutes}</p>
+                )}
+              </div>
+            )}
+          </div>
 
           <label className="flex cursor-pointer items-center gap-2">
             <input
@@ -931,32 +1102,13 @@ export const AdvertisementsPage = () => {
               </span>
             </div>
 
-            <div
-              className={`mx-auto overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-[#334155] dark:bg-[#1c2434] ${
-                previewViewport === 'mobile' ? 'max-w-[360px]' : 'w-full'
-              }`}
-            >
-              <div className="flex items-center justify-between border-b border-slate-100 px-3 py-1.5 text-[11px] dark:border-[#252f42]">
-                <span className="font-semibold uppercase tracking-wider text-slate-400">
-                  Sponsored · {previewAd.advertiserName}
-                </span>
-                <span className="text-slate-400">
-                  {(previewAd.placements || []).map((p) => getPlacementLabel(p)).join(', ')}
-                </span>
-              </div>
-              <a
-                href={previewAd.redirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block"
-              >
-                <img
-                  src={previewAd.banner?.url}
-                  alt={previewAd.title}
-                  className="max-h-60 w-full object-cover"
-                />
-              </a>
-            </div>
+            <AdPreviewFrame
+              viewport={previewViewport}
+              ad={{
+                ...previewAd,
+                imageUrl: previewAd.banner?.url,
+              }}
+            />
 
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span>

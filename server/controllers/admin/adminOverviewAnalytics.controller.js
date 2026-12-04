@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Advertisement, { AD_PLACEMENTS } from "../../models/admin/advertisement.model.js";
+import Advertisement, { AD_PLACEMENTS, AD_TYPES } from "../../models/admin/advertisement.model.js";
 import AdDailyStat from "../../models/admin/adDailyStat.model.js";
 import AdminActivityLog from "../../models/admin/adminActivityLog.model.js";
 import { computeEffectiveStatus } from "./adminAds.controller.js";
@@ -56,6 +56,12 @@ export const getAdminOverview = async (req, res) => {
         let expiredAds = 0;
         let totalImpressions = 0;
         let totalClicks = 0;
+        let totalCloses = 0;
+        let totalRedisplays = 0;
+        let bannerImpressions = 0;
+        let bannerClicks = 0;
+        let fullscreenImpressions = 0;
+        let fullscreenClicks = 0;
 
         for (const ad of ads) {
             const st = computeEffectiveStatus(ad, now);
@@ -64,8 +70,22 @@ export const getAdminOverview = async (req, res) => {
             else if (st === "scheduled") scheduledAds += 1;
             else if (st === "expired") expiredAds += 1;
 
-            totalImpressions += Number(ad.impressionsCount || 0);
-            totalClicks += Number(ad.clicksCount || 0);
+            const imp = Number(ad.impressionsCount || 0);
+            const clk = Number(ad.clicksCount || 0);
+            const cls = Number(ad.closeCount || 0);
+            const rds = Number(ad.redisplayCount || 0);
+            totalImpressions += imp;
+            totalClicks += clk;
+            totalCloses += cls;
+            totalRedisplays += rds;
+
+            if (ad.adType === "fullscreen") {
+                fullscreenImpressions += imp;
+                fullscreenClicks += clk;
+            } else {
+                bannerImpressions += imp;
+                bannerClicks += clk;
+            }
         }
 
         const totalAds = ads.length;
@@ -110,7 +130,15 @@ export const getAdminOverview = async (req, res) => {
                     expiredAds,
                     totalImpressions,
                     totalClicks,
+                    totalCloses,
+                    totalRedisplays,
                     overallCtr,
+                    bannerImpressions,
+                    bannerClicks,
+                    bannerCtr: bannerImpressions > 0 ? Number(((bannerClicks / bannerImpressions) * 100).toFixed(2)) : 0,
+                    fullscreenImpressions,
+                    fullscreenClicks,
+                    fullscreenCtr: fullscreenImpressions > 0 ? Number(((fullscreenClicks / fullscreenImpressions) * 100).toFixed(2)) : 0,
                 },
                 last7DaysTrend,
                 recentActivity: recentLogs,
@@ -127,7 +155,7 @@ export const getAdminOverview = async (req, res) => {
 
 export const getAdminAnalytics = async (req, res) => {
     try {
-        const { startDate, endDate, adId = "", placement = "" } = req.query;
+        const { startDate, endDate, adId = "", placement = "", adType = "" } = req.query;
         const now = new Date();
         const todayKey = getIstDateKey(now);
 
@@ -162,9 +190,13 @@ export const getAdminAnalytics = async (req, res) => {
         if (placement && AD_PLACEMENTS.includes(String(placement))) {
             adFilter.placements = String(placement);
         }
+        if (adType && AD_TYPES.includes(String(adType))) {
+            adFilter.adType = String(adType) === "fullscreen" ? "fullscreen" : { $ne: "fullscreen" };
+        }
 
         const matchedAds = await Advertisement.find(adFilter).lean();
         const matchedAdIds = matchedAds.map((a) => a._id);
+        const adTypeMap = new Map(matchedAds.map((a) => [String(a._id), a.adType === "fullscreen" ? "fullscreen" : "banner"]));
 
         const statQuery = {
             dateKey: { $gte: startKey, $lte: endKey },
@@ -179,6 +211,12 @@ export const getAdminAnalytics = async (req, res) => {
                 date: formatDateLabel(dk),
                 impressions: 0,
                 clicks: 0,
+                closes: 0,
+                redisplays: 0,
+                bannerImpressions: 0,
+                bannerClicks: 0,
+                fullscreenImpressions: 0,
+                fullscreenClicks: 0,
                 ctr: 0,
             });
         }
@@ -187,19 +225,33 @@ export const getAdminAnalytics = async (req, res) => {
         for (const stat of stats) {
             const imp = Number(stat.impressions || 0);
             const clk = Number(stat.clicks || 0);
+            const cls = Number(stat.closes || 0);
+            const rds = Number(stat.redisplays || 0);
+            const fmt = adTypeMap.get(String(stat.adId)) || "banner";
 
             const dayRow = dayMap.get(stat.dateKey);
             if (dayRow) {
                 dayRow.impressions += imp;
                 dayRow.clicks += clk;
+                dayRow.closes += cls;
+                dayRow.redisplays += rds;
+                if (fmt === "fullscreen") {
+                    dayRow.fullscreenImpressions += imp;
+                    dayRow.fullscreenClicks += clk;
+                } else {
+                    dayRow.bannerImpressions += imp;
+                    dayRow.bannerClicks += clk;
+                }
             }
 
             const key = String(stat.adId);
             if (!adPeriodMap.has(key)) {
-                adPeriodMap.set(key, { impressions: 0, clicks: 0 });
+                adPeriodMap.set(key, { impressions: 0, clicks: 0, closes: 0, redisplays: 0 });
             }
             adPeriodMap.get(key).impressions += imp;
             adPeriodMap.get(key).clicks += clk;
+            adPeriodMap.get(key).closes += cls;
+            adPeriodMap.get(key).redisplays += rds;
         }
 
         const dailySeries = Array.from(dayMap.values()).map((row) => ({
@@ -209,24 +261,35 @@ export const getAdminAnalytics = async (req, res) => {
 
         const totalImpressions = dailySeries.reduce((s, r) => s + r.impressions, 0);
         const totalClicks = dailySeries.reduce((s, r) => s + r.clicks, 0);
+        const totalCloses = dailySeries.reduce((s, r) => s + r.closes, 0);
+        const totalRedisplays = dailySeries.reduce((s, r) => s + r.redisplays, 0);
+        const bannerImpressions = dailySeries.reduce((s, r) => s + r.bannerImpressions, 0);
+        const bannerClicks = dailySeries.reduce((s, r) => s + r.bannerClicks, 0);
+        const fullscreenImpressions = dailySeries.reduce((s, r) => s + r.fullscreenImpressions, 0);
+        const fullscreenClicks = dailySeries.reduce((s, r) => s + r.fullscreenClicks, 0);
         const overallCtr = totalImpressions > 0 ? Number(((totalClicks / totalImpressions) * 100).toFixed(2)) : 0;
 
         const adPerformance = matchedAds.map((ad) => {
-            const pStats = adPeriodMap.get(String(ad._id)) || { impressions: 0, clicks: 0 };
+            const pStats = adPeriodMap.get(String(ad._id)) || { impressions: 0, clicks: 0, closes: 0, redisplays: 0 };
             const ctr = pStats.impressions > 0
                 ? Number(((pStats.clicks / pStats.impressions) * 100).toFixed(2))
                 : 0;
             return {
                 _id: ad._id,
                 title: ad.title,
+                adType: ad.adType === "fullscreen" ? "fullscreen" : "banner",
                 advertiserName: ad.advertiserName,
                 placements: ad.placements,
                 effectiveStatus: computeEffectiveStatus(ad, now),
                 periodImpressions: pStats.impressions,
                 periodClicks: pStats.clicks,
+                periodCloses: pStats.closes,
+                periodRedisplays: pStats.redisplays,
                 periodCtr: ctr,
                 lifetimeImpressions: Number(ad.impressionsCount || 0),
                 lifetimeClicks: Number(ad.clicksCount || 0),
+                lifetimeCloses: Number(ad.closeCount || 0),
+                lifetimeRedisplays: Number(ad.redisplayCount || 0),
             };
         });
 
@@ -237,7 +300,15 @@ export const getAdminAnalytics = async (req, res) => {
                 summary: {
                     totalImpressions,
                     totalClicks,
+                    totalCloses,
+                    totalRedisplays,
                     overallCtr,
+                    bannerImpressions,
+                    bannerClicks,
+                    bannerCtr: bannerImpressions > 0 ? Number(((bannerClicks / bannerImpressions) * 100).toFixed(2)) : 0,
+                    fullscreenImpressions,
+                    fullscreenClicks,
+                    fullscreenCtr: fullscreenImpressions > 0 ? Number(((fullscreenClicks / fullscreenImpressions) * 100).toFixed(2)) : 0,
                     adCount: matchedAds.length,
                 },
                 dailySeries,

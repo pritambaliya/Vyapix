@@ -79,6 +79,44 @@ const adminSettingsSchema = new mongoose.Schema(
             min: 5,
             max: 3600,
         },
+        bannerRotationIntervalSeconds: {
+            type: Number,
+            default: 15,
+            min: 5,
+            max: 300,
+        },
+        bannerCloseCooldownSeconds: {
+            type: Number,
+            default: 120,
+            min: 10,
+            max: 3600,
+        },
+        bannerAutoRotationEnabled: {
+            type: Boolean,
+            default: true,
+        },
+        bannerCloseButtonEnabled: {
+            type: Boolean,
+            default: true,
+        },
+        bannerCloseDelaySeconds: {
+            type: Number,
+            default: 5,
+            min: 0,
+            max: 30,
+        },
+        fullscreenDisplayFrequencyMinutes: {
+            type: Number,
+            default: 60,
+            min: 1,
+            max: 1440,
+        },
+        fullscreenCloseDelaySeconds: {
+            type: Number,
+            default: 5,
+            min: 0,
+            max: 30,
+        },
         sessionHours: {
             type: Number,
             default: 12,

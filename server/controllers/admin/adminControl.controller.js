@@ -24,6 +24,13 @@ const buildGlobalControlPayload = (settingsDoc, adSenseDoc) => {
         eligiblePageGroups: normalized.eligiblePageGroups,
         maxAdsPerPlacement: normalized.maxAdsPerPlacement,
         impressionCooldownSeconds: normalized.impressionCooldownSeconds,
+        bannerRotationIntervalSeconds: normalized.bannerRotationIntervalSeconds,
+        bannerCloseCooldownSeconds: normalized.bannerCloseCooldownSeconds,
+        bannerAutoRotationEnabled: normalized.bannerAutoRotationEnabled,
+        bannerCloseButtonEnabled: normalized.bannerCloseButtonEnabled,
+        bannerCloseDelaySeconds: normalized.bannerCloseDelaySeconds,
+        fullscreenDisplayFrequencyMinutes: normalized.fullscreenDisplayFrequencyMinutes,
+        fullscreenCloseDelaySeconds: normalized.fullscreenCloseDelaySeconds,
         adSenseReady: hasPublisherId && complianceAcknowledged,
         adSenseHasPublisherId: hasPublisherId,
         adSenseComplianceAcknowledged: complianceAcknowledged,
@@ -142,6 +149,50 @@ export const updateGlobalAdControl = async (req, res) => {
             }
         }
 
+        const clampInt = (val, fallback, min, max) => {
+            if (val === undefined || val === null || val === "") return fallback;
+            const n = Number(val);
+            if (!Number.isFinite(n)) return fallback;
+            return Math.min(max, Math.max(min, Math.round(n)));
+        };
+
+        const nextBannerRotationInterval = clampInt(
+            body.bannerRotationIntervalSeconds,
+            prevPayload.bannerRotationIntervalSeconds,
+            5,
+            300
+        );
+        const nextBannerCloseCooldown = clampInt(
+            body.bannerCloseCooldownSeconds,
+            prevPayload.bannerCloseCooldownSeconds,
+            10,
+            3600
+        );
+        const nextBannerAutoRotation = body.bannerAutoRotationEnabled !== undefined
+            ? parseBooleanInput(body.bannerAutoRotationEnabled, prevPayload.bannerAutoRotationEnabled)
+            : prevPayload.bannerAutoRotationEnabled;
+        const nextBannerCloseButton = body.bannerCloseButtonEnabled !== undefined
+            ? parseBooleanInput(body.bannerCloseButtonEnabled, prevPayload.bannerCloseButtonEnabled)
+            : prevPayload.bannerCloseButtonEnabled;
+        const nextBannerCloseDelay = clampInt(
+            body.bannerCloseDelaySeconds,
+            prevPayload.bannerCloseDelaySeconds,
+            0,
+            30
+        );
+        const nextFullscreenFrequency = clampInt(
+            body.fullscreenDisplayFrequencyMinutes,
+            prevPayload.fullscreenDisplayFrequencyMinutes,
+            1,
+            1440
+        );
+        const nextFullscreenCloseDelay = clampInt(
+            body.fullscreenCloseDelaySeconds,
+            prevPayload.fullscreenCloseDelaySeconds,
+            0,
+            30
+        );
+
         const [updatedSettingsDoc, updatedAdSenseDoc] = await Promise.all([
             AdminSettings.findOneAndUpdate(
                 { key: "default" },
@@ -153,6 +204,13 @@ export const updateGlobalAdControl = async (req, res) => {
                         stickyAllowDismiss: nextStickyAllowDismiss,
                         activePlacements: nextActivePlacements,
                         eligiblePageGroups: nextEligibleGroups,
+                        bannerRotationIntervalSeconds: nextBannerRotationInterval,
+                        bannerCloseCooldownSeconds: nextBannerCloseCooldown,
+                        bannerAutoRotationEnabled: nextBannerAutoRotation,
+                        bannerCloseButtonEnabled: nextBannerCloseButton,
+                        bannerCloseDelaySeconds: nextBannerCloseDelay,
+                        fullscreenDisplayFrequencyMinutes: nextFullscreenFrequency,
+                        fullscreenCloseDelaySeconds: nextFullscreenCloseDelay,
                         updatedBy: req.admin.id,
                     },
                 },

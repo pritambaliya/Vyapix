@@ -25,6 +25,7 @@ import adminPlatformService from '../services/adminPlatformService';
 import adminAdsService from '../services/adminAdsService';
 import {
   AD_PLACEMENTS,
+  AD_TYPES,
   formatNumber,
   formatPercent,
   getPlacementLabel,
@@ -38,6 +39,7 @@ export const AnalyticsPage = () => {
   const [startDate, setStartDate] = useState(defaultStart);
   const [endDate, setEndDate] = useState(defaultEnd);
   const [placement, setPlacement] = useState('');
+  const [adType, setAdType] = useState('');
   const [adId, setAdId] = useState('');
 
   const [adOptions, setAdOptions] = useState([]);
@@ -64,6 +66,7 @@ export const AnalyticsPage = () => {
         startDate: startDate || undefined,
         endDate: endDate || undefined,
         placement: placement || undefined,
+        adType: adType || undefined,
         adId: adId || undefined,
       });
       if (res?.success) {
@@ -74,7 +77,7 @@ export const AnalyticsPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate, placement, adId]);
+  }, [startDate, endDate, placement, adType, adId]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -96,6 +99,21 @@ export const AnalyticsPage = () => {
           <p className="font-semibold text-slate-900 dark:text-slate-100">{row.title}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400">{row.advertiserName}</p>
         </div>
+      ),
+    },
+    {
+      key: 'adType',
+      label: 'Format',
+      render: (row) => (
+        <span
+          className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase ${
+            row.adType === 'fullscreen'
+              ? 'bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300'
+              : 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
+          }`}
+        >
+          {row.adType === 'fullscreen' ? 'Full-Screen' : 'Banner'}
+        </span>
       ),
     },
     {
@@ -134,6 +152,16 @@ export const AnalyticsPage = () => {
       render: (row) => <span className="font-semibold tabular-nums">{formatNumber(row.periodClicks)}</span>,
     },
     {
+      key: 'periodCloses',
+      label: 'Closes',
+      render: (row) => <span className="tabular-nums text-slate-600 dark:text-slate-300">{formatNumber(row.periodCloses)}</span>,
+    },
+    {
+      key: 'periodRedisplays',
+      label: 'Redisplays',
+      render: (row) => <span className="tabular-nums text-slate-600 dark:text-slate-300">{formatNumber(row.periodRedisplays)}</span>,
+    },
+    {
       key: 'periodCtr',
       label: 'Period CTR',
       render: (row) => <span className="font-semibold text-orange-600 tabular-nums">{formatPercent(row.periodCtr)}</span>,
@@ -157,6 +185,13 @@ export const AnalyticsPage = () => {
             setStartDate(defaultStart);
             setEndDate(defaultEnd);
           }}
+        />
+
+        <FilterDropdown
+          label="Format"
+          value={adType}
+          onChange={setAdType}
+          options={[{ value: '', label: 'All Formats' }, ...AD_TYPES]}
         />
 
         <FilterDropdown
@@ -190,21 +225,59 @@ export const AnalyticsPage = () => {
             <StatCard
               title="Period Impressions"
               value={formatNumber(summary.totalImpressions)}
+              subtitle={`Banner: ${formatNumber(summary.bannerImpressions)} · Full-Screen: ${formatNumber(summary.fullscreenImpressions)}`}
               icon={Eye}
               accent="sky"
             />
             <StatCard
               title="Period Clicks"
               value={formatNumber(summary.totalClicks)}
+              subtitle={`Banner: ${formatNumber(summary.bannerClicks)} · Full-Screen: ${formatNumber(summary.fullscreenClicks)}`}
               icon={MousePointerClick}
               accent="orange"
             />
             <StatCard
               title="Period CTR"
               value={formatPercent(summary.overallCtr)}
+              subtitle={`Banner: ${formatPercent(summary.bannerCtr)} · Full-Screen: ${formatPercent(summary.fullscreenCtr)}`}
               icon={TrendingUp}
               accent="emerald"
             />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 dark:border-[#252f42] dark:bg-[#131926]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                Banner Format Performance
+              </p>
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3 text-xs">
+                <span className="text-slate-600 dark:text-slate-300">
+                  Impressions: <strong className="text-slate-900 dark:text-white">{formatNumber(summary.bannerImpressions)}</strong>
+                </span>
+                <span className="text-slate-600 dark:text-slate-300">
+                  Clicks: <strong className="text-slate-900 dark:text-white">{formatNumber(summary.bannerClicks)}</strong>
+                </span>
+                <span className="text-slate-600 dark:text-slate-300">
+                  CTR: <strong className="text-orange-600">{formatPercent(summary.bannerCtr)}</strong>
+                </span>
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 dark:border-[#252f42] dark:bg-[#131926]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                Full-Screen Interstitial Performance
+              </p>
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3 text-xs">
+                <span className="text-slate-600 dark:text-slate-300">
+                  Impressions: <strong className="text-slate-900 dark:text-white">{formatNumber(summary.fullscreenImpressions)}</strong>
+                </span>
+                <span className="text-slate-600 dark:text-slate-300">
+                  Clicks: <strong className="text-slate-900 dark:text-white">{formatNumber(summary.fullscreenClicks)}</strong>
+                </span>
+                <span className="text-slate-600 dark:text-slate-300">
+                  CTR: <strong className="text-orange-600">{formatPercent(summary.fullscreenCtr)}</strong>
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -225,11 +298,21 @@ export const AnalyticsPage = () => {
                       <Tooltip />
                       <Area
                         type="monotone"
-                        dataKey="impressions"
-                        name="Impressions"
+                        dataKey="bannerImpressions"
+                        name="Banner Impressions"
                         stroke="#0284c7"
                         fill="#0284c7"
                         fillOpacity={0.14}
+                        strokeWidth={2}
+                        isAnimationActive={false}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="fullscreenImpressions"
+                        name="Full-Screen Impressions"
+                        stroke="#9333ea"
+                        fill="#9333ea"
+                        fillOpacity={0.12}
                         strokeWidth={2}
                         isAnimationActive={false}
                       />
@@ -261,9 +344,16 @@ export const AnalyticsPage = () => {
                       <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--admin-chart-axis)' }} axisLine={false} tickLine={false} />
                       <Tooltip />
                       <Bar
-                        dataKey="clicks"
-                        name="Clicks"
+                        dataKey="bannerClicks"
+                        name="Banner Clicks"
                         fill="#ea580c"
+                        radius={[6, 6, 0, 0]}
+                        isAnimationActive={false}
+                      />
+                      <Bar
+                        dataKey="fullscreenClicks"
+                        name="Full-Screen Clicks"
+                        fill="#9333ea"
                         radius={[6, 6, 0, 0]}
                         isAnimationActive={false}
                       />

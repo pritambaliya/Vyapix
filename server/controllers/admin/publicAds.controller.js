@@ -43,11 +43,13 @@ export const getPublicAds = async (req, res) => {
     try {
         res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
         const placement = typeof req.query?.placement === "string" ? req.query.placement.trim() : "";
+        const adType = typeof req.query?.adType === "string" ? req.query.adType.trim() : "";
         const routePath = typeof req.query?.route === "string" ? req.query.route.trim() : "/";
         const pageGroup = typeof req.query?.pageGroup === "string" ? req.query.pageGroup.trim() : "";
 
         const result = await evaluateAdvertisementDisplayEligibility({
             placement,
+            adType,
             routePath,
             pageGroup,
             shop: req.shopContext || null,
@@ -167,6 +169,98 @@ export const trackPublicAdClick = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Unable to record click",
+        });
+    }
+};
+
+export const trackPublicAdClose = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid advertisement ID" });
+        }
+
+        const now = new Date();
+        const { eligible, ad } = await evaluateAdvertisementTrackingEligibility({
+            adId: id,
+            shop: req.shopContext || null,
+            now,
+        });
+
+        if (!eligible || !ad) {
+            return res.status(404).json({
+                success: false,
+                message: "Active advertisement not found",
+            });
+        }
+
+        const dedupeKey = makeVisitorKey(req, "cls", id);
+        if (shouldDedupeTrack(dedupeKey, 2000)) {
+            return res.status(200).json({ success: true, deduplicated: true });
+        }
+
+        const dateKey = getIstDateKey(now);
+        await Promise.all([
+            Advertisement.updateOne({ _id: ad._id }, { $inc: { closeCount: 1 } }),
+            AdDailyStat.updateOne(
+                { adId: ad._id, dateKey },
+                { $inc: { closes: 1 } },
+                { upsert: true }
+            ),
+        ]);
+
+        return res.status(200).json({ success: true, deduplicated: false });
+    } catch (error) {
+        console.error("Track Ad Close Error:", error?.message || error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to record close event",
+        });
+    }
+};
+
+export const trackPublicAdRedisplay = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid advertisement ID" });
+        }
+
+        const now = new Date();
+        const { eligible, ad } = await evaluateAdvertisementTrackingEligibility({
+            adId: id,
+            shop: req.shopContext || null,
+            now,
+        });
+
+        if (!eligible || !ad) {
+            return res.status(404).json({
+                success: false,
+                message: "Active advertisement not found",
+            });
+        }
+
+        const dedupeKey = makeVisitorKey(req, "rds", id);
+        if (shouldDedupeTrack(dedupeKey, 5000)) {
+            return res.status(200).json({ success: true, deduplicated: true });
+        }
+
+        const dateKey = getIstDateKey(now);
+        await Promise.all([
+            Advertisement.updateOne({ _id: ad._id }, { $inc: { redisplayCount: 1 } }),
+            AdDailyStat.updateOne(
+                { adId: ad._id, dateKey },
+                { $inc: { redisplays: 1 } },
+                { upsert: true }
+            ),
+        ]);
+
+        return res.status(200).json({ success: true, deduplicated: false });
+    } catch (error) {
+        console.error("Track Ad Redisplay Error:", error?.message || error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to record redisplay event",
         });
     }
 };

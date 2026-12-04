@@ -146,7 +146,7 @@ const HomePage = () => {
                                 to="/register"
                                 className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-orange-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
                             >
-                                Start Free
+                                Get Started
                                 <ArrowRight size={18} />
                             </Link>
 

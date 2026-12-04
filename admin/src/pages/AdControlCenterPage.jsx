@@ -59,6 +59,15 @@ export const AdControlCenterPage = () => {
   const [saving, setSaving] = useState(false);
 
   const [confirmSwitch, setConfirmSwitch] = useState(null);
+  const [deliveryForm, setDeliveryForm] = useState({
+    bannerRotationIntervalSeconds: 15,
+    bannerCloseCooldownSeconds: 120,
+    bannerAutoRotationEnabled: true,
+    bannerCloseButtonEnabled: true,
+    bannerCloseDelaySeconds: 5,
+    fullscreenDisplayFrequencyMinutes: 60,
+    fullscreenCloseDelaySeconds: 5,
+  });
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -70,7 +79,19 @@ export const AdControlCenterPage = () => {
         adminPlatformService.listShops({ page: 1, limit: 1 }),
       ]);
       if (ctrlRes?.success) {
-        setControl(ctrlRes.data?.control || null);
+        const nextCtrl = ctrlRes.data?.control || null;
+        setControl(nextCtrl);
+        if (nextCtrl) {
+          setDeliveryForm({
+            bannerRotationIntervalSeconds: nextCtrl.bannerRotationIntervalSeconds ?? 15,
+            bannerCloseCooldownSeconds: nextCtrl.bannerCloseCooldownSeconds ?? 120,
+            bannerAutoRotationEnabled: nextCtrl.bannerAutoRotationEnabled !== false,
+            bannerCloseButtonEnabled: nextCtrl.bannerCloseButtonEnabled !== false,
+            bannerCloseDelaySeconds: nextCtrl.bannerCloseDelaySeconds ?? 5,
+            fullscreenDisplayFrequencyMinutes: nextCtrl.fullscreenDisplayFrequencyMinutes ?? 60,
+            fullscreenCloseDelaySeconds: nextCtrl.fullscreenCloseDelaySeconds ?? 5,
+          });
+        }
       }
       if (logsRes?.success) {
         setRecentLogs(logsRes.data?.logs || []);
@@ -575,6 +596,188 @@ export const AdControlCenterPage = () => {
               </div>
             </section>
           </div>
+
+          <section className="rounded-lg border border-slate-200 bg-white p-5 dark:border-[#252f42] dark:bg-[#131926]">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-[#252f42]">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Delivery Engine & Frequency Settings
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Configure centralized banner queue rotation, 2-minute close cooldown, and full-screen interstitial frequency.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() =>
+                  applyControlUpdate(
+                    {
+                      bannerRotationIntervalSeconds: Number(deliveryForm.bannerRotationIntervalSeconds),
+                      bannerCloseCooldownSeconds: Number(deliveryForm.bannerCloseCooldownSeconds),
+                      bannerAutoRotationEnabled: deliveryForm.bannerAutoRotationEnabled,
+                      bannerCloseButtonEnabled: deliveryForm.bannerCloseButtonEnabled,
+                      bannerCloseDelaySeconds: Number(deliveryForm.bannerCloseDelaySeconds),
+                      fullscreenDisplayFrequencyMinutes: Number(
+                        deliveryForm.fullscreenDisplayFrequencyMinutes
+                      ),
+                      fullscreenCloseDelaySeconds: Number(deliveryForm.fullscreenCloseDelaySeconds),
+                    },
+                    'Delivery engine settings saved'
+                  )
+                }
+                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-orange-600 px-3.5 text-xs font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
+              >
+                <Save className="h-3.5 w-3.5" />
+                Save Delivery Settings
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-[#252f42] dark:bg-[#1c2434]">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                  Banner Settings
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Rotation Interval (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min={5}
+                      max={300}
+                      value={deliveryForm.bannerRotationIntervalSeconds}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          bannerRotationIntervalSeconds: e.target.value,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Close Cooldown (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min={10}
+                      max={3600}
+                      value={deliveryForm.bannerCloseCooldownSeconds}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          bannerCloseCooldownSeconds: e.target.value,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Close Delay (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={30}
+                      value={deliveryForm.bannerCloseDelaySeconds}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          bannerCloseDelaySeconds: e.target.value,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-5 pt-1 text-xs">
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={deliveryForm.bannerAutoRotationEnabled}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          bannerAutoRotationEnabled: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-orange-600"
+                    />
+                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                      Enable Automatic Rotation
+                    </span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={deliveryForm.bannerCloseButtonEnabled}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          bannerCloseButtonEnabled: e.target.checked,
+                        }))
+                      }
+                      className="h-4 w-4 accent-orange-600"
+                    />
+                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                      Enable Close Button
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-4 dark:border-[#252f42] dark:bg-[#1c2434]">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                  Full-Screen Settings
+                </h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Display Frequency (minutes)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1440}
+                      value={deliveryForm.fullscreenDisplayFrequencyMinutes}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          fullscreenDisplayFrequencyMinutes: e.target.value,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                      Close Button Delay (sec)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={30}
+                      value={deliveryForm.fullscreenCloseDelaySeconds}
+                      onChange={(e) =>
+                        setDeliveryForm((p) => ({
+                          ...p,
+                          fullscreenCloseDelaySeconds: e.target.value,
+                        }))
+                      }
+                      className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 dark:border-[#334155] dark:bg-[#131926] dark:text-slate-100"
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Default is 60 minutes frequency cap and 5-second close delay, isolated from banner cooldowns.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       )}
 

@@ -63,7 +63,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
           icon: ShoppingCart,
         },
         {
-          name: 'Products & Stock',
+          name: 'Products & Inventory',
           path: '/products',
           icon: Package,
         },

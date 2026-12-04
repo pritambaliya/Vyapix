@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
 
+export const AD_TYPES = ["banner", "fullscreen"];
+
 export const AD_PLACEMENTS = [
     "bottom_sticky",
     "top_banner",
     "in_content",
     "sidebar_banner",
+    "fullscreen_interstitial",
     "home_top",
     "home_mid",
     "features_banner",
@@ -19,6 +22,24 @@ const advertisementSchema = new mongoose.Schema(
             required: true,
             trim: true,
             maxlength: 160,
+        },
+        description: {
+            type: String,
+            trim: true,
+            maxlength: 400,
+            default: "",
+        },
+        ctaText: {
+            type: String,
+            trim: true,
+            maxlength: 40,
+            default: "Learn More",
+        },
+        adType: {
+            type: String,
+            enum: AD_TYPES,
+            default: "banner",
+            index: true,
         },
         advertiserName: {
             type: String,
@@ -88,6 +109,18 @@ const advertisementSchema = new mongoose.Schema(
             type: Boolean,
             default: true,
         },
+        closeDelaySeconds: {
+            type: Number,
+            default: 5,
+            min: 0,
+            max: 30,
+        },
+        fullscreenCooldownMinutes: {
+            type: Number,
+            default: 60,
+            min: 1,
+            max: 1440,
+        },
         startDate: {
             type: Date,
             required: true,
@@ -107,6 +140,16 @@ const advertisementSchema = new mongoose.Schema(
             min: 0,
         },
         clicksCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+        closeCount: {
+            type: Number,
+            default: 0,
+            min: 0,
+        },
+        redisplayCount: {
             type: Number,
             default: 0,
             min: 0,

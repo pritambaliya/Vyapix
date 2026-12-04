@@ -144,7 +144,7 @@ return ( <footer className="border-t border-slate-200 bg-slate-50"> <div classNa
               </p>
 
               <span className="font-sans text-sm text-slate-600">
-                +91 98765 43210
+                +91 81603 76014
               </span>
             </div>
           </li>

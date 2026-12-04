@@ -69,6 +69,7 @@ export default function CookieConsent() {
         setConsent(next);
         setBannerOpen(false);
         setModalOpen(false);
+        window.dispatchEvent(new Event("vyapix:cookie-consent-saved"));
 
         document.body.style.overflow = "";
         previousFocus.current?.focus?.();
