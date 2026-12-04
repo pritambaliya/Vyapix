@@ -1,5 +1,10 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import {
+  getSafeFallbackClientRoute,
+  saveLastValidClientRoute,
+} from "../utils/routeTracker";
 
 import PublicLayout from "../Components/layout/PublicLayout";
 import AppLayout from "../Components/layout/AppLayout";
@@ -85,9 +90,39 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children;
 };
 
+const ClientRouteTracker = () => {
+  const { pathname, search } = useLocation();
+  const { isAuthenticated, role, loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) return;
+    saveLastValidClientRoute(`${pathname}${search}`, isAuthenticated, role);
+  }, [pathname, search, isAuthenticated, role, loading]);
+
+  return null;
+};
+
+const ClientNotFoundRedirect = () => {
+  const { pathname, search } = useLocation();
+  const { isAuthenticated, role, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#121212]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-100 border-t-orange-600" />
+      </div>
+    );
+  }
+
+  const target = getSafeFallbackClientRoute(`${pathname}${search}`, isAuthenticated, role);
+  return <Navigate to={target} replace />;
+};
+
 const AppRoutes = () => {
   return (
-    <Routes>
+    <>
+      <ClientRouteTracker />
+      <Routes>
 
 <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -266,10 +301,11 @@ const AppRoutes = () => {
 
 <Route
         path="*"
-        element={<Navigate to="/" replace />}
+        element={<ClientNotFoundRedirect />}
       />
 
     </Routes>
+    </>
   );
 };
 

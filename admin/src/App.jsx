@@ -4,6 +4,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import ToastNotifications from './components/ToastNotifications';
+import AdminErrorBoundary from './components/AdminErrorBoundary';
 import AdminRoutes from './routes/AdminRoutes';
 
 function App() {
@@ -12,7 +13,9 @@ function App() {
       <ThemeProvider>
         <AdminAuthProvider>
           <BrowserRouter>
-            <AdminRoutes />
+            <AdminErrorBoundary>
+              <AdminRoutes />
+            </AdminErrorBoundary>
             <ToastNotifications />
           </BrowserRouter>
         </AdminAuthProvider>

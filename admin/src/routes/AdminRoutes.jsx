@@ -1,6 +1,10 @@
-import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
+import {
+  getSafeAdminFallbackRoute,
+  saveLastValidAdminRoute,
+} from '../utils/routeTracker';
 import AdminLayout from '../layouts/AdminLayout';
 import LoginPage from '../pages/LoginPage';
 import OverviewPage from '../pages/OverviewPage';
@@ -37,11 +41,35 @@ const PublicAdminLoginRoute = ({ children }) => {
   return children;
 };
 
-export const AdminRoutes = () => {
+const AdminRouteTracker = () => {
+  const { pathname, search } = useLocation();
   const { isAuthenticated, loading } = useAdminAuth();
 
+  useEffect(() => {
+    if (loading) return;
+    saveLastValidAdminRoute(`${pathname}${search}`, isAuthenticated);
+  }, [pathname, search, isAuthenticated, loading]);
+
+  return null;
+};
+
+const AdminNotFoundRedirect = () => {
+  const { pathname, search } = useLocation();
+  const { isAuthenticated, loading } = useAdminAuth();
+
+  if (loading) {
+    return <SessionCheckScreen />;
+  }
+
+  const target = getSafeAdminFallbackRoute(`${pathname}${search}`, isAuthenticated);
+  return <Navigate to={target} replace />;
+};
+
+export const AdminRoutes = () => {
   return (
-    <Routes>
+    <>
+      <AdminRouteTracker />
+      <Routes>
       <Route
         path="/login"
         element={
@@ -72,15 +100,10 @@ export const AdminRoutes = () => {
 
       <Route
         path="*"
-        element={
-          loading ? (
-            <SessionCheckScreen />
-          ) : (
-            <Navigate to={isAuthenticated ? '/overview' : '/login'} replace />
-          )
-        }
+        element={<AdminNotFoundRedirect />}
       />
     </Routes>
+    </>
   );
 };
 

@@ -9,6 +9,7 @@ import { AdDeliveryProvider } from './context/AdDeliveryContext';
 import AppRoutes from './routes/AppRoutes';
 
 import CookieConsent from './Components/common/CookieConsent';
+import AppErrorBoundary from './Components/common/AppErrorBoundary';
 import ScrollToTop from './Components/common/ScrollToTop';
 import AdvertisementBanner from './Components/ads/AdvertisementBanner';
 import FullscreenInterstitialAd from './Components/ads/FullscreenInterstitialAd';
@@ -28,7 +29,9 @@ function App() {
               <FullscreenProvider>
                 <AdDeliveryProvider>
                   <ScrollToTop />
-                  <AppRoutes />
+                  <AppErrorBoundary>
+                    <AppRoutes />
+                  </AppErrorBoundary>
                   <AdvertisementBanner placement="bottom_sticky" />
                   <FullscreenInterstitialAd />
                   <CookieConsent />
